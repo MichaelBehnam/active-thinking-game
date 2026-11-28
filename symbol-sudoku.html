@@ -402,6 +402,7 @@
     </section>
   </div>
 
+  <script src="players.js"></script>
   <script>
     (function () {
       'use strict';
@@ -448,6 +449,7 @@
       };
 
       const sessionHistory = [];
+      let playerController = null;
       let currentAdaptedLevel = 1;
 
       const dom = {
@@ -571,6 +573,9 @@
         }
 
         dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
         renderHistoryTables();
         showScreen(dom.screenResults);
       }
@@ -780,6 +785,9 @@
       window.ActiveThinkingGame = game;
       window.ActiveThinkingHistory = sessionHistory;
       initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
     })();
   </script>
 </body>

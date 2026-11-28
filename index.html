@@ -41,12 +41,13 @@
       min-height: 100vh;
     }
 
-    button, input, a {
+    button, input, select, a {
       font-family: inherit;
     }
 
     button:focus-visible,
     input:focus-visible,
+    select:focus-visible,
     a:focus-visible {
       outline: 4px solid var(--focus);
       outline-offset: 3px;
@@ -348,6 +349,175 @@
       display: block;
     }
 
+    .players-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .players-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .players-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-select, .player-input {
+      min-height: 54px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .player-btn {
+      min-height: 54px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid #64748b;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .player-btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .player-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .player-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .player-btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .player-btn.danger {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: #881337;
+    }
+
+    .player-btn.danger:hover:not(:disabled) {
+      background: #fecdd3;
+    }
+
+    .player-inline-box {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+    }
+
+    .player-inline-box.active {
+      display: flex;
+    }
+
+    .player-status-msg {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      min-height: 24px;
+    }
+
+    .player-status-msg.ok { color: var(--success); }
+    .player-status-msg.error { color: var(--rose); }
+
+    .player-summary-strip {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+    }
+
+    .player-summary-strip.active {
+      display: flex;
+    }
+
+    .scoreboard-panel {
+      display: none;
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .scoreboard-panel.active {
+      display: flex;
+    }
+
+    .scoreboard-table-wrap {
+      overflow-x: auto;
+    }
+
+    .scoreboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 19px;
+      background: #ffffff;
+    }
+
+    .scoreboard-table th, .scoreboard-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .scoreboard-table th {
+      background: var(--surface-soft);
+      font-weight: 800;
+    }
+
+    .game-score-box {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .game-score-box.has-score {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #115e59;
+    }
+
     @media (max-width: 640px) {
       .hero-title { font-size: 28px; }
       .games-grid { grid-template-columns: 1fr; }
@@ -369,6 +539,59 @@
         <span class="stat-pill">עברית RTL • ללא לחץ זמן</span>
       </div>
     </header>
+
+    <section class="players-panel" aria-label="ניהול שחקנים וציונים">
+      <div class="players-row">
+        <div class="players-group">
+          <label for="playerSelect" style="font-weight:800;">שחקן פעיל:</label>
+          <select id="playerSelect" class="player-select"></select>
+          <button id="btnRenamePlayer" class="player-btn" type="button">שנה שם</button>
+          <button id="btnDeletePlayer" class="player-btn danger" type="button">מחק שחקן</button>
+        </div>
+        <form id="addPlayerForm" class="players-group">
+          <label for="newPlayerInput" style="font-weight:800;">שחקן חדש:</label>
+          <input id="newPlayerInput" class="player-input" type="text" maxlength="40" placeholder="הקלידו שם..." />
+          <button id="btnAddPlayer" class="player-btn primary" type="submit">הוסף שחקן</button>
+          <button id="btnToggleScoreboard" class="player-btn" type="button">טבלת ציוני שחקנים</button>
+        </form>
+      </div>
+
+      <form id="renamePlayerBox" class="player-inline-box">
+        <label for="renamePlayerInput" style="font-weight:800;">שם חדש לשחקן:</label>
+        <input id="renamePlayerInput" class="player-input" type="text" maxlength="40" />
+        <button type="submit" class="player-btn primary">שמור שם</button>
+        <button id="btnCancelRename" type="button" class="player-btn">ביטול</button>
+      </form>
+
+      <div id="deleteConfirmBox" class="player-inline-box" role="alertdialog" aria-label="אישור מחיקת שחקן">
+        <span id="deleteConfirmText" style="font-weight:800;"></span>
+        <button id="btnConfirmDelete" type="button" class="player-btn danger">כן, מחק שחקן וציונים</button>
+        <button id="btnCancelDelete" type="button" class="player-btn">ביטול</button>
+      </div>
+
+      <div id="playerStatusMsg" class="player-status-msg" aria-live="polite"></div>
+
+      <div id="activePlayerSummary" class="player-summary-strip"></div>
+    </section>
+
+    <section id="scoreboardPanel" class="scoreboard-panel" aria-live="polite">
+      <div class="players-row">
+        <h2 style="margin:0;font-size:25px;">טבלת ציונים — כל השחקנים</h2>
+        <button id="btnCloseScoreboard" class="player-btn" type="button">סגור טבלה</button>
+      </div>
+      <div id="scoreboardOverviewWrap" class="scoreboard-table-wrap"></div>
+      <div class="players-row" style="padding-top:10px;border-top:2px solid var(--border);">
+        <div class="players-group">
+          <label for="scoreboardInspectPlayer" style="font-weight:800;">פירוט ציונים לפי שחקן:</label>
+          <select id="scoreboardInspectPlayer" class="player-select"></select>
+        </div>
+        <div class="players-group">
+          <label for="scoreboardInspectGame" style="font-weight:800;">השוואת שחקנים במשחק:</label>
+          <select id="scoreboardInspectGame" class="player-select"></select>
+        </div>
+      </div>
+      <div id="scoreboardDetailWrap" class="scoreboard-table-wrap"></div>
+    </section>
 
     <section class="controls-bar" aria-label="סינון וחיפוש משחקים">
       <div class="search-row">
@@ -401,9 +624,12 @@
     <div id="emptyState" class="empty-state">לא נמצאו משחקים התואמים לחיפוש. נסו מילה אחרת או לחצו על "הכל".</div>
   </div>
 
+  <script src="players.js"></script>
   <script>
     (function () {
       'use strict';
+
+      const Players = window.ActiveThinkingPlayers;
 
       const CATEGORIES = [
         { id: 'memory',         title: 'זיכרון (16 משחקים)',              tagClass: 'tag-memory',         tagLabel: 'זיכרון' },
@@ -482,6 +708,9 @@
 
       let activeFilter = 'all';
       let searchQuery = '';
+      let inspectMode = 'player';
+      let inspectedPlayerId = '';
+      let inspectedGameId = '';
 
       const catalogRoot = document.getElementById('catalogRoot');
       const emptyState = document.getElementById('emptyState');
@@ -490,8 +719,194 @@
       const workoutPanel = document.getElementById('workoutPanel');
       const workoutSteps = document.getElementById('workoutSteps');
 
+      const playerSelect = document.getElementById('playerSelect');
+      const addPlayerForm = document.getElementById('addPlayerForm');
+      const newPlayerInput = document.getElementById('newPlayerInput');
+      const btnRenamePlayer = document.getElementById('btnRenamePlayer');
+      const btnDeletePlayer = document.getElementById('btnDeletePlayer');
+      const btnToggleScoreboard = document.getElementById('btnToggleScoreboard');
+      const renamePlayerBox = document.getElementById('renamePlayerBox');
+      const renamePlayerInput = document.getElementById('renamePlayerInput');
+      const btnCancelRename = document.getElementById('btnCancelRename');
+      const deleteConfirmBox = document.getElementById('deleteConfirmBox');
+      const deleteConfirmText = document.getElementById('deleteConfirmText');
+      const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+      const btnCancelDelete = document.getElementById('btnCancelDelete');
+      const playerStatusMsg = document.getElementById('playerStatusMsg');
+      const activePlayerSummary = document.getElementById('activePlayerSummary');
+
+      const scoreboardPanel = document.getElementById('scoreboardPanel');
+      const btnCloseScoreboard = document.getElementById('btnCloseScoreboard');
+      const scoreboardOverviewWrap = document.getElementById('scoreboardOverviewWrap');
+      const scoreboardInspectPlayer = document.getElementById('scoreboardInspectPlayer');
+      const scoreboardInspectGame = document.getElementById('scoreboardInspectGame');
+      const scoreboardDetailWrap = document.getElementById('scoreboardDetailWrap');
+
+      function getGameIdFromItem(g) {
+        return g.file.replace(/\.html$/i, '');
+      }
+
+      function setPlayerMsg(text, tone) {
+        playerStatusMsg.className = 'player-status-msg' + (tone ? ' ' + tone : '');
+        playerStatusMsg.textContent = text || '';
+      }
+
+      function renderPlayersBar() {
+        const players = Players.getPlayers();
+        const active = Players.getActivePlayer();
+
+        const options = ['<option value="">— ללא שחקן (אורח) —</option>']
+          .concat(players.map((p) => {
+            const sum = Players.getPlayerSummary(p);
+            return `<option value="${Players.escapeHtml(p.id)}">${Players.escapeHtml(p.name)} (${sum.bestScoresSum} שיאים)</option>`;
+          }));
+        playerSelect.innerHTML = options.join('');
+        playerSelect.value = active ? active.id : '';
+
+        btnRenamePlayer.disabled = !active;
+        btnDeletePlayer.disabled = !active;
+
+        if (!active) {
+          renamePlayerBox.classList.remove('active');
+          deleteConfirmBox.classList.remove('active');
+          activePlayerSummary.classList.remove('active');
+          activePlayerSummary.innerHTML = '';
+        } else {
+          const sum = Players.getPlayerSummary(active);
+          activePlayerSummary.classList.add('active');
+          activePlayerSummary.innerHTML = `
+            <span class="stat-pill">שחקן פעיל: ${Players.escapeHtml(active.name)}</span>
+            <span class="stat-pill">סכום שיאים: ${sum.bestScoresSum}</span>
+            <span class="stat-pill">סה״כ נקודות: ${sum.totalScore}</span>
+            <span class="stat-pill">משחקים ששוחקו: ${sum.distinctGames} / ${GAMES.length} (${sum.totalSessions} אימונים)</span>
+          `;
+        }
+      }
+
+      function renderScoreboard() {
+        const players = Players.getPlayers();
+        const active = Players.getActivePlayer();
+
+        if (players.length === 0) {
+          scoreboardOverviewWrap.innerHTML = '<p style="margin:0;font-weight:700;">עדיין לא נשמרו שחקנים. הוסיפו שחקן למעלה כדי להתחיל לעקוב אחר ציונים אישיים.</p>';
+          scoreboardInspectPlayer.innerHTML = '<option value="">אין שחקנים</option>';
+          scoreboardDetailWrap.innerHTML = '';
+          return;
+        }
+
+        const board = Players.getLeaderboard();
+        const overviewRows = board.map((row, idx) => {
+          const isActive = active && active.id === row.playerId;
+          const badge = isActive ? ' <span class="skill-tag tag-problemSolving">פעיל</span>' : '';
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${Players.escapeHtml(row.name)}</strong>${badge}</td>
+              <td>${row.distinctGames} / ${GAMES.length}</td>
+              <td>${row.totalSessions}</td>
+              <td><strong>${row.bestScoresSum}</strong></td>
+              <td>${row.totalScore}</td>
+              <td>
+                <button type="button" class="player-btn js-select-player" data-player-id="${Players.escapeHtml(row.playerId)}" style="min-height:42px;padding:6px 12px;font-size:17px;">בחר</button>
+                <button type="button" class="player-btn js-inspect-player" data-player-id="${Players.escapeHtml(row.playerId)}" style="min-height:42px;padding:6px 12px;font-size:17px;">פירוט</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        scoreboardOverviewWrap.innerHTML = `
+          <table class="scoreboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>שם שחקן</th>
+                <th>משחקים שונים</th>
+                <th>אימונים</th>
+                <th>סכום שיאים</th>
+                <th>סך נקודות</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody>${overviewRows}</tbody>
+          </table>
+        `;
+
+        if (!inspectedPlayerId || !players.some((p) => p.id === inspectedPlayerId)) {
+          inspectedPlayerId = active ? active.id : players[0].id;
+        }
+        scoreboardInspectPlayer.innerHTML = players.map((p) =>
+          `<option value="${Players.escapeHtml(p.id)}">${Players.escapeHtml(p.name)}</option>`
+        ).join('');
+        scoreboardInspectPlayer.value = inspectedPlayerId;
+
+        if (!inspectedGameId) {
+          inspectedGameId = getGameIdFromItem(GAMES[0]);
+        }
+        scoreboardInspectGame.innerHTML = GAMES.map((g) => {
+          const gid = getGameIdFromItem(g);
+          return `<option value="${Players.escapeHtml(gid)}">#${g.num} ${Players.escapeHtml(g.he)}</option>`;
+        }).join('');
+        scoreboardInspectGame.value = inspectedGameId;
+
+        if (inspectMode === 'game') {
+          const targetGame = GAMES.find((g) => getGameIdFromItem(g) === inspectedGameId) || GAMES[0];
+          const gameBoard = Players.getLeaderboard(inspectedGameId);
+          const rows = gameBoard.map((r, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${Players.escapeHtml(r.name)}</strong></td>
+              <td><strong>${r.bestScore}</strong></td>
+              <td>${r.lastScore}</td>
+              <td>${r.totalScore}</td>
+              <td>${r.gamesPlayed}</td>
+              <td>${r.gamesPlayed > 0 ? 'רמה ' + r.lastLevel : '—'}</td>
+            </tr>
+          `).join('');
+          scoreboardDetailWrap.innerHTML = `
+            <h3 style="margin:0 0 10px;font-size:21px;">השוואת ציונים במשחק: ${Players.escapeHtml(targetGame.he)}</h3>
+            <table class="scoreboard-table">
+              <thead>
+                <tr><th>#</th><th>שחקן</th><th>שיא אישי</th><th>ציון אחרון</th><th>סה״כ נקודות</th><th>אימונים</th><th>רמה אחרונה</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        } else {
+          const targetPlayer = players.find((p) => p.id === inspectedPlayerId) || players[0];
+          const playedRows = GAMES.map((g) => {
+            const gid = getGameIdFromItem(g);
+            const gs = targetPlayer.games && targetPlayer.games[gid];
+            if (!gs || gs.gamesPlayed === 0) return '';
+            return `
+              <tr>
+                <td>#${g.num}</td>
+                <td><a href="${g.file}" style="font-weight:700;color:var(--primary);">${Players.escapeHtml(g.he)}</a></td>
+                <td><strong>${gs.bestScore}</strong></td>
+                <td>${gs.lastScore}</td>
+                <td>${gs.totalScore}</td>
+                <td>רמה ${gs.lastLevel}</td>
+                <td>${gs.gamesPlayed}</td>
+              </tr>
+            `;
+          }).filter(Boolean).join('');
+
+          scoreboardDetailWrap.innerHTML = playedRows
+            ? `
+              <h3 style="margin:0 0 10px;font-size:21px;">ציוני ${Players.escapeHtml(targetPlayer.name)} לפי משחק</h3>
+              <table class="scoreboard-table">
+                <thead>
+                  <tr><th>#</th><th>משחק</th><th>שיא אישי</th><th>ציון אחרון</th><th>סה״כ נקודות</th><th>רמה אחרונה</th><th>אימונים</th></tr>
+                </thead>
+                <tbody>${playedRows}</tbody>
+              </table>
+            `
+            : `<p style="margin:0;font-weight:700;">לשחקן ${Players.escapeHtml(targetPlayer.name)} עדיין אין ציונים שמורים.</p>`;
+        }
+      }
+
       function renderCatalog() {
         const q = searchQuery.trim().toLowerCase();
+        const active = Players.getActivePlayer();
         catalogRoot.innerHTML = '';
         let totalShown = 0;
 
@@ -524,6 +939,17 @@
 
           const grid = section.querySelector('.games-grid');
           matching.forEach((g) => {
+            const gid = getGameIdFromItem(g);
+            const stats = active && active.games ? active.games[gid] : null;
+            let scoreBoxHtml = '';
+            if (active) {
+              if (stats && stats.gamesPlayed > 0) {
+                scoreBoxHtml = `<div class="game-score-box has-score">שיא של ${Players.escapeHtml(active.name)}: ${stats.bestScore} נק׳ • אחרון: ${stats.lastScore} (${stats.gamesPlayed} אימונים)</div>`;
+              } else {
+                scoreBoxHtml = `<div class="game-score-box">עדיין לא שוחק ע״י ${Players.escapeHtml(active.name)}</div>`;
+              }
+            }
+
             const card = document.createElement('article');
             card.className = 'game-card';
             card.innerHTML = `
@@ -535,6 +961,7 @@
                 <h3 class="game-name-he">${g.he}</h3>
                 <div class="game-name-en">${g.en}</div>
                 <p class="game-desc">${g.desc}</p>
+                ${scoreBoxHtml}
               </div>
               <a class="play-link" href="${g.file}">שחק עכשיו</a>
             `;
@@ -586,7 +1013,121 @@
       document.getElementById('btnDailyWorkout').addEventListener('click', buildDailyWorkout);
       document.getElementById('btnShuffleWorkout').addEventListener('click', buildDailyWorkout);
 
+      playerSelect.addEventListener('change', () => {
+        Players.setActivePlayer(playerSelect.value || null);
+        const active = Players.getActivePlayer();
+        setPlayerMsg(active ? `השחקן הפעיל הוחלף ל-${active.name}.` : 'עברתם למצב אורח.', 'ok');
+      });
+
+      addPlayerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = Players.addPlayer(newPlayerInput.value);
+        if (!res.ok) {
+          setPlayerMsg(res.error, 'error');
+          return;
+        }
+        newPlayerInput.value = '';
+        inspectedPlayerId = res.player.id;
+        inspectMode = 'player';
+        setPlayerMsg(`השחקן "${res.player.name}" נוסף ונבחר כשחקן פעיל.`, 'ok');
+      });
+
+      btnRenamePlayer.addEventListener('click', () => {
+        const active = Players.getActivePlayer();
+        if (!active) return;
+        deleteConfirmBox.classList.remove('active');
+        renamePlayerInput.value = active.name;
+        renamePlayerBox.classList.add('active');
+        renamePlayerInput.focus();
+      });
+
+      btnCancelRename.addEventListener('click', () => {
+        renamePlayerBox.classList.remove('active');
+      });
+
+      renamePlayerBox.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const active = Players.getActivePlayer();
+        if (!active) return;
+        const res = Players.renamePlayer(active.id, renamePlayerInput.value);
+        if (!res.ok) {
+          setPlayerMsg(res.error, 'error');
+          return;
+        }
+        renamePlayerBox.classList.remove('active');
+        setPlayerMsg(`שם השחקן עודכן ל-"${res.player.name}".`, 'ok');
+      });
+
+      btnDeletePlayer.addEventListener('click', () => {
+        const active = Players.getActivePlayer();
+        if (!active) return;
+        renamePlayerBox.classList.remove('active');
+        deleteConfirmText.textContent = `האם למחוק את השחקן "${active.name}" ואת כל הציונים שלו?`;
+        deleteConfirmBox.classList.add('active');
+      });
+
+      btnCancelDelete.addEventListener('click', () => {
+        deleteConfirmBox.classList.remove('active');
+      });
+
+      btnConfirmDelete.addEventListener('click', () => {
+        const active = Players.getActivePlayer();
+        if (!active) return;
+        const deletedName = active.name;
+        Players.deletePlayer(active.id);
+        deleteConfirmBox.classList.remove('active');
+        setPlayerMsg(`השחקן "${deletedName}" נמחק.`, 'ok');
+      });
+
+      btnToggleScoreboard.addEventListener('click', () => {
+        const opening = !scoreboardPanel.classList.contains('active');
+        scoreboardPanel.classList.toggle('active', opening);
+        if (opening) renderScoreboard();
+      });
+
+      btnCloseScoreboard.addEventListener('click', () => {
+        scoreboardPanel.classList.remove('active');
+      });
+
+      scoreboardOverviewWrap.addEventListener('click', (e) => {
+        const selectBtn = e.target.closest('.js-select-player');
+        if (selectBtn) {
+          const pid = selectBtn.getAttribute('data-player-id');
+          Players.setActivePlayer(pid);
+          const active = Players.getActivePlayer();
+          if (active) setPlayerMsg(`נבחר השחקן "${active.name}".`, 'ok');
+          return;
+        }
+        const inspectBtn = e.target.closest('.js-inspect-player');
+        if (inspectBtn) {
+          inspectedPlayerId = inspectBtn.getAttribute('data-player-id');
+          inspectMode = 'player';
+          renderScoreboard();
+        }
+      });
+
+      scoreboardInspectPlayer.addEventListener('change', () => {
+        inspectedPlayerId = scoreboardInspectPlayer.value;
+        inspectMode = 'player';
+        renderScoreboard();
+      });
+
+      scoreboardInspectGame.addEventListener('change', () => {
+        inspectedGameId = scoreboardInspectGame.value;
+        inspectMode = 'game';
+        renderScoreboard();
+      });
+
+      Players.subscribe(() => {
+        renderPlayersBar();
+        renderCatalog();
+        if (scoreboardPanel.classList.contains('active')) {
+          renderScoreboard();
+        }
+      });
+
       window.ActiveThinkingCatalog = GAMES;
+      renderPlayersBar();
       renderCatalog();
     })();
   </script>
