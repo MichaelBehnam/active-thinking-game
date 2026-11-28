@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>חשיבה אקטיבית — כל 52 המשחקים</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --focus: #f59e0b;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, a {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 21px;
+      color: var(--ink-muted);
+      max-width: 720px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .controls-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      min-height: 56px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid #64748b;
+      font-size: 21px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      min-height: 56px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid #64748b;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-workout {
+      min-height: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid var(--success);
+      background: var(--success);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-workout:hover {
+      background: #115e59;
+    }
+
+    /* Daily Workout Modal / Banner */
+    .workout-panel {
+      display: none;
+      background: #f0fdfa;
+      border: 3px solid var(--success);
+      border-radius: var(--radius);
+      padding: 20px;
+      gap: 14px;
+      flex-direction: column;
+    }
+
+    .workout-panel.active {
+      display: flex;
+    }
+
+    .workout-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .workout-step-link {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--success);
+      text-decoration: none;
+      color: var(--ink);
+      min-height: 56px;
+    }
+
+    .workout-step-link:hover {
+      background: var(--success-soft);
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-num {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 10px;
+      flex-shrink: 0;
+    }
+
+    .skill-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+
+    .tag-memory { background: var(--primary-soft); color: #1e3a8a; border-color: #93c5fd; }
+    .tag-attention { background: var(--warn-soft); color: #78350f; border-color: #fcd34d; }
+    .tag-speed { background: var(--rose-soft); color: #881337; border-color: #fda4af; }
+    .tag-flexibility { background: var(--purple-soft); color: #4c1d95; border-color: #c4b5fd; }
+    .tag-problemSolving { background: var(--success-soft); color: #115e59; border-color: #5eead4; }
+    .tag-bonus { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
+
+    .game-name-he {
+      margin: 4px 0 2px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .game-name-en {
+      font-size: 17px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .game-desc {
+      margin: 0;
+      font-size: 19px;
+      color: var(--ink-muted);
+    }
+
+    .play-link {
+      min-height: 56px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 21px;
+      font-weight: 800;
+      text-align: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .play-link:hover {
+      background: var(--primary-hover);
+    }
+
+    .empty-state {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      font-size: 22px;
+    }
+
+    .empty-state.active {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title { font-size: 28px; }
+      .games-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-card">
+      <div>
+        <h1 class="hero-title">אימון חשיבה אקטיבית — כל המשחקים</h1>
+        <p class="hero-subtitle">
+          אוסף מלא של 36 משחקי אימון קוגניטיבי (זיכרון, קשב, מהירות עיבוד, גמישות מחשבתית ופתרון בעיות) ו-16 משחקי בונוס להנאה. כל משחק נפתח בדף נפרד, נגיש ונוח בעברית ללא תלות בשרת.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <span class="stat-pill">52 משחקים</span>
+        <span class="stat-pill">10 רמות קושי</span>
+        <span class="stat-pill">עברית RTL • ללא לחץ זמן</span>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="סינון וחיפוש משחקים">
+      <div class="search-row">
+        <label for="searchInput" style="font-weight:800;">חיפוש משחק:</label>
+        <input id="searchInput" class="search-input" type="search" placeholder="הקלידו שם משחק או נושא..." />
+        <button id="btnDailyWorkout" class="btn-workout" type="button">
+          בנה אימון יומי (5 משחקים)
+        </button>
+      </div>
+      <div class="filter-pills" role="group" aria-label="סינון לפי מיומנות">
+        <button class="filter-btn active" type="button" data-filter="all">הכל (52)</button>
+        <button class="filter-btn" type="button" data-filter="memory">זיכרון (16)</button>
+        <button class="filter-btn" type="button" data-filter="attention">קשב (6)</button>
+        <button class="filter-btn" type="button" data-filter="speed">מהירות עיבוד (3)</button>
+        <button class="filter-btn" type="button" data-filter="flexibility">גמישות מחשבתית (2)</button>
+        <button class="filter-btn" type="button" data-filter="problemSolving">פתרון בעיות (9)</button>
+        <button class="filter-btn" type="button" data-filter="bonus">משחקי בונוס (16)</button>
+      </div>
+    </section>
+
+    <section id="workoutPanel" class="workout-panel" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2 style="margin:0;font-size:24px;">האימון היומי המוצע שלכם (מיומנות מכל תחום):</h2>
+        <button id="btnShuffleWorkout" class="filter-btn" type="button">החלף משחקים</button>
+      </div>
+      <div id="workoutSteps" class="workout-steps"></div>
+    </section>
+
+    <main id="catalogRoot"></main>
+    <div id="emptyState" class="empty-state">לא נמצאו משחקים התואמים לחיפוש. נסו מילה אחרת או לחצו על "הכל".</div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CATEGORIES = [
+        { id: 'memory',         title: 'זיכרון (16 משחקים)',              tagClass: 'tag-memory',         tagLabel: 'זיכרון' },
+        { id: 'attention',      title: 'קשב (6 משחקים)',                  tagClass: 'tag-attention',      tagLabel: 'קשב' },
+        { id: 'speed',          title: 'מהירות עיבוד (3 משחקים)',         tagClass: 'tag-speed',          tagLabel: 'מהירות עיבוד' },
+        { id: 'flexibility',    title: 'גמישות מחשבתית (2 משחקים)',      tagClass: 'tag-flexibility',    tagLabel: 'גמישות מחשבתית' },
+        { id: 'problemSolving', title: 'פתרון בעיות (9 משחקים)',          tagClass: 'tag-problemSolving', tagLabel: 'פתרון בעיות' },
+        { id: 'bonus',          title: 'משחקי בונוס להנאה (16 משחקים)',   tagClass: 'tag-bonus',          tagLabel: 'בונוס' }
+      ];
+
+      const GAMES = [
+        // Skill: Memory (1-16)
+        { num: 1,  cat: 'memory', file: 'memory-game.html',           he: 'משחק זיכרון',          en: 'Memory Game',             desc: 'מציאת זוגות קלפים תואמים על לוח ההולך וגדל.' },
+        { num: 2,  cat: 'memory', file: 'quantitative-memory.html',   he: 'זיכרון כמותי',          en: 'Quantitative Memory',     desc: 'זכירת כמויות של פריטים במקומות שונים ומענה על שאלות.' },
+        { num: 3,  cat: 'memory', file: 'serial-memory.html',         he: 'זיכרון סדרתי',          en: 'Serial Memory',           desc: 'חזרה על רצף אריחים נדלקים בסגנון סיימון.' },
+        { num: 4,  cat: 'memory', file: 'n-back.html',                he: 'אתגר זיכרון לאחור',     en: 'N-Back Challenge',        desc: 'זיהוי אם הפריט הנוכחי זהה לזה שהופיע לפני n צעדים.' },
+        { num: 5,  cat: 'memory', file: 'verbal-numeric-memory.html', he: 'זיכרון מילולי-מספרי',   en: 'Verbal-Numeric Memory',   desc: 'זכירת רצף מעורב של מילים ומספרים בסדר הנכון או הפוך.' },
+        { num: 6,  cat: 'memory', file: 'sequence-forge.html',        he: 'חישול רצפים',           en: 'Sequence Forge',          desc: 'שחזור רצף שהולך ומתארך בכל סיבוב עם מסיחים.' },
+        { num: 7,  cat: 'memory', file: 'shape-sequencer.html',       he: 'רצף צורות',             en: 'Shape Sequencer',         desc: 'זכירת רצף צורות בצבע מטרה תוך סינון צבעים אחרים.' },
+        { num: 8,  cat: 'memory', file: 'emoji-factory.html',         he: 'מפעל האימוג׳י',         en: 'Emoji Factory',           desc: 'בחירת פריטים מתאימים על מסוע ומענה על שאלת זיכרון.' },
+        { num: 9,  cat: 'memory', file: 'quantum-memory-maze.html',   he: 'מבוך קוונטי',           en: 'Quantum Memory Maze',     desc: 'ניווט במבוך לאחר שמסלול הפתרון נעלם מהלוח.' },
+        { num: 10, cat: 'memory', file: 'synapse-sprinter.html',      he: 'מרוץ סינפסות',          en: 'Synapse Sprinter',        desc: 'שחזור מהיר של רצף קשרים ברשת צמתים.' },
+        { num: 11, cat: 'memory', file: 'mind-weaver.html',           he: 'אורג המחשבות',          en: 'Mind Weaver',             desc: 'זכירת פריטים לפי כלל משתנה: צבע או צורה.' },
+        { num: 12, cat: 'memory', file: 'fast-food-memory.html',      he: 'זיכרון מזון מהיר',      en: 'Active Bistro',           desc: 'זכירת הזמנות של לקוחות והרכבתן מהתפריט.' },
+        { num: 13, cat: 'memory', file: 'constellation.html',         he: 'מפת הכוכבים',           en: 'The Observatory',         desc: 'זכירת כוכבים שנדלקו בשמי הלילה ומיקומם.' },
+        { num: 14, cat: 'memory', file: 'name-cafe.html',             he: 'קפה נעים מאוד',         en: 'Name Café',               desc: 'קישור בין פנים ושמות של לקוחות חוזרים בבית הקפה.' },
+        { num: 15, cat: 'memory', file: 'city-drive.html',            he: 'נסיעה בעיר',            en: 'City Drive',              desc: 'זכירת מסלול נסיעה ובחירת פניות נכונות בצמתים.' },
+        { num: 16, cat: 'memory', file: 'code-breach.html',           he: 'פריצת הקוד',            en: 'Code Breach',             desc: 'פיצוח קוד סודי בסגנון מאסטרמיינד עם רמזים דועכים.' },
+
+        // Skill: Attention (17-22)
+        { num: 17, cat: 'attention', file: 'stroop-test.html',           he: 'מבחן סטרופ',            en: 'Stroop Test',             desc: 'זיהוי צבע הדיו של מילת צבע תוך עיכוב הקריאה האוטומטית.' },
+        { num: 18, cat: 'attention', file: 'object-identification.html', he: 'זיהוי אובייקטים',       en: 'Object Identification',   desc: 'איתור מהיר של סמל המטרה בתוך לוח צפוף במסיחים.' },
+        { num: 19, cat: 'attention', file: 'radar-scanner.html',         he: 'סורק רדאר',             en: 'Radar Scanner',           desc: 'איתור וסימון נקודות על מסך מכ״ם מסתובב.' },
+        { num: 20, cat: 'attention', file: 'target-tracker.html',        he: 'מעקב מטרה',             en: 'Target Tracker',          desc: 'מעקב חזותי אחר פריטים שסומנו ונעים בין פריטים זהים.' },
+        { num: 21, cat: 'attention', file: 'candy-factory.html',         he: 'מכונת הסוכריות',        en: 'Candy Factory',           desc: 'מיון סוכריות על מסוע לפי כלל קשב המתחלף מדי פעם.' },
+        { num: 22, cat: 'attention', file: 'shell-game.html',            he: 'משחק הכוסות',           en: 'Shell Game',              desc: 'מעקב אחר הכדור מתחת לכוסות המתחלפות במקומן.' },
+
+        // Skill: Processing Speed (23-25)
+        { num: 23, cat: 'speed', file: 'quick-perception.html', he: 'תפיסה מהירה',    en: 'Quick Perception', desc: 'תגובה מהירה ומדויקת לגירויים המופיעים לפי כלל ברור.' },
+        { num: 24, cat: 'speed', file: 'trail-making.html',     he: 'שביל-היצירה',    en: 'Trail Making',     desc: 'חיבור עיגולים לפי סדר עולה (1, 2, 3 ובהמשך 1, א, 2, ב).' },
+        { num: 25, cat: 'speed', file: 'sum-clash.html',        he: 'התנגשות סכומים', en: 'Sum Clash',        desc: 'מציאת זוגות מספרים שיוצרים את מספר המטרה.' },
+
+        // Skill: Cognitive Flexibility (26-27)
+        { num: 26, cat: 'flexibility', file: 'mind-shift.html',     he: 'הסתגלות מחשבתית', en: 'Mind Shift',     desc: 'מעבר גמיש בין מיון לפי צבע למיון לפי צורה.' },
+        { num: 27, cat: 'flexibility', file: 'track-switcher.html', he: 'בקרת רכבות',      en: 'Track Switcher', desc: 'הטיית מסילות רכבת כדי לנתב כל רכבת לתחנה המתאימה.' },
+
+        // Skill: Problem Solving (28-36)
+        { num: 28, cat: 'problemSolving', file: 'pattern-recognition.html', he: 'משחק הדפוסים',   en: 'Pattern Recognition', desc: 'זיהוי החוקיות בסדרת צורות והשלמת הפריט החסר.' },
+        { num: 29, cat: 'problemSolving', file: 'mind-mosaic.html',         he: 'פסיפס מחשבתי',   en: 'Mind Mosaic',         desc: 'שחזור תבנית פסיפס צבעונית באמצעות הזזה וסיבוב אריחים.' },
+        { num: 30, cat: 'problemSolving', file: 'quantum-tiles.html',       he: 'אריחי הקוונטום', en: 'Quantum Tiles',       desc: 'הרכבה וסיבוב של אריחים להשלמת דגם שנצפה מראש.' },
+        { num: 31, cat: 'problemSolving', file: 'shape-fit.html',           he: 'פאזל צורות',     en: 'Shape Fit',           desc: 'שיבוץ חלקי צורה בתוך מסגרת שלמה ללא חפיפה.' },
+        { num: 32, cat: 'problemSolving', file: 'shape-cipher.html',        he: 'צופן הצורות',    en: 'Shape Cipher',        desc: 'השלמת המשבצת החסרה בטבלת חוקיות 3×3 בסגנון רייבן.' },
+        { num: 33, cat: 'problemSolving', file: 'mental-rotation.html',     he: 'סיבוב מרחבי',    en: 'Mental Rotation',     desc: 'זיהוי הצורה הזהה לאחר סיבוב לעומת תמונות מראה.' },
+        { num: 34, cat: 'problemSolving', file: 'logic-scales.html',        he: 'מאזני חשיבה',    en: 'Logic Scales',        desc: 'הסקת משקלים יחסיים של צורות בעזרת מאזניים.' },
+        { num: 35, cat: 'problemSolving', file: 'shopping-trip.html',       he: 'קניות בקניון',   en: 'Shopping Trip',       desc: 'תכנון קניות ומסלול חנויות במסגרת תקציב ויעדים.' },
+        { num: 36, cat: 'problemSolving', file: 'animal-jigsaw.html',       he: 'פאזל החיות',     en: 'Animal Jigsaw',       desc: 'הרכבת תמונת חיה מחלקים מעורבבים.' },
+
+        // Bonus Games (37-52)
+        { num: 37, cat: 'bonus', file: 'checkers.html',          he: 'דמקה',            en: 'Checkers',          desc: 'משחק לוח קלאסי 8×8 נגד המחשב עם מלכות ואכילה חובה.' },
+        { num: 38, cat: 'bonus', file: 'chess.html',             he: 'שחמט',            en: 'Chess',             desc: 'שחמט מלא נגד המחשב עם הצרחה, הכתרה ורמות קושי.' },
+        { num: 39, cat: 'bonus', file: 'backgammon.html',        he: 'שש-בש',           en: 'Backgammon',        desc: 'לוח 24 משולשים, הטלת קוביות ומשחק מלא מול המחשב.' },
+        { num: 40, cat: 'bonus', file: 'thinking-city.html',     he: 'עיר החשיבה',      en: 'Thinking City',     desc: 'משחק לוח בסגנון מונופול עם אתגרי חשיבה לקניית רחובות.' },
+        { num: 41, cat: 'bonus', file: 'mahjong.html',           he: 'מאהג׳ונג',        en: 'Mahjong Solitaire', desc: 'הסרת זוגות אריחים חופשיים עם רמז וערבוב.' },
+        { num: 42, cat: 'bonus', file: 'solitaire.html',         he: 'סוליטר',          en: 'Klondike Solitaire',desc: 'משחק הקלפים הקלאסי עם חלוקה יומית קבועה לפי תאריך.' },
+        { num: 43, cat: 'bonus', file: 'rubiks-cube.html',       he: 'קובייה הונגרית',  en: 'Rubik’s Cube',      desc: 'סיבוב פאות הקובייה בתלת-ממד עד לאיחוד הצבעים.' },
+        { num: 44, cat: 'bonus', file: 'sliding-puzzle.html',    he: 'פאזל הזזה',       en: 'Sliding Puzzle',    desc: 'הזזת אריחי מספרים למקומם הנכון עם ערבוב פתיר.' },
+        { num: 45, cat: 'bonus', file: 'picture-puzzle.html',    he: 'פאזל תמונה',      en: 'Picture Puzzle',    desc: 'שיבוץ חלקי תמונה צבעונית בחזרה למסגרת.' },
+        { num: 46, cat: 'bonus', file: 'light-beam-puzzle.html', he: 'פאזל קרן אור',    en: 'Light Beam Puzzle', desc: 'סיבוב מראות להכוונת קרן האור אל כל המטרות.' },
+        { num: 47, cat: 'bonus', file: 'sokoban.html',           he: 'סוקובאן',         en: 'Sokoban',           desc: 'דחיפת ארגזים אל נקודות היעד עם אפשרות ביטול מהלך.' },
+        { num: 48, cat: 'bonus', file: 'symbol-sudoku.html',     he: 'סודוקו סמלים',    en: 'Symbol Sudoku',     desc: 'סודוקו עם סמלים ברורים ובדיקת סתירות בזמן אמת.' },
+        { num: 49, cat: 'bonus', file: 'emoji-drop.html',        he: 'אמוג׳י דרופ',     en: 'Emoji Drop',        desc: 'החלפת סמלים סמוכים ליצירת שורות של 4 ויותר.' },
+        { num: 50, cat: 'bonus', file: 'color-connect.html',     he: 'חיבור צבעים',     en: 'Color Connect',     desc: 'חיבור זוגות נקודות במסלולים שאינם חוצים זה את זה.' },
+        { num: 51, cat: 'bonus', file: 'word-clear.html',        he: 'מחיקת מילים',     en: 'Word Clear',        desc: 'איתור מילים בעברית בלוח אותיות לניקוי הלוח.' },
+        { num: 52, cat: 'bonus', file: 'maze.html',              he: 'מבוך',            en: 'Maze',              desc: 'ניווט מהכניסה ליציאה במבוך שנוצר באקראי.' }
+      ];
+
+      let activeFilter = 'all';
+      let searchQuery = '';
+
+      const catalogRoot = document.getElementById('catalogRoot');
+      const emptyState = document.getElementById('emptyState');
+      const searchInput = document.getElementById('searchInput');
+      const filterButtons = [...document.querySelectorAll('.filter-btn[data-filter]')];
+      const workoutPanel = document.getElementById('workoutPanel');
+      const workoutSteps = document.getElementById('workoutSteps');
+
+      function renderCatalog() {
+        const q = searchQuery.trim().toLowerCase();
+        catalogRoot.innerHTML = '';
+        let totalShown = 0;
+
+        CATEGORIES.forEach((cat) => {
+          if (activeFilter !== 'all' && activeFilter !== cat.id) return;
+
+          const matching = GAMES.filter((g) => {
+            if (g.cat !== cat.id) return false;
+            if (!q) return true;
+            return g.he.toLowerCase().includes(q)
+              || g.en.toLowerCase().includes(q)
+              || g.desc.toLowerCase().includes(q)
+              || String(g.num) === q;
+          });
+
+          if (matching.length === 0) return;
+          totalShown += matching.length;
+
+          const section = document.createElement('section');
+          section.className = 'section-block';
+          section.style.marginBottom = '26px';
+
+          section.innerHTML = `
+            <div class="section-header">
+              <h2 class="section-title">${cat.title}</h2>
+              <span class="skill-tag ${cat.tagClass}">${matching.length} משחקים</span>
+            </div>
+            <div class="games-grid"></div>
+          `;
+
+          const grid = section.querySelector('.games-grid');
+          matching.forEach((g) => {
+            const card = document.createElement('article');
+            card.className = 'game-card';
+            card.innerHTML = `
+              <div>
+                <div class="game-card-top">
+                  <span class="skill-tag ${cat.tagClass}">${cat.tagLabel}</span>
+                  <span class="game-num">#${g.num}</span>
+                </div>
+                <h3 class="game-name-he">${g.he}</h3>
+                <div class="game-name-en">${g.en}</div>
+                <p class="game-desc">${g.desc}</p>
+              </div>
+              <a class="play-link" href="${g.file}">שחק עכשיו</a>
+            `;
+            grid.appendChild(card);
+          });
+
+          catalogRoot.appendChild(section);
+        });
+
+        emptyState.classList.toggle('active', totalShown === 0);
+      }
+
+      function buildDailyWorkout() {
+        const cognitiveCats = ['memory', 'attention', 'speed', 'flexibility', 'problemSolving'];
+        const picks = cognitiveCats.map((catId) => {
+          const pool = GAMES.filter(g => g.cat === catId);
+          return pool[Math.floor(Math.random() * pool.length)];
+        });
+
+        workoutSteps.innerHTML = '';
+        picks.forEach((g, idx) => {
+          const cat = CATEGORIES.find(c => c.id === g.cat);
+          const link = document.createElement('a');
+          link.className = 'workout-step-link';
+          link.href = g.file;
+          link.innerHTML = `
+            <span style="font-size:17px;font-weight:800;color:#0f766e;">שלב ${idx + 1} • ${cat.tagLabel}</span>
+            <strong style="font-size:21px;">${g.he}</strong>
+            <span style="font-size:17px;color:#374151;">לחצו לפתיחה ←</span>
+          `;
+          workoutSteps.appendChild(link);
+        });
+        workoutPanel.classList.add('active');
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          filterButtons.forEach(b => b.classList.toggle('active', b === btn));
+          renderCatalog();
+        });
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      document.getElementById('btnDailyWorkout').addEventListener('click', buildDailyWorkout);
+      document.getElementById('btnShuffleWorkout').addEventListener('click', buildDailyWorkout);
+
+      window.ActiveThinkingCatalog = GAMES;
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>
