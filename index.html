@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="senior-theme.css" />
+  <link rel="stylesheet" href="games/senior-theme.css" />
   <style>
     :root {
       --bg: #faf6ee;
@@ -825,7 +825,7 @@
     <div id="emptyState" class="empty-state">לא נמצאו משחקים התואמים לחיפוש. נסו מילה אחרת או לחצו על "כל המשחקים".</div>
   </div>
 
-  <script src="players.js"></script>
+  <script src="games/players.js"></script>
   <script>
     (function () {
       'use strict';
@@ -891,68 +891,68 @@
 
       const GAMES = [
         // Memory (1-16)
-        { num: 1,  icon: '🃏', cat: 'memory', file: 'memory-game.html',           he: 'משחק זיכרון',          en: 'Memory Game',           desc: 'הפכו קלפים על השולחן ומצאו את כל הזוגות התואמים — בקצב רגוע ונינוח.' },
-        { num: 2,  icon: '🍎', cat: 'memory', file: 'quantitative-memory.html',   he: 'זיכרון כמותי',          en: 'Quantitative Memory',   desc: 'הביטו בקבוצות פריטים וספרו כמה היו מכל סוג לפני שהם נעלמים מהמסך.' },
-        { num: 3,  icon: '🔔', cat: 'memory', file: 'serial-memory.html',         he: 'זיכרון סדרתי',          en: 'Serial Memory',         desc: 'עקבו אחרי האריחים שנדלקים בזה אחר זה וחזרו על אותו סדר בדיוק.' },
-        { num: 4,  icon: '🔁', cat: 'memory', file: 'n-back.html',                he: 'זיכרון צעד לאחור',      en: 'N-Back Challenge',      desc: 'שימו לב לפריטים המופיעים ברצף ולחצו כשמופיע פריט זהה לזה שהיה לפני מספר צעדים.' },
-        { num: 5,  icon: '📝', cat: 'memory', file: 'verbal-numeric-memory.html', he: 'זיכרון מילים ומספרים',  en: 'Verbal-Numeric Memory', desc: 'זכרו שורה קצרה של מילים ומספרים והרכיבו אותה מחדש לפי הסדר.' },
-        { num: 6,  icon: '🔗', cat: 'memory', file: 'sequence-forge.html',        he: 'שרשרת סמלים',           en: 'Sequence Forge',        desc: 'בכל שלב מתווסף עוד סמל אחד לשרשרת — שחזרו את כל השרשרת מההתחלה.' },
-        { num: 7,  icon: '🔶', cat: 'memory', file: 'shape-sequencer.html',       he: 'זוכרים לפי צבע',        en: 'Shape Sequencer',       desc: 'שימו לב רק לצורות בצבע המבוקש, זכרו אותן לפי הסדר והתעלמו מצבעים אחרים.' },
-        { num: 8,  icon: '📦', cat: 'memory', file: 'emoji-factory.html',         he: 'המסוע והזיכרון',        en: 'Emoji Factory',         desc: 'אספו פריטים מתאימים מתוך מסוע נע ובסוף ענו על שאלת זיכרון קצרה.' },
-        { num: 9,  icon: '🧭', cat: 'memory', file: 'quantum-memory-maze.html',   he: 'השביל הנסתר',           en: 'Quantum Memory Maze',   desc: 'הביטו בשביל הבטוח שנעלם לאחר מספר שניות וצעדו בו צעד אחר צעד מהזיכרון.' },
-        { num: 10, icon: '✨', cat: 'memory', file: 'synapse-sprinter.html',      he: 'קשרי נקודות',           en: 'Synapse Sprinter',      desc: 'זכרו אילו נקודות ברשת נדלקו ובאיזה סדר, והקישו עליהן בחזרה.' },
-        { num: 11, icon: '🎨', cat: 'memory', file: 'mind-weaver.html',           he: 'זוכרים צבע או צורה',    en: 'Mind Weaver',           desc: 'לפני כל סיבוב נקבע כלל — לזכור לפי צבע או לפי צורה — ואז עונים על שאלה.' },
-        { num: 12, icon: '🍽️', cat: 'memory', file: 'fast-food-memory.html',      he: 'הזמנות במסעדה',         en: 'Active Bistro',         desc: 'אורחים מבקשים הזמנה — זכרו מה ביקשו והרכיבו להם את המגש מהתפריט.' },
-        { num: 13, icon: '🌟', cat: 'memory', file: 'constellation.html',         he: 'מפת הכוכבים',           en: 'The Observatory',       desc: 'התבוננו בשמי הלילה, זכרו אילו כוכבים נצצו וסמנו אותם בחזרה.' },
-        { num: 14, icon: '☕', cat: 'memory', file: 'name-cafe.html',             he: 'קפה נעים מאוד',         en: 'Name Café',             desc: 'הכירו לקוחות חדשים בבית הקפה, וכשהם חוזרים היזכרו בשם של כל אחד.' },
-        { num: 15, icon: '🚗', cat: 'memory', file: 'city-drive.html',            he: 'נסיעה בעיר',            en: 'City Drive',            desc: 'הביטו במסלול הנסיעה ליד ציוני הדרך, ובחרו בכל צומת לאן לפנות.' },
-        { num: 16, icon: '🔐', cat: 'memory', file: 'code-breach.html',           he: 'בול-פגיעה בזיכרון',     en: 'Code Breach',           desc: 'פצחו קוד סודי בעזרת רמזים שנעלמים אחרי רגע — תרגיל נהדר להיגיון ולזיכרון.' },
+        { num: 1,  icon: '🃏', cat: 'memory', file: 'games/memory-game.html',           he: 'משחק זיכרון',          en: 'Memory Game',           desc: 'הפכו קלפים על השולחן ומצאו את כל הזוגות התואמים — בקצב רגוע ונינוח.' },
+        { num: 2,  icon: '🍎', cat: 'memory', file: 'games/quantitative-memory.html',   he: 'זיכרון כמותי',          en: 'Quantitative Memory',   desc: 'הביטו בקבוצות פריטים וספרו כמה היו מכל סוג לפני שהם נעלמים מהמסך.' },
+        { num: 3,  icon: '🔔', cat: 'memory', file: 'games/serial-memory.html',         he: 'זיכרון סדרתי',          en: 'Serial Memory',         desc: 'עקבו אחרי האריחים שנדלקים בזה אחר זה וחזרו על אותו סדר בדיוק.' },
+        { num: 4,  icon: '🔁', cat: 'memory', file: 'games/n-back.html',                he: 'זיכרון צעד לאחור',      en: 'N-Back Challenge',      desc: 'שימו לב לפריטים המופיעים ברצף ולחצו כשמופיע פריט זהה לזה שהיה לפני מספר צעדים.' },
+        { num: 5,  icon: '📝', cat: 'memory', file: 'games/verbal-numeric-memory.html', he: 'זיכרון מילים ומספרים',  en: 'Verbal-Numeric Memory', desc: 'זכרו שורה קצרה של מילים ומספרים והרכיבו אותה מחדש לפי הסדר.' },
+        { num: 6,  icon: '🔗', cat: 'memory', file: 'games/sequence-forge.html',        he: 'שרשרת סמלים',           en: 'Sequence Forge',        desc: 'בכל שלב מתווסף עוד סמל אחד לשרשרת — שחזרו את כל השרשרת מההתחלה.' },
+        { num: 7,  icon: '🔶', cat: 'memory', file: 'games/shape-sequencer.html',       he: 'זוכרים לפי צבע',        en: 'Shape Sequencer',       desc: 'שימו לב רק לצורות בצבע המבוקש, זכרו אותן לפי הסדר והתעלמו מצבעים אחרים.' },
+        { num: 8,  icon: '📦', cat: 'memory', file: 'games/emoji-factory.html',         he: 'המסוע והזיכרון',        en: 'Emoji Factory',         desc: 'אספו פריטים מתאימים מתוך מסוע נע ובסוף ענו על שאלת זיכרון קצרה.' },
+        { num: 9,  icon: '🧭', cat: 'memory', file: 'games/quantum-memory-maze.html',   he: 'השביל הנסתר',           en: 'Quantum Memory Maze',   desc: 'הביטו בשביל הבטוח שנעלם לאחר מספר שניות וצעדו בו צעד אחר צעד מהזיכרון.' },
+        { num: 10, icon: '✨', cat: 'memory', file: 'games/synapse-sprinter.html',      he: 'קשרי נקודות',           en: 'Synapse Sprinter',      desc: 'זכרו אילו נקודות ברשת נדלקו ובאיזה סדר, והקישו עליהן בחזרה.' },
+        { num: 11, icon: '🎨', cat: 'memory', file: 'games/mind-weaver.html',           he: 'זוכרים צבע או צורה',    en: 'Mind Weaver',           desc: 'לפני כל סיבוב נקבע כלל — לזכור לפי צבע או לפי צורה — ואז עונים על שאלה.' },
+        { num: 12, icon: '🍽️', cat: 'memory', file: 'games/fast-food-memory.html',      he: 'הזמנות במסעדה',         en: 'Active Bistro',         desc: 'אורחים מבקשים הזמנה — זכרו מה ביקשו והרכיבו להם את המגש מהתפריט.' },
+        { num: 13, icon: '🌟', cat: 'memory', file: 'games/constellation.html',         he: 'מפת הכוכבים',           en: 'The Observatory',       desc: 'התבוננו בשמי הלילה, זכרו אילו כוכבים נצצו וסמנו אותם בחזרה.' },
+        { num: 14, icon: '☕', cat: 'memory', file: 'games/name-cafe.html',             he: 'קפה נעים מאוד',         en: 'Name Café',             desc: 'הכירו לקוחות חדשים בבית הקפה, וכשהם חוזרים היזכרו בשם של כל אחד.' },
+        { num: 15, icon: '🚗', cat: 'memory', file: 'games/city-drive.html',            he: 'נסיעה בעיר',            en: 'City Drive',            desc: 'הביטו במסלול הנסיעה ליד ציוני הדרך, ובחרו בכל צומת לאן לפנות.' },
+        { num: 16, icon: '🔐', cat: 'memory', file: 'games/code-breach.html',           he: 'בול-פגיעה בזיכרון',     en: 'Code Breach',           desc: 'פצחו קוד סודי בעזרת רמזים שנעלמים אחרי רגע — תרגיל נהדר להיגיון ולזיכרון.' },
 
         // Attention (17-22)
-        { num: 17, icon: '🌈', cat: 'attention', file: 'stroop-test.html',           he: 'מבחן הצבעים (סטרופ)', en: 'Stroop Test',           desc: 'בחרו את צבע הדיו שבו המילה כתובה — גם כשהמילה עצמה מנסה לבלבל אתכם.' },
-        { num: 18, icon: '🔍', cat: 'attention', file: 'object-identification.html', he: 'מוצאים את הסמל',       en: 'Object Identification', desc: 'מצאו ולחצו על כל הופעות הסמל המבוקש בתוך לוח מלא בצורות דומות.' },
-        { num: 19, icon: '📡', cat: 'attention', file: 'radar-scanner.html',         he: 'סורק המכ״ם',           en: 'Radar Scanner',         desc: 'עקבו אחרי האלומה המסתובבת וסמנו רק את עיגולי המטרה שמתגלים לרגע.' },
-        { num: 20, icon: '👁️', cat: 'attention', file: 'target-tracker.html',        he: 'עוקבים אחרי המטרה',    en: 'Target Tracker',        desc: 'שימו לב לעיגול המסומן בכוכב, עקבו אחריו כשהכול זז ובחרו אותו בסיום.' },
-        { num: 21, icon: '🍬', cat: 'attention', file: 'candy-factory.html',         he: 'מפעל הסוכריות',        en: 'Candy Factory',         desc: 'בחרו רק את הסוכריות שמתאימות לכלל שבראש המסך — ושימו לב כשהכלל מתחלף.' },
-        { num: 22, icon: '🥤', cat: 'attention', file: 'shell-game.html',            he: 'היכן הכדור?',           en: 'Shell Game',            desc: 'הכדור מסתתר מתחת לכוס והכוסות מתחלפות במקומן — עקבו בעיניים ומצאו אותו.' },
+        { num: 17, icon: '🌈', cat: 'attention', file: 'games/stroop-test.html',           he: 'מבחן הצבעים (סטרופ)', en: 'Stroop Test',           desc: 'בחרו את צבע הדיו שבו המילה כתובה — גם כשהמילה עצמה מנסה לבלבל אתכם.' },
+        { num: 18, icon: '🔍', cat: 'attention', file: 'games/object-identification.html', he: 'מוצאים את הסמל',       en: 'Object Identification', desc: 'מצאו ולחצו על כל הופעות הסמל המבוקש בתוך לוח מלא בצורות דומות.' },
+        { num: 19, icon: '📡', cat: 'attention', file: 'games/radar-scanner.html',         he: 'סורק המכ״ם',           en: 'Radar Scanner',         desc: 'עקבו אחרי האלומה המסתובבת וסמנו רק את עיגולי המטרה שמתגלים לרגע.' },
+        { num: 20, icon: '👁️', cat: 'attention', file: 'games/target-tracker.html',        he: 'עוקבים אחרי המטרה',    en: 'Target Tracker',        desc: 'שימו לב לעיגול המסומן בכוכב, עקבו אחריו כשהכול זז ובחרו אותו בסיום.' },
+        { num: 21, icon: '🍬', cat: 'attention', file: 'games/candy-factory.html',         he: 'מפעל הסוכריות',        en: 'Candy Factory',         desc: 'בחרו רק את הסוכריות שמתאימות לכלל שבראש המסך — ושימו לב כשהכלל מתחלף.' },
+        { num: 22, icon: '🥤', cat: 'attention', file: 'games/shell-game.html',            he: 'היכן הכדור?',           en: 'Shell Game',            desc: 'הכדור מסתתר מתחת לכוס והכוסות מתחלפות במקומן — עקבו בעיניים ומצאו אותו.' },
 
         // Processing Speed (23-25)
-        { num: 23, icon: '⚡', cat: 'speed', file: 'quick-perception.html', he: 'זיהוי מהיר',       en: 'Quick Perception', desc: 'התמקדו במרכז המסך ולחצו על הצורה שמופיעה בצורה ברורה וזריזה.' },
-        { num: 24, icon: '✏️', cat: 'speed', file: 'trail-making.html',     he: 'חיבור לפי הסדר',   en: 'Trail Making',     desc: 'חברו את העיגולים לפי הסדר העולה: מספרים, ובהמשך מספר ואות לסירוגין.' },
-        { num: 25, icon: '➕', cat: 'speed', file: 'sum-clash.html',        he: 'זוגות של מספרים',  en: 'Sum Clash',        desc: 'מצאו בכל פעם שני מספרים שיוצרים יחד את מספר המטרה המבוקש.' },
+        { num: 23, icon: '⚡', cat: 'speed', file: 'games/quick-perception.html', he: 'זיהוי מהיר',       en: 'Quick Perception', desc: 'התמקדו במרכז המסך ולחצו על הצורה שמופיעה בצורה ברורה וזריזה.' },
+        { num: 24, icon: '✏️', cat: 'speed', file: 'games/trail-making.html',     he: 'חיבור לפי הסדר',   en: 'Trail Making',     desc: 'חברו את העיגולים לפי הסדר העולה: מספרים, ובהמשך מספר ואות לסירוגין.' },
+        { num: 25, icon: '➕', cat: 'speed', file: 'games/sum-clash.html',        he: 'זוגות של מספרים',  en: 'Sum Clash',        desc: 'מצאו בכל פעם שני מספרים שיוצרים יחד את מספר המטרה המבוקש.' },
 
         // Flexibility (26-27)
-        { num: 26, icon: '🔀', cat: 'flexibility', file: 'mind-shift.html',     he: 'שינוי כלל ברגע', en: 'Mind Shift',     desc: 'פעם ממיינים לפי צבע ופעם לפי צורה — עוברים בקלילות כשהכלל מתחלף.' },
-        { num: 27, icon: '🚆', cat: 'flexibility', file: 'track-switcher.html', he: 'ניתוב רכבות',    en: 'Track Switcher', desc: 'העבירו את מתגי המסילה כך שכל רכבת תגיע בבטחה אל התחנה המתאימה לה.' },
+        { num: 26, icon: '🔀', cat: 'flexibility', file: 'games/mind-shift.html',     he: 'שינוי כלל ברגע', en: 'Mind Shift',     desc: 'פעם ממיינים לפי צבע ופעם לפי צורה — עוברים בקלילות כשהכלל מתחלף.' },
+        { num: 27, icon: '🚆', cat: 'flexibility', file: 'games/track-switcher.html', he: 'ניתוב רכבות',    en: 'Track Switcher', desc: 'העבירו את מתגי המסילה כך שכל רכבת תגיע בבטחה אל התחנה המתאימה לה.' },
 
         // Problem Solving (28-36)
-        { num: 28, icon: '🔷', cat: 'problemSolving', file: 'pattern-recognition.html', he: 'משחק הדפוסים',   en: 'Pattern Recognition', desc: 'גלו את החוקיות בסדרת הצורות ובחרו מה הצורה הבאה שצריכה להופיע.' },
-        { num: 29, icon: '🪟', cat: 'problemSolving', file: 'mind-mosaic.html',         he: 'פסיפס הצבעים',   en: 'Mind Mosaic',         desc: 'סדרו את אריחי הצבע על הלוח כך שיתאימו בדיוק לדוגמה המוצגת.' },
-        { num: 30, icon: '💠', cat: 'problemSolving', file: 'quantum-tiles.html',       he: 'דגם האריחים',    en: 'Quantum Tiles',       desc: 'הביטו בתבנית מוארת לכמה שניות, ואז הדליקו מחדש את אותם אריחים.' },
-        { num: 31, icon: '📐', cat: 'problemSolving', file: 'shape-fit.html',           he: 'שיבוץ צורות',    en: 'Shape Fit',           desc: 'הניחו את כל חלקי הצורות בתוך המסגרת עד שתתמלא בשלמות.' },
-        { num: 32, icon: '🔲', cat: 'problemSolving', file: 'shape-cipher.html',        he: 'חידת הטבלה',     en: 'Shape Cipher',        desc: 'גלו מה משותף לכל שורה ועמודה בטבלה ובחרו את הצורה שמשלימה אותה.' },
-        { num: 33, icon: '🔄', cat: 'problemSolving', file: 'mental-rotation.html',     he: 'סיבוב בראש',     en: 'Mental Rotation',     desc: 'מצאו איזו צורה מבין האפשרויות זהה לצורת המטרה אחרי סיבוב בלבד.' },
-        { num: 34, icon: '⚖️', cat: 'problemSolving', file: 'logic-scales.html',        he: 'מאזני חשיבה',    en: 'Logic Scales',        desc: 'הסיקו מהמאזניים המאוזנים כמה שווה כל צורה ואזנו את המאזניים האחרונים.' },
-        { num: 35, icon: '🛒', cat: 'problemSolving', file: 'shopping-trip.html',       he: 'קניות חכמות',    en: 'Shopping Trip',       desc: 'תכננו קנייה לפי רשימה ותקציב ובחרו בחנויות המשתלמות ביותר.' },
-        { num: 36, icon: '🦁', cat: 'problemSolving', file: 'animal-jigsaw.html',       he: 'פאזל החיות',     en: 'Animal Jigsaw',       desc: 'החליפו בין חלקי הפאזל עד שמתקבלת תמונה שלמה וברורה של חיה.' },
+        { num: 28, icon: '🔷', cat: 'problemSolving', file: 'games/pattern-recognition.html', he: 'משחק הדפוסים',   en: 'Pattern Recognition', desc: 'גלו את החוקיות בסדרת הצורות ובחרו מה הצורה הבאה שצריכה להופיע.' },
+        { num: 29, icon: '🪟', cat: 'problemSolving', file: 'games/mind-mosaic.html',         he: 'פסיפס הצבעים',   en: 'Mind Mosaic',         desc: 'סדרו את אריחי הצבע על הלוח כך שיתאימו בדיוק לדוגמה המוצגת.' },
+        { num: 30, icon: '💠', cat: 'problemSolving', file: 'games/quantum-tiles.html',       he: 'דגם האריחים',    en: 'Quantum Tiles',       desc: 'הביטו בתבנית מוארת לכמה שניות, ואז הדליקו מחדש את אותם אריחים.' },
+        { num: 31, icon: '📐', cat: 'problemSolving', file: 'games/shape-fit.html',           he: 'שיבוץ צורות',    en: 'Shape Fit',           desc: 'הניחו את כל חלקי הצורות בתוך המסגרת עד שתתמלא בשלמות.' },
+        { num: 32, icon: '🔲', cat: 'problemSolving', file: 'games/shape-cipher.html',        he: 'חידת הטבלה',     en: 'Shape Cipher',        desc: 'גלו מה משותף לכל שורה ועמודה בטבלה ובחרו את הצורה שמשלימה אותה.' },
+        { num: 33, icon: '🔄', cat: 'problemSolving', file: 'games/mental-rotation.html',     he: 'סיבוב בראש',     en: 'Mental Rotation',     desc: 'מצאו איזו צורה מבין האפשרויות זהה לצורת המטרה אחרי סיבוב בלבד.' },
+        { num: 34, icon: '⚖️', cat: 'problemSolving', file: 'games/logic-scales.html',        he: 'מאזני חשיבה',    en: 'Logic Scales',        desc: 'הסיקו מהמאזניים המאוזנים כמה שווה כל צורה ואזנו את המאזניים האחרונים.' },
+        { num: 35, icon: '🛒', cat: 'problemSolving', file: 'games/shopping-trip.html',       he: 'קניות חכמות',    en: 'Shopping Trip',       desc: 'תכננו קנייה לפי רשימה ותקציב ובחרו בחנויות המשתלמות ביותר.' },
+        { num: 36, icon: '🦁', cat: 'problemSolving', file: 'games/animal-jigsaw.html',       he: 'פאזל החיות',     en: 'Animal Jigsaw',       desc: 'החליפו בין חלקי הפאזל עד שמתקבלת תמונה שלמה וברורה של חיה.' },
 
         // Bonus Games (37-52)
-        { num: 37, icon: '⚫', cat: 'bonus', file: 'checkers.html',          he: 'דמקה',            en: 'Checkers',          desc: 'משחק הדמקה הקלאסי והאהוב מול המחשב, עם כללים ברורים ואפשרות חשיבה נוחה.' },
-        { num: 38, icon: '♟️', cat: 'bonus', file: 'chess.html',             he: 'שחמט',            en: 'Chess',             desc: 'שחמט מלא מול המחשב ברמת קושי שתבחרו, כולל הצגת מהלכים חוקיים וביטול מהלך.' },
-        { num: 39, icon: '🎲', cat: 'bonus', file: 'backgammon.html',        he: 'שש-בש',           en: 'Backgammon',        desc: 'הטילו קוביות, הזיזו את הכלים על 24 המשולשים ושחקו בנחת נגד המחשב.' },
-        { num: 40, icon: '🏘️', cat: 'bonus', file: 'thinking-city.html',     he: 'עיר החשיבה',      en: 'Thinking City',     desc: 'התקדמו על לוח העיר, פתרו חידות קצרות ורכשו רחובות במשחק לוח מהנה.' },
-        { num: 41, icon: '🀄', cat: 'bonus', file: 'mahjong.html',           he: 'מאהג׳ונג',        en: 'Mahjong Solitaire', desc: 'מצאו זוגות של אריחים חופשיים וזהים והסירו אותם מהלוח — כולל כפתור רמז.' },
-        { num: 42, icon: '🃏', cat: 'bonus', file: 'solitaire.html',         he: 'סוליטר',          en: 'Klondike Solitaire',desc: 'משחק הקלפים האהוב עם חלוקה יומית חדשה בכל יום ואפשרות ביטול מהלך.' },
-        { num: 43, icon: '🧊', cat: 'bonus', file: 'rubiks-cube.html',       he: 'קובייה הונגרית',  en: 'Rubik’s Cube',      desc: 'סובבו את הקובייה התלת-ממדית (עם סימני אותיות בנוסף לצבעים) החל מ-3 מהלכים.' },
-        { num: 44, icon: '🔢', cat: 'bonus', file: 'sliding-puzzle.html',    he: 'פאזל הזזה',       en: 'Sliding Puzzle',    desc: 'החליקו את המספרים למשבצת הריקה עד שכולם מסודרים יפה לפי הסדר.' },
-        { num: 45, icon: '🖼️', cat: 'bonus', file: 'picture-puzzle.html',    he: 'פאזל תמונה',      en: 'Picture Puzzle',    desc: 'החליפו בין חלקי תמונת נוף צבעונית עד להרכבת הציור השלם.' },
-        { num: 46, icon: '🔦', cat: 'bonus', file: 'light-beam-puzzle.html', he: 'קרן האור',        en: 'Light Beam Puzzle', desc: 'סובבו את המראות על הלוח כדי להאיר בעזרת הפנס את כל היהלומים.' },
-        { num: 47, icon: '📦', cat: 'bonus', file: 'sokoban.html',           he: 'דחיפת ארגזים',    en: 'Sokoban',           desc: 'תכננו את הצעדים ודחפו כל ארגז למקום המסומן לו, עם ביטול צעד בכל רגע.' },
-        { num: 48, icon: '💠', cat: 'bonus', file: 'symbol-sudoku.html',     he: 'סודוקו סמלים',    en: 'Symbol Sudoku',     desc: 'סודוקו ידידותי עם סמלים ברורים במקום מספרים קטנים, ובדיקה נוחה בזמן אמת.' },
-        { num: 49, icon: '🍓', cat: 'bonus', file: 'emoji-drop.html',        he: 'שורות של סמלים',  en: 'Emoji Drop',        desc: 'החליפו סמלים סמוכים כדי ליצור שורה של 4 סמלים זהים ולצבור נקודות.' },
-        { num: 50, icon: '🔴', cat: 'bonus', file: 'color-connect.html',     he: 'חיבור נקודות',    en: 'Color Connect',     desc: 'חברו זוגות נקודות תואמות בשבילים נקיים שאינם חוצים זה את זה.' },
-        { num: 51, icon: '🔤', cat: 'bonus', file: 'word-clear.html',        he: 'חיפוש מילים',     en: 'Word Clear',        desc: 'מצאו מילים מוכרות בעברית על לוח האותיות ונקו את הלוח להנאתכם.' },
-        { num: 52, icon: '🏁', cat: 'bonus', file: 'maze.html',              he: 'מבוך',            en: 'Maze',              desc: 'מצאו את הדרך מהכניסה אל הדגל במבוך ברור שאפשר לשחק בו גם בלחיצה על המסך.' }
+        { num: 37, icon: '⚫', cat: 'bonus', file: 'games/checkers.html',          he: 'דמקה',            en: 'Checkers',          desc: 'משחק הדמקה הקלאסי והאהוב מול המחשב, עם כללים ברורים ואפשרות חשיבה נוחה.' },
+        { num: 38, icon: '♟️', cat: 'bonus', file: 'games/chess.html',             he: 'שחמט',            en: 'Chess',             desc: 'שחמט מלא מול המחשב ברמת קושי שתבחרו, כולל הצגת מהלכים חוקיים וביטול מהלך.' },
+        { num: 39, icon: '🎲', cat: 'bonus', file: 'games/backgammon.html',        he: 'שש-בש',           en: 'Backgammon',        desc: 'הטילו קוביות, הזיזו את הכלים על 24 המשולשים ושחקו בנחת נגד המחשב.' },
+        { num: 40, icon: '🏘️', cat: 'bonus', file: 'games/thinking-city.html',     he: 'עיר החשיבה',      en: 'Thinking City',     desc: 'התקדמו על לוח העיר, פתרו חידות קצרות ורכשו רחובות במשחק לוח מהנה.' },
+        { num: 41, icon: '🀄', cat: 'bonus', file: 'games/mahjong.html',           he: 'מאהג׳ונג',        en: 'Mahjong Solitaire', desc: 'מצאו זוגות של אריחים חופשיים וזהים והסירו אותם מהלוח — כולל כפתור רמז.' },
+        { num: 42, icon: '🃏', cat: 'bonus', file: 'games/solitaire.html',         he: 'סוליטר',          en: 'Klondike Solitaire',desc: 'משחק הקלפים האהוב עם חלוקה יומית חדשה בכל יום ואפשרות ביטול מהלך.' },
+        { num: 43, icon: '🧊', cat: 'bonus', file: 'games/rubiks-cube.html',       he: 'קובייה הונגרית',  en: 'Rubik’s Cube',      desc: 'סובבו את הקובייה התלת-ממדית (עם סימני אותיות בנוסף לצבעים) החל מ-3 מהלכים.' },
+        { num: 44, icon: '🔢', cat: 'bonus', file: 'games/sliding-puzzle.html',    he: 'פאזל הזזה',       en: 'Sliding Puzzle',    desc: 'החליקו את המספרים למשבצת הריקה עד שכולם מסודרים יפה לפי הסדר.' },
+        { num: 45, icon: '🖼️', cat: 'bonus', file: 'games/picture-puzzle.html',    he: 'פאזל תמונה',      en: 'Picture Puzzle',    desc: 'החליפו בין חלקי תמונת נוף צבעונית עד להרכבת הציור השלם.' },
+        { num: 46, icon: '🔦', cat: 'bonus', file: 'games/light-beam-puzzle.html', he: 'קרן האור',        en: 'Light Beam Puzzle', desc: 'סובבו את המראות על הלוח כדי להאיר בעזרת הפנס את כל היהלומים.' },
+        { num: 47, icon: '📦', cat: 'bonus', file: 'games/sokoban.html',           he: 'דחיפת ארגזים',    en: 'Sokoban',           desc: 'תכננו את הצעדים ודחפו כל ארגז למקום המסומן לו, עם ביטול צעד בכל רגע.' },
+        { num: 48, icon: '💠', cat: 'bonus', file: 'games/symbol-sudoku.html',     he: 'סודוקו סמלים',    en: 'Symbol Sudoku',     desc: 'סודוקו ידידותי עם סמלים ברורים במקום מספרים קטנים, ובדיקה נוחה בזמן אמת.' },
+        { num: 49, icon: '🍓', cat: 'bonus', file: 'games/emoji-drop.html',        he: 'שורות של סמלים',  en: 'Emoji Drop',        desc: 'החליפו סמלים סמוכים כדי ליצור שורה של 4 סמלים זהים ולצבור נקודות.' },
+        { num: 50, icon: '🔴', cat: 'bonus', file: 'games/color-connect.html',     he: 'חיבור נקודות',    en: 'Color Connect',     desc: 'חברו זוגות נקודות תואמות בשבילים נקיים שאינם חוצים זה את זה.' },
+        { num: 51, icon: '🔤', cat: 'bonus', file: 'games/word-clear.html',        he: 'חיפוש מילים',     en: 'Word Clear',        desc: 'מצאו מילים מוכרות בעברית על לוח האותיות ונקו את הלוח להנאתכם.' },
+        { num: 52, icon: '🏁', cat: 'bonus', file: 'games/maze.html',              he: 'מבוך',            en: 'Maze',              desc: 'מצאו את הדרך מהכניסה אל הדגל במבוך ברור שאפשר לשחק בו גם בלחיצה על המסך.' }
       ];
 
       let activeFilter = 'all';
@@ -992,7 +992,7 @@
       const scoreboardDetailWrap = document.getElementById('scoreboardDetailWrap');
 
       function getGameIdFromItem(g) {
-        return g.file.replace(/\.html$/i, '');
+        return g.file.replace(/^.*\//, '').replace(/\.html$/i, '');
       }
 
       function setPlayerMsg(text, tone) {

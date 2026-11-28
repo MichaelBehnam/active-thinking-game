@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>סוליטר — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --focus: #f59e0b;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.97);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 16px; }
+      .game-title { font-size: 24px; }
+    }
+
+      .sol-top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+      .sol-piles { display:flex; gap:8px; flex-wrap:wrap; }
+      .sol-tab { display:grid; grid-template-columns:repeat(7, minmax(72px, 1fr)); gap:8px; overflow-x:auto; }
+      .sol-col { display:flex; flex-direction:column; gap:4px; min-height:220px; background:#f1f5f9; border-radius:10px; padding:6px; border:1px solid #cbd5e1; }
+      .sol-card { min-height:56px; padding:6px; border-radius:8px; border:2px solid #475569; background:#ffffff; font-weight:800; font-size:19px; text-align:center; }
+      .sol-card.down { background:#1e3a8a; color:#ffffff; border-color:#1e40af; }
+      .sol-card.red { color:#dc2626; }
+      .sol-card.black { color:#111827; }
+      .sol-card.sel { box-shadow:0 0 0 4px #f59e0b; }
+    
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">סוליטר</h1>
+        <span class="skill-badge">בונוס — קלפים (קלונדייק)</span>
+        <span class="mode-badge">חלוקה יומית לפי תאריך</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">סוליטר (קלונדייק) הקלפים המוכר והאהוב, עם חלוקה יומית חדשה לפי התאריך של היום! סדרו את הקלפים מאס ועד מלך לפי הסדרות.</p>
+      <ul class="rules-list">
+        <li>בעמודות שעל השולחן מניחים קלף גלוי על קלף גדול ממנו ב-1 ובצבע הפוך (אדום על שחור, או שחור על אדום).</li>
+        <li>לחצו על קלף כדי לבחור בו ואז לחצו על היעד. כדי להעלות לערמות העליונות (מאס עד מלך לפי צורה), לחצו על "העבר לערמת יסוד" או ישירות על הערמה.</li>
+        <li>תוכלו לבחור משיכה של קלף אחד (רמות 1–5) או 3 קלפים (רמות 6–10), ובכל רגע אפשר ללחוץ על "בטל מהלך".</li>
+      </ul>
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div>על השולחן: מניחים 6 אדום על 7 שחור. בערמות היסוד למעלה: מעלים אס (A), אחריו 2, אחריו 3 — עד מלך (K).</div>
+      </div>
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+      <div class="sol-top">
+        <div class="sol-piles">
+          <button id="btnSolStock" class="btn btn-primary" type="button">חפיסה 🂠</button>
+          <div id="solWaste" class="sol-piles"></div>
+          <button id="btnSolUndo" class="btn btn-secondary" type="button">בטל מהלך</button>
+        </div>
+        <div id="solFoundations" class="sol-piles"></div>
+      </div>
+      <div id="solTableau" class="sol-tab"></div></div>
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = "solitaire";
+      const GAME_SKILLS = ["problemSolving"];
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      /* Level configuration table (Levels 1 to 10) */
+
+      const LEVEL_CONFIGS = {
+        1:  { level:1,  drawCount:1, dailySeed:true,  label:'רמה 1 — משיכת קלף 1 (חלוקה יומית)' },
+        2:  { level:2,  drawCount:1, dailySeed:true,  label:'רמה 2 — משיכת קלף 1 (חלוקה יומית)' },
+        3:  { level:3,  drawCount:1, dailySeed:false, label:'רמה 3 — משיכת קלף 1 (חלוקה אקראית)' },
+        4:  { level:4,  drawCount:1, dailySeed:false, label:'רמה 4 — משיכת קלף 1' },
+        5:  { level:5,  drawCount:1, dailySeed:false, label:'רמה 5 — משיכת קלף 1' },
+        6:  { level:6,  drawCount:3, dailySeed:true,  label:'רמה 6 — משיכת 3 קלפים (חלוקה יומית)' },
+        7:  { level:7,  drawCount:3, dailySeed:true,  label:'רמה 7 — משיכת 3 קלפים' },
+        8:  { level:8,  drawCount:3, dailySeed:false, label:'רמה 8 — משיכת 3 קלפים (אקראית)' },
+        9:  { level:9,  drawCount:3, dailySeed:false, label:'רמה 9 — משיכת 3 קלפים' },
+        10: { level:10, drawCount:3, dailySeed:false, label:'רמה 10 — משיכת 3 קלפים, אתגר קלאסי' }
+      };
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        gameStage: document.getElementById('gameStage'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach(s => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map(c => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map(item =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! תוצאה מרשימה וריכוז נהדר.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מוצלח ונעים! ממשיכים לחזק את המיומנות.';
+        } else {
+          dom.resultsPraise.textContent = 'יפה מאוד שהתמדתם! האימון מתאים את עצמו לקצב שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      /* Game-specific implementation */
+
+      const SUITS = [
+        { id:'S', sym:'♠', color:'black' },
+        { id:'H', sym:'♥', color:'red' },
+        { id:'C', sym:'♣', color:'black' },
+        { id:'D', sym:'♦', color:'red' }
+      ];
+      const RANKS = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+      function seededShuffle(arr, seedStr) {
+        let h = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) h = Math.imul(h ^ seedStr.charCodeAt(i), 16777619);
+        const rng = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      const btnStock = document.getElementById('btnSolStock');
+      const wasteEl = document.getElementById('solWaste');
+      const btnUndo = document.getElementById('btnSolUndo');
+      const foundEl = document.getElementById('solFoundations');
+      const tabEl = document.getElementById('solTableau');
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        stock: [],
+        waste: [],
+        foundations: [[],[],[],[]],
+        tableau: [[],[],[],[],[],[],[]],
+        sel: null, // { zone:'waste'|'tab', col, idx }
+        undoStack: [],
+        moves: 0,
+        won: false,
+        reactionTimes: [],
+        lastMoveAt: 0,
+        isPaused: false,
+
+        init(level) {
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          const deck = [];
+          SUITS.forEach((s, si) => {
+            for (let r = 1; r <= 13; r++) deck.push({ suit: s, suitIdx: si, rank: r, faceUp: false });
+          });
+          const today = new Date().toISOString().slice(0, 10);
+          const dealt = this.config.dailySeed ? seededShuffle(deck, today + '-' + this.level) : shuffleArray(deck);
+          this.tableau = [[],[],[],[],[],[],[]];
+          let ptr = 0;
+          for (let c = 0; c < 7; c++) {
+            for (let r = 0; r <= c; r++) {
+              const card = { ...dealt[ptr++], faceUp: r === c };
+              this.tableau[c].push(card);
+            }
+          }
+          this.stock = dealt.slice(ptr).map(c => ({ ...c, faceUp: false }));
+          this.waste = [];
+          this.foundations = [[],[],[],[]];
+          this.sel = null;
+          this.undoStack = [];
+          this.moves = 0;
+          this.won = false;
+          this.reactionTimes = [];
+          this.isPaused = false;
+          this.render();
+        },
+
+        start() { this.lastMoveAt = performance.now(); setStatus('סדרו את הקלפים והעלו אותם לערמות היסוד (A→K).'); },
+        pause() { this.isPaused = true; },
+        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+
+        saveUndo() {
+          this.undoStack.push(JSON.stringify({
+            stock: this.stock, waste: this.waste, foundations: this.foundations, tableau: this.tableau, moves: this.moves
+          }));
+          if (this.undoStack.length > 25) this.undoStack.shift();
+        },
+
+        render() {
+          const foundTotal = this.foundations.reduce((s, f) => s + f.length, 0);
+          setHud(['רמה: ' + this.level, 'בקופה: ' + this.stock.length, 'ביסודות: ' + foundTotal + ' / 52', 'מהלכים: ' + this.moves]);
+          btnUndo.disabled = this.undoStack.length === 0 || this.isPaused;
+          btnStock.textContent = this.stock.length ? 'חפיסה (' + this.stock.length + ')' : 'מחזר קופה ↻';
+
+          wasteEl.innerHTML = '';
+          if (this.waste.length > 0) {
+            const top = this.waste[this.waste.length - 1];
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'sol-card ' + top.suit.color + (this.sel?.zone === 'waste' ? ' sel' : '');
+            b.textContent = RANKS[top.rank] + top.suit.sym;
+            b.addEventListener('click', () => this.onInput({ type: 'select_waste' }));
+            wasteEl.appendChild(b);
+          }
+
+          foundEl.innerHTML = '';
+          this.foundations.forEach((pile, fi) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'sol-card';
+            if (pile.length > 0) {
+              const top = pile[pile.length - 1];
+              b.classList.add(top.suit.color);
+              b.textContent = RANKS[top.rank] + top.suit.sym;
+            } else {
+              b.textContent = SUITS[fi].sym + ' A';
+            }
+            b.addEventListener('click', () => this.onInput({ type: 'to_foundation', fi }));
+            foundEl.appendChild(b);
+          });
+
+          tabEl.innerHTML = '';
+          this.tableau.forEach((col, ci) => {
+            const colDiv = document.createElement('div');
+            colDiv.className = 'sol-col';
+            if (col.length === 0) {
+              const emp = document.createElement('button');
+              emp.type = 'button';
+              emp.className = 'sol-card';
+              emp.textContent = 'K';
+              emp.addEventListener('click', () => this.onInput({ type: 'to_tab', col: ci }));
+              colDiv.appendChild(emp);
+            } else {
+              col.forEach((card, ri) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                const isSel = this.sel && this.sel.zone === 'tab' && this.sel.col === ci && ri >= this.sel.idx;
+                b.className = 'sol-card ' + (card.faceUp ? card.suit.color : 'down') + (isSel ? ' sel' : '');
+                b.textContent = card.faceUp ? (RANKS[card.rank] + card.suit.sym) : '🂠';
+                b.disabled = !card.faceUp;
+                b.addEventListener('click', () => this.onInput({ type: 'tap_tab', col: ci, idx: ri }));
+                colDiv.appendChild(b);
+              });
+            }
+            tabEl.appendChild(colDiv);
+          });
+        },
+
+        onInput(event) {
+          if (!event || this.won || this.isPaused) return;
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const snap = JSON.parse(this.undoStack.pop());
+            this.stock = snap.stock; this.waste = snap.waste; this.foundations = snap.foundations; this.tableau = snap.tableau; this.moves = snap.moves;
+            this.sel = null;
+            this.render();
+            return;
+          }
+          if (event.type === 'draw') {
+            this.saveUndo();
+            if (this.stock.length === 0) {
+              this.stock = this.waste.reverse().map(c => ({ ...c, faceUp: false }));
+              this.waste = [];
+            } else {
+              for (let i = 0; i < this.config.drawCount && this.stock.length > 0; i++) {
+                const c = this.stock.pop(); c.faceUp = true; this.waste.push(c);
+              }
+            }
+            this.sel = null; this.moves += 1;
+            this.render();
+            return;
+          }
+          if (event.type === 'select_waste') {
+            this.sel = this.sel?.zone === 'waste' ? null : { zone: 'waste' };
+            this.render();
+            return;
+          }
+          if (event.type === 'to_foundation' && this.sel) {
+            const card = this.sel.zone === 'waste'
+              ? this.waste[this.waste.length - 1]
+              : (this.sel.idx === this.tableau[this.sel.col].length - 1 ? this.tableau[this.sel.col][this.sel.idx] : null);
+            if (!card) return;
+            const pile = this.foundations[event.fi];
+            const topRank = pile.length > 0 ? pile[pile.length - 1].rank : 0;
+            if (card.suitIdx === event.fi && card.rank === topRank + 1) {
+              this.saveUndo();
+              if (this.sel.zone === 'waste') this.waste.pop();
+              else {
+                this.tableau[this.sel.col].pop();
+                const col = this.tableau[this.sel.col];
+                if (col.length > 0) col[col.length - 1].faceUp = true;
+              }
+              pile.push(card);
+              this.sel = null; this.moves += 1;
+              this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
+              this.lastMoveAt = performance.now();
+              this.render();
+              if (this.foundations.reduce((s, f) => s + f.length, 0) === 52) {
+                this.won = true;
+                setStatus('✓ ניצחתם בסוליטר!', 'ok');
+                setTimeout(() => completeSession(this), 900);
+              }
+            }
+            return;
+          }
+          if (event.type === 'to_tab' && this.sel) {
+            this.tryMoveToTableau(event.col);
+            return;
+          }
+          if (event.type === 'tap_tab') {
+            if (this.sel && !(this.sel.zone === 'tab' && this.sel.col === event.col)) {
+              if (this.tryMoveToTableau(event.col)) return;
+            }
+            if (this.sel?.zone === 'tab' && this.sel.col === event.col && this.sel.idx === event.idx) {
+              this.sel = null;
+            } else {
+              this.sel = { zone: 'tab', col: event.col, idx: event.idx };
+            }
+            this.render();
+          }
+        },
+
+        tryMoveToTableau(destCol) {
+          const dest = this.tableau[destCol];
+          const moving = this.sel.zone === 'waste'
+            ? [this.waste[this.waste.length - 1]]
+            : this.tableau[this.sel.col].slice(this.sel.idx);
+          if (!moving.length) return false;
+          const head = moving[0];
+          const valid = dest.length === 0
+            ? head.rank === 13
+            : (dest[dest.length - 1].faceUp && dest[dest.length - 1].suit.color !== head.suit.color && dest[dest.length - 1].rank === head.rank + 1);
+          if (!valid) return false;
+
+          this.saveUndo();
+          if (this.sel.zone === 'waste') this.waste.pop();
+          else {
+            this.tableau[this.sel.col].splice(this.sel.idx);
+            const src = this.tableau[this.sel.col];
+            if (src.length > 0) src[src.length - 1].faceUp = true;
+          }
+          dest.push(...moving);
+          this.sel = null; this.moves += 1;
+          this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
+          this.lastMoveAt = performance.now();
+          this.render();
+          return true;
+        },
+
+        getResult() {
+          const placed = this.foundations.reduce((s, f) => s + f.length, 0);
+          const accuracy = this.won ? 100 : Math.min(85, Math.round((placed / 52) * 100) + 35);
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const score = Math.max(20, placed * 8 + (this.won ? 150 : 0));
+          return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+        }
+      };
+
+      btnStock.addEventListener('click', () => game.onInput({ type: 'draw' }));
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>

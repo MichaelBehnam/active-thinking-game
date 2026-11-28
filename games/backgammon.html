@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>שש-בש — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --focus: #f59e0b;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.97);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 16px; }
+      .game-title { font-size: 24px; }
+    }
+
+      .bg-board { display:grid; grid-template-columns:repeat(6,1fr) 44px repeat(6,1fr); gap:4px; background:#fef3c7; border:4px solid #78350f; border-radius:14px; padding:10px; max-width:820px; margin:0 auto 14px; }
+      .bg-pt { min-height:110px; border:2px solid #cbd5e1; border-radius:8px; background:#ffffff; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; font-weight:800; font-size:17px; }
+      .bg-pt.sel { border-color:#f59e0b; border-width:3px; background:#fffbeb; }
+      .bg-pt.dest { border-color:#0f766e; border-width:3px; background:#ccfbf1; }
+      .bg-bar { background:#78350f; color:#fff; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:16px; font-weight:800; padding:4px; text-align:center; }
+      .bg-controls { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center; }
+    
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">שש-בש</h1>
+        <span class="skill-badge">בונוס — משחק לוח</span>
+        <span class="mode-badge">24 משולשים נגד המחשב</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">משחק השש-בש הקלאסי והאהוב מול המחשב, על לוח ברור ונוח לעין. הטילו את הקוביות, התקדמו עם הכלים והוציאו את כל 15 הכלים ראשונים.</p>
+      <ul class="rules-list">
+        <li>אתם משחקים בכלים הכחולים (שנעים מעמודה 24 לכיוון 1 ויוצאים החוצה בסוף).</li>
+        <li>בתורכם, לחצו על "הטל קוביות". לאחר מכן לחצו על עמודה שיש בה כלי שלכם, והמשבצות האפשריות למהלך יסומנו בבירור.</li>
+        <li>אם יצא מספר כפול (דאבל) — תקבלו 4 צעדים! אם תנחתו על כלי בודד של המחשב, הוא יישלח למרכז הלוח.</li>
+      </ul>
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div>יצא בקוביות 5 ו-3? בחרו עמודה כחולה, ולחצו על העמודה המודגשת במרחק 5 או 3 צעדים קדימה.</div>
+      </div>
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+      <div id="bgBoard" class="bg-board"></div>
+      <div class="bg-controls">
+        <button id="btnBgRoll" class="btn btn-primary" type="button">הטל קוביות 🎲</button>
+        <div id="bgDice" class="stat-chip">קוביות: —</div>
+        <button id="btnBgBear" class="btn btn-success" type="button" style="display:none;">הוצא כלי החוצה</button>
+      </div></div>
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = "backgammon";
+      const GAME_SKILLS = ["problemSolving"];
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      /* Level configuration table (Levels 1 to 10) */
+
+      const LEVEL_CONFIGS = {
+        1:  { level:1,  smart:0.15, label:'רמה 1 — מתחילים' },
+        2:  { level:2,  smart:0.30, label:'רמה 2 — קל' },
+        3:  { level:3,  smart:0.45, label:'רמה 3 — בינוני קל' },
+        4:  { level:4,  smart:0.60, label:'רמה 4 — בינוני' },
+        5:  { level:5,  smart:0.75, label:'רמה 5 — בינוני פלוס' },
+        6:  { level:6,  smart:0.85, label:'רמה 6 — מתקדם' },
+        7:  { level:7,  smart:0.92, label:'רמה 7 — מאתגר' },
+        8:  { level:8,  smart:0.96, label:'רמה 8 — קשה' },
+        9:  { level:9,  smart:0.99, label:'רמה 9 — מומחה' },
+        10: { level:10, smart:1.00, label:'רמה 10 — אלוף שש-בש' }
+      };
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        gameStage: document.getElementById('gameStage'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach(s => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map(c => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map(item =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! תוצאה מרשימה וריכוז נהדר.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מוצלח ונעים! ממשיכים לחזק את המיומנות.';
+        } else {
+          dom.resultsPraise.textContent = 'יפה מאוד שהתמדתם! האימון מתאים את עצמו לקצב שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      /* Game-specific implementation */
+
+      // Points 0..23: >0 = player (moves 23->0, bears off <0), <0 = AI (moves 0->23, bears off >23)
+      function initBgPoints() {
+        const pts = Array(24).fill(0);
+        pts[23] = 2; pts[12] = 5; pts[7] = 3; pts[5] = 5; // Player 15
+        pts[0] = -2; pts[11] = -5; pts[16] = -3; pts[18] = -5; // AI 15
+        return pts;
+      }
+
+      const boardEl = document.getElementById('bgBoard');
+      const btnRoll = document.getElementById('btnBgRoll');
+      const diceEl = document.getElementById('bgDice');
+      const btnBear = document.getElementById('btnBgBear');
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        pts: initBgPoints(),
+        barP: 0,
+        barAI: 0,
+        offP: 0,
+        offAI: 0,
+        dice: [],
+        turn: 'P',
+        selectedFrom: null,
+        movesDone: 0,
+        ended: false,
+        won: false,
+        reactionTimes: [],
+        turnAt: 0,
+        isPaused: false,
+
+        init(level) {
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.pts = initBgPoints();
+          this.barP = 0; this.barAI = 0; this.offP = 0; this.offAI = 0;
+          this.dice = [];
+          this.turn = 'P';
+          this.selectedFrom = null;
+          this.movesDone = 0;
+          this.ended = false;
+          this.won = false;
+          this.reactionTimes = [];
+          this.isPaused = false;
+          this.render();
+        },
+
+        start() { setStatus('לחצו על "הטל קוביות" כדי להתחיל!'); },
+        pause() { this.isPaused = true; },
+        resume() { this.isPaused = false; this.turnAt = performance.now(); },
+
+        canBearOff(side) {
+          if (side === 'P') {
+            if (this.barP > 0) return false;
+            for (let i = 6; i < 24; i++) if (this.pts[i] > 0) return false;
+            return true;
+          } else {
+            if (this.barAI > 0) return false;
+            for (let i = 0; i < 18; i++) if (this.pts[i] < 0) return false;
+            return true;
+          }
+        },
+
+        getLegalMoves(side, diceArr) {
+          const uniqueDice = [...new Set(diceArr)];
+          const moves = [];
+          if (side === 'P') {
+            if (this.barP > 0) {
+              uniqueDice.forEach(d => {
+                const to = 24 - d;
+                if (this.pts[to] >= -1) moves.push({ from:'bar', to, die:d });
+              });
+              return moves;
+            }
+            const bear = this.canBearOff('P');
+            for (let f = 0; f < 24; f++) {
+              if (this.pts[f] <= 0) continue;
+              uniqueDice.forEach(d => {
+                const to = f - d;
+                if (to >= 0 && this.pts[to] >= -1) moves.push({ from:f, to, die:d });
+                else if (bear && to < 0) moves.push({ from:f, to:'off', die:d });
+              });
+            }
+          } else {
+            if (this.barAI > 0) {
+              uniqueDice.forEach(d => {
+                const to = d - 1;
+                if (this.pts[to] <= 1) moves.push({ from:'bar', to, die:d });
+              });
+              return moves;
+            }
+            const bear = this.canBearOff('AI');
+            for (let f = 0; f < 24; f++) {
+              if (this.pts[f] >= 0) continue;
+              uniqueDice.forEach(d => {
+                const to = f + d;
+                if (to < 24 && this.pts[to] <= 1) moves.push({ from:f, to, die:d });
+                else if (bear && to >= 24) moves.push({ from:f, to:'off', die:d });
+              });
+            }
+          }
+          return moves;
+        },
+
+        execMove(side, mv) {
+          if (side === 'P') {
+            if (mv.from === 'bar') this.barP -= 1;
+            else this.pts[mv.from] -= 1;
+            if (mv.to === 'off') this.offP += 1;
+            else {
+              if (this.pts[mv.to] === -1) { this.pts[mv.to] = 0; this.barAI += 1; }
+              this.pts[mv.to] += 1;
+            }
+          } else {
+            if (mv.from === 'bar') this.barAI -= 1;
+            else this.pts[mv.from] += 1;
+            if (mv.to === 'off') this.offAI += 1;
+            else {
+              if (this.pts[mv.to] === 1) { this.pts[mv.to] = 0; this.barP += 1; }
+              this.pts[mv.to] -= 1;
+            }
+          }
+          const di = this.dice.indexOf(mv.die);
+          if (di >= 0) this.dice.splice(di, 1);
+        },
+
+        render() {
+          setHud(['רמה: ' + this.level, 'הוצאו (אתם): ' + this.offP + '/15', 'הוצאו (מחשב): ' + this.offAI + '/15']);
+          diceEl.textContent = this.dice.length ? 'קוביות שנותרו: ' + this.dice.join(' , ') : 'קוביות: —';
+          btnRoll.disabled = this.ended || this.isPaused || this.turn !== 'P' || this.dice.length > 0;
+
+          const legal = this.turn === 'P' && this.dice.length > 0 ? this.getLegalMoves('P', this.dice) : [];
+          if (this.barP > 0 && legal.length > 0) this.selectedFrom = 'bar';
+          const dests = this.selectedFrom !== null ? legal.filter(m => m.from === this.selectedFrom).map(m => m.to) : [];
+          btnBear.style.display = dests.includes('off') ? 'inline-flex' : 'none';
+
+          boardEl.innerHTML = '';
+          // Top row: 12..17 | bar | 18..23 (left to right visually)
+          const topIdx = [12,13,14,15,16,17,'BAR_TOP',18,19,20,21,22,23];
+          const botIdx = [11,10,9,8,7,6,'BAR_BOT',5,4,3,2,1,0];
+
+          const renderCell = (idx) => {
+            if (idx === 'BAR_TOP' || idx === 'BAR_BOT') {
+              const bar = document.createElement('div');
+              bar.className = 'bg-bar';
+              bar.innerHTML = idx === 'BAR_TOP' ? 'כחול<br>' + this.barP : 'כתום<br>' + this.barAI;
+              boardEl.appendChild(bar);
+              return;
+            }
+            const val = this.pts[idx];
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'bg-pt' + (this.selectedFrom === idx ? ' sel' : '') + (dests.includes(idx) ? ' dest' : '');
+            const count = Math.abs(val);
+            const isP = val > 0;
+            const chips = count > 0
+              ? '<span style="color:' + (isP ? '#1d4ed8' : '#c2410c') + ';font-size:22px;">' + (isP ? '●' : '◆') + '×' + count + '</span>'
+              : '<span style="color:#94a3b8;">·</span>';
+            b.innerHTML = '<span style="font-size:14px;color:#64748b;">' + (idx + 1) + '</span>' + chips;
+            b.disabled = this.ended || this.isPaused || this.turn !== 'P' || this.dice.length === 0;
+            b.addEventListener('click', () => this.onInput({ type: 'tap_pt', idx }));
+            boardEl.appendChild(b);
+          };
+
+          topIdx.forEach(renderCell);
+          botIdx.forEach(renderCell);
+        },
+
+        onInput(event) {
+          if (!event || this.ended || this.isPaused) return;
+          if (event.type === 'roll' && this.turn === 'P' && this.dice.length === 0) {
+            const d1 = randomInt(1, 6), d2 = randomInt(1, 6);
+            this.dice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
+            this.turnAt = performance.now();
+            this.selectedFrom = this.barP > 0 ? 'bar' : null;
+            if (this.getLegalMoves('P', this.dice).length === 0) {
+              setStatus('הטלתם ' + d1 + ',' + d2 + ' — אין מהלך חוקי, התור עובר למחשב.', 'warn');
+              this.dice = [];
+              this.turn = 'AI';
+              this.render();
+              setTimeout(() => this.aiTurn(), 750);
+              return;
+            }
+            setStatus('הטלתם ' + d1 + ' ו-' + d2 + ' — בחרו כלי ויעד.');
+            this.render();
+            return;
+          }
+          if (event.type === 'bear' && this.selectedFrom !== null) {
+            const legal = this.getLegalMoves('P', this.dice);
+            const mv = legal.find(m => m.from === this.selectedFrom && m.to === 'off');
+            if (mv) this.applyPlayerMove(mv);
+            return;
+          }
+          if (event.type === 'tap_pt' && this.turn === 'P' && this.dice.length > 0) {
+            const legal = this.getLegalMoves('P', this.dice);
+            if (this.selectedFrom !== null) {
+              const mv = legal.find(m => m.from === this.selectedFrom && m.to === event.idx);
+              if (mv) { this.applyPlayerMove(mv); return; }
+            }
+            if (this.barP === 0 && this.pts[event.idx] > 0) {
+              this.selectedFrom = event.idx;
+              this.render();
+            }
+          }
+        },
+
+        applyPlayerMove(mv) {
+          this.reactionTimes.push(Math.max(150, performance.now() - this.turnAt));
+          this.turnAt = performance.now();
+          this.execMove('P', mv);
+          this.movesDone += 1;
+          this.selectedFrom = this.barP > 0 ? 'bar' : null;
+          if (this.offP >= 15) {
+            this.ended = true; this.won = true;
+            this.render();
+            setStatus('✓ כל הכבוד! הוצאתם את כל הכלים וניצחתם!', 'ok');
+            setTimeout(() => completeSession(this), 950);
+            return;
+          }
+          if (this.dice.length === 0 || this.getLegalMoves('P', this.dice).length === 0) {
+            this.dice = [];
+            this.turn = 'AI';
+            this.render();
+            setStatus('תור המחשב...');
+            setTimeout(() => this.aiTurn(), 650);
+          } else {
+            this.render();
+          }
+        },
+
+        aiTurn() {
+          if (this.ended || this.isPaused) return;
+          const d1 = randomInt(1, 6), d2 = randomInt(1, 6);
+          this.dice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2];
+          while (this.dice.length > 0) {
+            const legal = this.getLegalMoves('AI', this.dice);
+            if (legal.length === 0) break;
+            let mv = legal[randomInt(0, legal.length - 1)];
+            if (Math.random() < this.config.smart) {
+              mv = legal.slice().sort((a, b) => {
+                const score = m => (m.to === 'off' ? 30 : 0) + (this.pts[m.to] === 1 ? 20 : 0) + (this.pts[m.to] < 0 ? 10 : 0);
+                return score(b) - score(a);
+              })[0];
+            }
+            this.execMove('AI', mv);
+          }
+          this.dice = [];
+          if (this.offAI >= 15) {
+            this.ended = true; this.won = false;
+            this.render();
+            setStatus('המחשב הוציא את כל הכלים הפעם.', 'warn');
+            setTimeout(() => completeSession(this), 1000);
+            return;
+          }
+          this.turn = 'P';
+          setStatus('המחשב שיחק (' + d1 + ',' + d2 + '). תורכם להטיל קוביות!');
+          this.render();
+        },
+
+        getResult() {
+          const accuracy = this.won ? 92 : Math.min(78, 45 + this.offP * 3);
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const score = Math.max(30, (this.won ? 180 : 60) + this.offP * 8);
+          return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+        }
+      };
+
+      btnRoll.addEventListener('click', () => game.onInput({ type: 'roll' }));
+      btnBear.addEventListener('click', () => game.onInput({ type: 'bear' }));
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>

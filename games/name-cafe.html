@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>קפה נעים מאוד — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --focus: #f59e0b;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.97);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 16px; }
+      .game-title { font-size: 24px; }
+    }
+
+      .cafe-card { max-width:440px; margin:0 auto 18px; border:3px solid var(--border); border-radius:16px; background:#fff; padding:20px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+      .cafe-opts { display:grid; grid-template-columns:repeat(2,minmax(160px,1fr)); gap:12px; max-width:520px; margin:0 auto; }
+    
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">קפה נעים מאוד</h1>
+        <span class="skill-badge">זיכרון פנים ושמות</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">מאמץ מהנה לזיכרון שמות ופנים! אורחים נחמדים נכנסים לבית הקפה ומציגים את עצמם. כשיחזרו מאוחר יותר, היזכרו איך קוראים לכל אחד.</p>
+      <ul class="rules-list">
+        <li>כאשר אורח חדש נכנס, קראו את שמו והתבוננו בפניו במשך כמה שניות (נסו לדמיין או לקשר את השם למראה).</li>
+        <li>ברמות הגבוהות יותר, האורחים גם מזמינים משקה קבוע — זכרו גם אותו.</li>
+        <li>כשהאורח חוזר לשולחן, בחרו את שמו הנכון מתוך 4 אפשרויות.</li>
+      </ul>
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div>נכנסת אורחת מחייכת ואומרת: "שלום, אני דנה" ← כשהיא חוזרת בהמשך הסיבוב, בוחרים בשם "דנה" מתוך 4 השמות.</div>
+      </div>
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+      <div id="cafeCard" class="cafe-card"></div>
+      <div id="cafeOpts" class="cafe-opts"></div>
+      <div style="text-align:center;margin-top:14px;">
+        <button id="btnCafeNext" class="btn btn-secondary" type="button" style="display:none;">המשך לאורח הבא</button>
+      </div></div>
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = "name-cafe";
+      const GAME_SKILLS = ["memory"];
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      /* Level configuration table (Levels 1 to 10) */
+
+      const LEVEL_CONFIGS = {
+        1:  { level:1,  guests:2, similarNames:false, askOrder:false, showMs:3600, label:'רמה 1 — 2 אורחים, שמות נבדלים' },
+        2:  { level:2,  guests:3, similarNames:false, askOrder:false, showMs:3400, label:'רמה 2 — 3 אורחים, שמות נבדלים' },
+        3:  { level:3,  guests:3, similarNames:true,  askOrder:false, showMs:3200, label:'רמה 3 — 3 אורחים, שמות דומים' },
+        4:  { level:4,  guests:4, similarNames:false, askOrder:false, showMs:3200, label:'רמה 4 — 4 אורחים' },
+        5:  { level:5,  guests:4, similarNames:true,  askOrder:false, showMs:3000, label:'רמה 5 — 4 אורחים, שמות דומים' },
+        6:  { level:6,  guests:4, similarNames:true,  askOrder:true,  showMs:3400, label:'רמה 6 — 4 אורחים + שאלת הזמנה' },
+        7:  { level:7,  guests:5, similarNames:false, askOrder:true,  showMs:3200, label:'רמה 7 — 5 אורחים + שאלת הזמנה' },
+        8:  { level:8,  guests:5, similarNames:true,  askOrder:true,  showMs:3000, label:'רמה 8 — 5 אורחים, שמות דומים + הזמנה' },
+        9:  { level:9,  guests:6, similarNames:true,  askOrder:true,  showMs:2900, label:'רמה 9 — 6 אורחים + הזמנה' },
+        10: { level:10, guests:6, similarNames:true,  askOrder:true,  showMs:2600, label:'רמה 10 — 6 אורחים, זמן הצגה קצר' }
+      };
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        gameStage: document.getElementById('gameStage'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach(s => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map(c => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map(item =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! תוצאה מרשימה וריכוז נהדר.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מוצלח ונעים! ממשיכים לחזק את המיומנות.';
+        } else {
+          dom.resultsPraise.textContent = 'יפה מאוד שהתמדתם! האימון מתאים את עצמו לקצב שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      /* Game-specific implementation */
+
+      const FACES = [
+        { skin:'#fde68a', hair:'#78350f', hat:false, glasses:true,  beard:false, svg:'<svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#fde68a" stroke="#1e293b" stroke-width="3"/><path d="M22 45c2-20 54-20 56 0-12-8-44-8-56 0z" fill="#78350f"/><rect x="33" y="46" width="12" height="9" rx="2" fill="none" stroke="#1e293b" stroke-width="2.5"/><rect x="55" y="46" width="12" height="9" rx="2" fill="none" stroke="#1e293b" stroke-width="2.5"/><line x1="45" y1="50" x2="55" y2="50" stroke="#1e293b" stroke-width="2.5"/><path d="M39 66c6 6 16 6 22 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { skin:'#fed7aa', hair:'#1f2937', hat:true,  glasses:false, beard:false, svg:'<svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="54" r="29" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/><rect x="20" y="26" width="60" height="9" rx="4" fill="#1d4ed8"/><path d="M30 26c4-14 36-14 40 0z" fill="#1d4ed8"/><circle cx="39" cy="50" r="3.5" fill="#1e293b"/><circle cx="61" cy="50" r="3.5" fill="#1e293b"/><path d="M39 67c6 6 16 6 22 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { skin:'#fde68a', hair:'#9ca3af', hat:false, glasses:false, beard:true,  svg:'<svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="50" r="29" fill="#fde68a" stroke="#1e293b" stroke-width="3"/><path d="M22 44c4-20 52-20 56 0" fill="#9ca3af"/><path d="M24 58c4 22 48 22 52 0-12 6-40 6-52 0z" fill="#9ca3af"/><circle cx="39" cy="48" r="3.5" fill="#1e293b"/><circle cx="61" cy="48" r="3.5" fill="#1e293b"/><path d="M41 62c5 4 13 4 18 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { skin:'#fecaca', hair:'#b45309', hat:false, glasses:false, beard:false, svg:'<svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="52" r="29" fill="#fecaca" stroke="#1e293b" stroke-width="3"/><path d="M20 55c0-25 14-35 30-35s30 10 30 35c-8-14-52-14-60 0z" fill="#b45309"/><circle cx="39" cy="50" r="3.5" fill="#1e293b"/><circle cx="61" cy="50" r="3.5" fill="#1e293b"/><path d="M39 66c6 6 16 6 22 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { skin:'#fed7aa', hair:'#4b5563', hat:true,  glasses:true,  beard:false, svg:'<svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="54" r="28" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/><path d="M22 33h56l-8-16H30z" fill="#0f766e"/><circle cx="39" cy="51" r="7" fill="none" stroke="#1e293b" stroke-width="2.5"/><circle cx="61" cy="51" r="7" fill="none" stroke="#1e293b" stroke-width="2.5"/><line x1="46" y1="51" x2="54" y2="51" stroke="#1e293b" stroke-width="2.5"/><path d="M40 68c6 5 14 5 20 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>' },
+        { skin:'#fde68a', hair:'#111827', hat:false, glasses:false, beard:false, svg:'<svg width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="52" r="29" fill="#fde68a" stroke="#1e293b" stroke-width="3"/><path d="M24 38c6-18 46-18 52 0l-6-4-8 5-12-6-12 6-8-5z" fill="#111827"/><circle cx="39" cy="50" r="3.5" fill="#1e293b"/><circle cx="61" cy="50" r="3.5" fill="#1e293b"/><path d="M39 66c6 6 16 6 22 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/></svg>' }
+      ];
+      const DISTINCT_NAMES = ['דנה','יוסי','תמר','אבי','מיכל','עופר','שרה','נועם'];
+      const SIMILAR_NAMES = ['דן','דנה','רון','רונית','תום','תמר','אורי','אורית'];
+      const DRINKS = ['אספרסו','תה נענע','קפוצ׳ינו','לימונדה'];
+      const cardEl = document.getElementById('cafeCard');
+      const optsEl = document.getElementById('cafeOpts');
+      const btnNext = document.getElementById('btnCafeNext');
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        guests: [],
+        introIdx: 0,
+        quizList: [],
+        quizIdx: 0,
+        phase: 'intro',
+        correct: 0,
+        totalQ: 0,
+        reactionTimes: [],
+        qShownAt: 0,
+        timerId: null,
+        isPaused: false,
+
+        cleanup() { if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; } },
+
+        init(level) {
+          this.cleanup();
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          const namesPool = shuffleArray(this.config.similarNames ? SIMILAR_NAMES : DISTINCT_NAMES);
+          const facesPool = shuffleArray(FACES);
+          this.guests = [];
+          for (let i = 0; i < this.config.guests; i++) {
+            this.guests.push({
+              name: namesPool[i],
+              face: facesPool[i],
+              drink: DRINKS[i % DRINKS.length]
+            });
+          }
+          this.quizList = shuffleArray(this.guests);
+          this.introIdx = 0;
+          this.quizIdx = 0;
+          this.phase = 'intro';
+          this.correct = 0;
+          this.totalQ = 0;
+          this.reactionTimes = [];
+          this.isPaused = false;
+          this.render();
+        },
+
+        start() { this.scheduleIntroStep(); },
+
+        scheduleIntroStep() {
+          this.cleanup();
+          this.timerId = setTimeout(() => {
+            if (!this.isPaused && this.phase === 'intro') this.advanceIntro();
+          }, this.config.showMs);
+        },
+
+        advanceIntro() {
+          this.cleanup();
+          if (this.introIdx + 1 < this.guests.length) {
+            this.introIdx += 1;
+            this.render();
+            this.scheduleIntroStep();
+          } else {
+            this.phase = 'quiz_name';
+            this.qShownAt = performance.now();
+            this.render();
+          }
+        },
+
+        pause() { this.isPaused = true; this.cleanup(); },
+        resume() {
+          this.isPaused = false;
+          if (this.phase === 'intro') this.scheduleIntroStep();
+          else this.qShownAt = performance.now();
+        },
+
+        render() {
+          setHud([
+            'רמה: ' + this.level,
+            this.phase === 'intro'
+              ? 'היכרות: ' + (this.introIdx + 1) + ' / ' + this.guests.length
+              : 'אורח חוזר: ' + (this.quizIdx + 1) + ' / ' + this.quizList.length,
+            'נכונות: ' + this.correct
+          ]);
+          btnNext.style.display = this.phase === 'intro' ? 'inline-flex' : 'none';
+
+          if (this.phase === 'intro') {
+            const g = this.guests[this.introIdx];
+            setStatus('זכרו את שם האורח' + (this.config.askOrder ? ' ואת המשקה שהזמין:' : ':'));
+            cardEl.innerHTML = g.face.svg + '<div style="font-size:28px;font-weight:800;">' + g.name + '</div>' +
+              (this.config.askOrder ? '<div style="font-size:20px;color:#0f766e;font-weight:700;">הזמנה: ' + g.drink + '</div>' : '');
+            optsEl.innerHTML = '';
+          } else {
+            const g = this.quizList[this.quizIdx];
+            const isOrder = this.phase === 'quiz_order';
+            setStatus(isOrder ? 'מה הזמין/ה ' + g.name + '?' : 'אורח חוזר! מה שמו/שמה?');
+            cardEl.innerHTML = g.face.svg + (isOrder ? '<div style="font-size:24px;font-weight:800;">' + g.name + '</div>' : '<div style="font-size:24px;font-weight:800;">?</div>');
+            const pool = isOrder ? DRINKS : (this.config.similarNames ? SIMILAR_NAMES : DISTINCT_NAMES);
+            const target = isOrder ? g.drink : g.name;
+            const distractors = shuffleArray(pool.filter(x => x !== target)).slice(0, 3);
+            const opts = shuffleArray([target].concat(distractors));
+            optsEl.innerHTML = '';
+            opts.forEach(opt => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'btn btn-secondary';
+              b.textContent = opt;
+              b.addEventListener('click', () => this.onInput({ type: 'answer', isCorrect: opt === target, target }));
+              optsEl.appendChild(b);
+            });
+          }
+        },
+
+        onInput(event) {
+          if (!event || this.isPaused) return;
+          if (event.type === 'next_intro' && this.phase === 'intro') { this.advanceIntro(); return; }
+          if (event.type !== 'answer' || (this.phase !== 'quiz_name' && this.phase !== 'quiz_order')) return;
+
+          this.totalQ += 1;
+          this.reactionTimes.push(Math.max(150, performance.now() - this.qShownAt));
+          if (event.isCorrect) {
+            this.correct += 1;
+            setStatus('✓ נכון מאוד!', 'ok');
+          } else {
+            setStatus('התשובה הנכונה: ' + event.target, 'warn');
+          }
+
+          const wasName = this.phase === 'quiz_name';
+          this.phase = 'pause_fb';
+          this.timerId = setTimeout(() => {
+            if (wasName && this.config.askOrder) {
+              this.phase = 'quiz_order';
+              this.qShownAt = performance.now();
+              this.render();
+            } else if (this.quizIdx + 1 < this.quizList.length) {
+              this.quizIdx += 1;
+              this.phase = 'quiz_name';
+              this.qShownAt = performance.now();
+              this.render();
+            } else {
+              completeSession(this);
+            }
+          }, 850);
+        },
+
+        getResult() {
+          const accuracy = this.totalQ > 0 ? Math.round((this.correct / this.totalQ) * 100) : 0;
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const score = Math.max(0, this.correct * 40 - (this.totalQ - this.correct) * 5);
+          return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+        }
+      };
+
+      btnNext.addEventListener('click', () => game.onInput({ type: 'next_intro' }));
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>
