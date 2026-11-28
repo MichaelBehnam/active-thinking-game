@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>רצף צורות — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --focus: #f59e0b;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.97);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 16px; }
+      .game-title { font-size: 24px; }
+    }
+
+      .ss-box { min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:3px solid var(--border); border-radius:16px; background:#f8fafc; margin-bottom:16px; }
+      .ss-palette { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+      .ss-btn { min-height:70px; min-width:120px; padding:10px 16px; border-radius:12px; border:2px solid #475569; background:#ffffff; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+      .ss-btn:hover:not(:disabled) { background:var(--primary-soft); border-color:var(--primary); }
+    
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">רצף צורות</h1>
+        <span class="skill-badge">זיכרון וקשב</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">בזה אחר זה יופיעו צורות בצבעים שונים. שימו לב לכלל הצבע בראש המסך — זכרו רק את הצורות בצבע המטרה והתעלמו מהשאר!</p>
+      <ul class="rules-list">
+        <li>לפני כל סיבוב מופיע צבע המטרה (לדוגמה: "זכרו רק צורות אדומות").</li>
+        <li>צפו בצורות המופיעות בזו אחר זו ושמרו בזיכרון רק את אלו שבצבע המטרה.</li>
+        <li>בסיום, בחרו מתוך לוח הצורות את הסדרה שזכרתם לפי הסדר.</li>
+      </ul>
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה:</p>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><span>כלל: רק <strong>אדום</strong> | מוצג:</span><span>● אדום</span><span>▲ כחול (התעלמו)</span><span>★ אדום</span><span>← תשובה: <strong>● ← ★</strong></span></div>
+      </div>
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">בחירת רמת התחלה:</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל משחק</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">תוצאות קודמות באימון הנוכחי (בזיכרון בלבד)</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">השהיה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+      <div id="ssRule" class="stat-chip" style="margin-bottom:12px;text-align:center;"></div>
+      <div id="ssBox" class="ss-box"></div>
+      <div id="ssPalette" class="ss-palette"></div></div>
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום האימון</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית האימונים (נשמרת בזיכרון הדף בלבד)</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = "shape-sequencer";
+      const GAME_SKILLS = ["memory","attention"];
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      /* Level configuration table (Levels 1 to 10) */
+
+      const LEVEL_CONFIGS = {
+        1:  { level:1,  targetLen:2, totalShown:4, colors:2, shapes:3, showMs:1100, rounds:4, label:'רמה 1 — 2 צורות מטרה מתוך 4, קצב איטי' },
+        2:  { level:2,  targetLen:3, totalShown:5, colors:2, shapes:3, showMs:1050, rounds:4, label:'רמה 2 — 3 צורות מטרה מתוך 5' },
+        3:  { level:3,  targetLen:3, totalShown:6, colors:3, shapes:4, showMs:1000, rounds:4, label:'רמה 3 — 3 צורות מטרה, 3 צבעים' },
+        4:  { level:4,  targetLen:3, totalShown:7, colors:3, shapes:4, showMs:950,  rounds:4, label:'רמה 4 — 3 צורות מטרה מתוך 7' },
+        5:  { level:5,  targetLen:4, totalShown:7, colors:3, shapes:4, showMs:900,  rounds:4, label:'רמה 5 — 4 צורות מטרה מתוך 7' },
+        6:  { level:6,  targetLen:4, totalShown:8, colors:4, shapes:4, showMs:850,  rounds:4, label:'רמה 6 — 4 צורות מטרה, 4 צבעים' },
+        7:  { level:7,  targetLen:4, totalShown:8, colors:4, shapes:5, showMs:800,  rounds:4, label:'רמה 7 — 4 צורות מטרה, 5 צורות' },
+        8:  { level:8,  targetLen:5, totalShown:9, colors:4, shapes:5, showMs:780,  rounds:4, label:'רמה 8 — 5 צורות מטרה מתוך 9' },
+        9:  { level:9,  targetLen:5, totalShown:10,colors:4, shapes:5, showMs:740,  rounds:4, label:'רמה 9 — 5 צורות מטרה מתוך 10' },
+        10: { level:10, targetLen:6, totalShown:11,colors:4, shapes:5, showMs:700,  rounds:4, label:'רמה 10 — 6 צורות מטרה מתוך 11' }
+      };
+
+      const sessionHistory = [];
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        gameStage: document.getElementById('gameStage'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach(s => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map(c => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map(item =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! תוצאה מרשימה וריכוז נהדר.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מוצלח ונעים! ממשיכים לחזק את המיומנות.';
+        } else {
+          dom.resultsPraise.textContent = 'יפה מאוד שהתמדתם! האימון מתאים את עצמו לקצב שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      /* Game-specific implementation */
+
+      const COLORS = [
+        { id:'red', name:'אדום', hex:'#dc2626' },
+        { id:'blue', name:'כחול', hex:'#1d4ed8' },
+        { id:'green', name:'ירוק', hex:'#15803d' },
+        { id:'purple', name:'סגול', hex:'#7e22ce' }
+      ];
+      const SHAPES = [
+        { id:'circle', name:'עיגול', glyph:'●' },
+        { id:'triangle', name:'משולש', glyph:'▲' },
+        { id:'square', name:'ריבוע', glyph:'■' },
+        { id:'star', name:'כוכב', glyph:'★' },
+        { id:'diamond', name:'מעוין', glyph:'◆' }
+      ];
+      const ruleEl = document.getElementById('ssRule');
+      const boxEl = document.getElementById('ssBox');
+      const palEl = document.getElementById('ssPalette');
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        roundIndex: 1,
+        targetColor: COLORS[0],
+        stream: [],
+        targetSeq: [],
+        picked: [],
+        phase: 'stream',
+        correctTotal: 0,
+        possibleTotal: 0,
+        reactionTimes: [],
+        recallStartAt: 0,
+        timers: [],
+        isPaused: false,
+
+        cleanup() { this.timers.forEach(t => clearTimeout(t)); this.timers = []; },
+
+        init(level) {
+          this.cleanup();
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.roundIndex = 1;
+          this.correctTotal = 0;
+          this.possibleTotal = 0;
+          this.reactionTimes = [];
+          this.isPaused = false;
+          this.buildRound();
+        },
+
+        buildRound() {
+          this.cleanup();
+          const availColors = COLORS.slice(0, this.config.colors);
+          const availShapes = SHAPES.slice(0, this.config.shapes);
+          this.targetColor = availColors[randomInt(0, availColors.length - 1)];
+
+          const positions = shuffleArray(Array.from({ length: this.config.totalShown }, (_, i) => i));
+          const targetIdxSet = new Set(positions.slice(0, this.config.targetLen));
+          const nonTargetColors = availColors.filter(c => c.id !== this.targetColor.id);
+
+          this.stream = [];
+          this.targetSeq = [];
+          for (let i = 0; i < this.config.totalShown; i++) {
+            const shape = availShapes[randomInt(0, availShapes.length - 1)];
+            const color = targetIdxSet.has(i)
+              ? this.targetColor
+              : nonTargetColors[randomInt(0, nonTargetColors.length - 1)];
+            const item = { shape, color };
+            this.stream.push(item);
+            if (color.id === this.targetColor.id) this.targetSeq.push(shape);
+          }
+          this.picked = [];
+          this.phase = 'stream';
+          ruleEl.innerHTML = 'כלל: זכרו <strong>רק</strong> צורות בצבע <span style="color:' + this.targetColor.hex + ';text-decoration:underline;">' + this.targetColor.name + '</span>';
+          palEl.innerHTML = '';
+          this.updateHud();
+        },
+
+        start() { this.playStream(); },
+        pause() { this.isPaused = true; this.cleanup(); },
+        resume() {
+          this.isPaused = false;
+          if (this.phase === 'stream') this.playStream();
+          else this.recallStartAt = performance.now();
+        },
+
+        updateHud() {
+          setHud([
+            'רמה: ' + this.level,
+            'סיבוב: ' + this.roundIndex + ' / ' + this.config.rounds,
+            'צבע מטרה: ' + this.targetColor.name
+          ]);
+        },
+
+        playStream() {
+          this.cleanup();
+          this.phase = 'stream';
+          setStatus('צפו בצורות וזכרו רק את הצורות בצבע ' + this.targetColor.name + '...');
+          let t = 500;
+          this.stream.forEach((item) => {
+            this.timers.push(setTimeout(() => {
+              if (this.isPaused) return;
+              boxEl.innerHTML = '<div style="font-size:72px;line-height:1;color:' + item.color.hex + ';">' + item.shape.glyph + '</div>' +
+                                '<div style="font-size:21px;font-weight:800;">' + item.shape.name + ' • ' + item.color.name + '</div>';
+            }, t));
+            t += this.config.showMs;
+            this.timers.push(setTimeout(() => {
+              if (this.isPaused) return;
+              boxEl.innerHTML = '<span style="color:#64748b;">...</span>';
+            }, t));
+            t += 300;
+          });
+          this.timers.push(setTimeout(() => {
+            if (this.isPaused) return;
+            this.phase = 'recall';
+            this.recallStartAt = performance.now();
+            this.renderRecall();
+          }, t));
+        },
+
+        renderRecall() {
+          setStatus('בחרו ' + this.targetSeq.length + ' צורות בצבע ' + this.targetColor.name + ' לפי הסדר:');
+          boxEl.innerHTML = this.picked.length
+            ? '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">' +
+              this.picked.map(s => '<span style="font-size:32px;font-weight:800;color:' + this.targetColor.hex + ';">' + s.glyph + ' ' + s.name + '</span>').join(' ← ') +
+              '</div>'
+            : '<span style="color:#64748b;">לחצו על הצורות מלמטה לפי הסדר...</span>';
+
+          palEl.innerHTML = '';
+          SHAPES.slice(0, this.config.shapes).forEach(s => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ss-btn';
+            btn.innerHTML = '<span style="font-size:32px;color:' + this.targetColor.hex + ';">' + s.glyph + '</span><span>' + s.name + '</span>';
+            btn.addEventListener('click', () => this.onInput({ type: 'pick_shape', shape: s }));
+            palEl.appendChild(btn);
+          });
+        },
+
+        onInput(event) {
+          if (!event || event.type !== 'pick_shape' || this.phase !== 'recall' || this.isPaused) return;
+          const now = performance.now();
+          this.reactionTimes.push(Math.max(150, now - this.recallStartAt));
+          this.recallStartAt = now;
+          this.picked.push(event.shape);
+
+          if (this.picked.length < this.targetSeq.length) {
+            this.renderRecall();
+            return;
+          }
+
+          let matches = 0;
+          for (let i = 0; i < this.targetSeq.length; i++) {
+            if (this.picked[i].id === this.targetSeq[i].id) matches += 1;
+          }
+          this.correctTotal += matches;
+          this.possibleTotal += this.targetSeq.length;
+          this.phase = 'feedback';
+          setStatus(
+            matches === this.targetSeq.length
+              ? '✓ מצוין! זכרתם את כל הצורות בסדר המדויק.'
+              : 'התאמתם ' + matches + ' מתוך ' + this.targetSeq.length + '. הסדרה הנכונה: ' + this.targetSeq.map(s => s.name).join(' ← '),
+            matches === this.targetSeq.length ? 'ok' : 'warn'
+          );
+
+          this.timers.push(setTimeout(() => {
+            if (this.roundIndex < this.config.rounds) {
+              this.roundIndex += 1;
+              this.buildRound();
+              this.start();
+            } else {
+              completeSession(this);
+            }
+          }, 1300));
+        },
+
+        getResult() {
+          const accuracy = this.possibleTotal > 0 ? Math.round((this.correctTotal / this.possibleTotal) * 100) : 0;
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const score = Math.max(0, this.correctTotal * 25 - (this.possibleTotal - this.correctTotal) * 4);
+          return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+        }
+      };
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+    })();
+  </script>
+</body>
+</html>
