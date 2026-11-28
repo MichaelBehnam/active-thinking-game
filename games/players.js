@@ -3,6 +3,9 @@
 
   const STORAGE_KEY = 'active_thinking_players_v1';
   const PREFS_STORAGE_KEY = 'active_thinking_prefs_v1';
+  const FS_DB_NAME = 'active_thinking_fs_v1';
+  const FS_STORE_NAME = 'handles';
+  const FS_HANDLE_KEY = 'scores_backup_handle';
   const MAX_HISTORY_PER_GAME = 50;
   const MAX_NAME_LENGTH = 40;
 
@@ -10,7 +13,17 @@
   let memoryFallbackPrefs = { fontSize: 'normal', contrast: 'normal' };
   const listeners = new Set();
   const prefsListeners = new Set();
+  const autoSaveListeners = new Set();
   let storageListenerBound = false;
+  let autoSaveHandle = null;
+  let autoSaveWriteChain = Promise.resolve();
+  let autoSaveInfo = {
+    supported: false,
+    status: 'unsupported',
+    fileName: null,
+    lastSavedAt: null,
+    error: null
+  };
 
   function sanitizePrefs(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
@@ -241,10 +254,14 @@
     }
   }
 
-  function saveState(state) {
+  function saveState(state, options) {
+    const opts = options && typeof options === 'object' ? options : {};
     const normalized = normalizeState(state);
     writeRaw(JSON.stringify(normalized));
     notifyListeners(normalized);
+    if (!opts.skipAutoSave) {
+      scheduleAutoSaveWrite(normalized);
+    }
     return normalized;
   }
 
@@ -521,6 +538,544 @@
   }
 
   /* =========================================================================
+   * JSON BACKUP, RESTORE & FILE SYSTEM ACCESS AUTO-SAVE
+   * ========================================================================= */
+
+  function isAutoSaveSupported() {
+    return Boolean(
+      global &&
+      typeof global.showSaveFilePicker === 'function' &&
+      typeof global.indexedDB !== 'undefined'
+    );
+  }
+
+  function buildBackupPayload(stateOverride) {
+    return {
+      app: 'active-thinking-game',
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      state: clone(stateOverride || loadState()),
+      prefs: getDisplayPrefs()
+    };
+  }
+
+  function exportBackupJson() {
+    return JSON.stringify(buildBackupPayload(), null, 2);
+  }
+
+  function formatDateStamp(d) {
+    const dt = d instanceof Date ? d : new Date();
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return yyyy + '-' + mm + '-' + dd;
+  }
+
+  function downloadBackupFile(customFileName) {
+    if (typeof document === 'undefined' || typeof Blob === 'undefined' || !global.URL || typeof global.URL.createObjectURL !== 'function') {
+      return { ok: false, error: 'הדפדפן אינו תומך בהורדת קובץ ישירה.' };
+    }
+    const state = loadState();
+    const fileName = (typeof customFileName === 'string' && customFileName.trim())
+      ? customFileName.trim()
+      : ('active-thinking-scores-' + formatDateStamp(new Date()) + '.json');
+    const json = JSON.stringify(buildBackupPayload(state), null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = global.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => {
+      try { global.URL.revokeObjectURL(url); } catch (e) {}
+    }, 1000);
+    return { ok: true, fileName, playersCount: state.players.length };
+  }
+
+  function mergeGameStats(curRaw, incRaw, gameId) {
+    const cur = sanitizeGameStats(curRaw, gameId);
+    const inc = sanitizeGameStats(incRaw, gameId);
+
+    const seen = new Set();
+    const mergedHistory = [];
+    cur.history.concat(inc.history).forEach((rec) => {
+      const clean = sanitizeRecord(rec, gameId);
+      if (!clean) return;
+      const key = [clean.date, clean.score, clean.level, clean.accuracy, clean.avgReactionMs].join('|');
+      if (seen.has(key)) return;
+      seen.add(key);
+      mergedHistory.push(clean);
+    });
+
+    mergedHistory.sort((a, b) => (b.date > a.date ? 1 : (b.date < a.date ? -1 : 0)));
+    const trimmedHistory = mergedHistory.slice(0, MAX_HISTORY_PER_GAME);
+
+    const exactFromHistory =
+      cur.gamesPlayed === cur.history.length &&
+      inc.gamesPlayed === inc.history.length &&
+      mergedHistory.length <= MAX_HISTORY_PER_GAME;
+
+    const gamesPlayed = exactFromHistory
+      ? trimmedHistory.length
+      : Math.max(trimmedHistory.length, cur.gamesPlayed, inc.gamesPlayed);
+
+    const historySum = trimmedHistory.reduce((sum, r) => sum + r.score, 0);
+    const totalScore = exactFromHistory
+      ? historySum
+      : Math.max(historySum, cur.totalScore, inc.totalScore);
+
+    const bestFromHist = trimmedHistory.reduce((max, r) => Math.max(max, r.score), 0);
+    const bestScore = Math.max(bestFromHist, cur.bestScore, inc.bestScore);
+
+    const curLatest = cur.lastPlayedAt || '';
+    const incLatest = inc.lastPlayedAt || '';
+    const useIncLatest = incLatest > curLatest;
+
+    const lastPlayedAt = trimmedHistory.length > 0
+      ? (trimmedHistory[0].date > (useIncLatest ? incLatest : curLatest) ? trimmedHistory[0].date : (useIncLatest ? incLatest : curLatest))
+      : (useIncLatest ? inc.lastPlayedAt : cur.lastPlayedAt);
+
+    const lastScore = trimmedHistory.length > 0
+      ? trimmedHistory[0].score
+      : (useIncLatest ? inc.lastScore : cur.lastScore);
+
+    const lastLevel = trimmedHistory.length > 0
+      ? trimmedHistory[0].level
+      : (useIncLatest ? inc.lastLevel : cur.lastLevel);
+
+    return {
+      bestScore,
+      lastScore,
+      totalScore,
+      gamesPlayed,
+      lastLevel,
+      lastPlayedAt: lastPlayedAt || null,
+      history: trimmedHistory
+    };
+  }
+
+  function mergeStates(currentRaw, incomingRaw) {
+    const current = normalizeState(currentRaw);
+    const incoming = normalizeState(incomingRaw);
+    const mergedPlayers = clone(current.players);
+    const usedIds = new Set(mergedPlayers.map((p) => p.id));
+    const incomingIdMap = {};
+    let addedPlayers = 0;
+    let updatedPlayers = 0;
+
+    incoming.players.forEach((incP) => {
+      const match = mergedPlayers.find(
+        (p) => p.id === incP.id || p.name.toLowerCase() === incP.name.toLowerCase()
+      );
+      if (!match) {
+        const copy = clone(incP);
+        if (usedIds.has(copy.id)) {
+          copy.id = createId();
+        }
+        usedIds.add(copy.id);
+        incomingIdMap[incP.id] = copy.id;
+        mergedPlayers.push(copy);
+        addedPlayers += 1;
+      } else {
+        incomingIdMap[incP.id] = match.id;
+        if (!match.games || typeof match.games !== 'object') {
+          match.games = {};
+        }
+        let changed = false;
+        Object.keys(incP.games || {}).forEach((gid) => {
+          if (!match.games[gid]) {
+            match.games[gid] = sanitizeGameStats(incP.games[gid], gid);
+          } else {
+            match.games[gid] = mergeGameStats(match.games[gid], incP.games[gid], gid);
+          }
+          changed = true;
+        });
+        if (changed) updatedPlayers += 1;
+      }
+    });
+
+    let activePlayerId = current.activePlayerId;
+    if (!activePlayerId || !mergedPlayers.some((p) => p.id === activePlayerId)) {
+      const mappedIncomingActive = incoming.activePlayerId ? incomingIdMap[incoming.activePlayerId] : null;
+      if (mappedIncomingActive && mergedPlayers.some((p) => p.id === mappedIncomingActive)) {
+        activePlayerId = mappedIncomingActive;
+      } else {
+        activePlayerId = mergedPlayers.length > 0 ? mergedPlayers[0].id : null;
+      }
+    }
+
+    return {
+      state: normalizeState({
+        version: 1,
+        activePlayerId,
+        players: mergedPlayers
+      }),
+      addedPlayers,
+      updatedPlayers
+    };
+  }
+
+  function parseBackupPayload(rawInput) {
+    let parsed = rawInput;
+    if (typeof rawInput === 'string') {
+      const trimmed = rawInput.trim();
+      if (!trimmed) {
+        return { ok: false, error: 'הקובץ שנבחר ריק.' };
+      }
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (e) {
+        return { ok: false, error: 'הקובץ אינו בפורמט JSON תקין.' };
+      }
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      return { ok: false, error: 'הקובץ שנבחר אינו קובץ גיבוי תקין.' };
+    }
+
+    if (parsed.state && typeof parsed.state === 'object' && Array.isArray(parsed.state.players)) {
+      return {
+        ok: true,
+        state: normalizeState(parsed.state),
+        prefs: parsed.prefs && typeof parsed.prefs === 'object' ? sanitizePrefs(parsed.prefs) : null
+      };
+    }
+
+    if (Array.isArray(parsed.players)) {
+      return {
+        ok: true,
+        state: normalizeState(parsed),
+        prefs: null
+      };
+    }
+
+    return { ok: false, error: 'הקובץ אינו מכיל נתוני שחקנים וציונים של "חשיבה אקטיבית".' };
+  }
+
+  function importBackupData(rawInput, options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const mode = opts.mode === 'replace' ? 'replace' : 'merge';
+    const parsed = parseBackupPayload(rawInput);
+    if (!parsed.ok) return parsed;
+
+    let nextState;
+    let addedPlayers = 0;
+    let updatedPlayers = 0;
+
+    if (mode === 'replace') {
+      nextState = parsed.state;
+      addedPlayers = nextState.players.length;
+    } else {
+      const merged = mergeStates(loadState(), parsed.state);
+      nextState = merged.state;
+      addedPlayers = merged.addedPlayers;
+      updatedPlayers = merged.updatedPlayers;
+    }
+
+    if (parsed.prefs && opts.importPrefs !== false) {
+      setDisplayPrefs(parsed.prefs);
+    }
+
+    const saved = saveState(nextState, { skipAutoSave: Boolean(opts.skipAutoSave) });
+    return {
+      ok: true,
+      mode,
+      playersCount: saved.players.length,
+      addedPlayers,
+      updatedPlayers,
+      state: clone(saved)
+    };
+  }
+
+  function readFileAsText(file) {
+    if (!file) return Promise.reject(new Error('לא נבחר קובץ.'));
+    if (typeof file.text === 'function') {
+      return file.text();
+    }
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('שגיאה בקריאת הקובץ.'));
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
+  async function importBackupFile(file, options) {
+    if (!file) {
+      return { ok: false, error: 'לא נבחר קובץ לטעינה.' };
+    }
+    try {
+      const text = await readFileAsText(file);
+      return importBackupData(text, options);
+    } catch (e) {
+      return { ok: false, error: 'לא ניתן היה לקרוא את הקובץ שנבחר.' };
+    }
+  }
+
+  function openFsDb() {
+    return new Promise((resolve, reject) => {
+      if (!isAutoSaveSupported()) {
+        reject(new Error('unsupported'));
+        return;
+      }
+      try {
+        const req = global.indexedDB.open(FS_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(FS_STORE_NAME)) {
+            db.createObjectStore(FS_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('idb_open_failed'));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  async function idbGetHandle() {
+    try {
+      const db = await openFsDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(FS_STORE_NAME, 'readonly');
+        const store = tx.objectStore(FS_STORE_NAME);
+        const req = store.get(FS_HANDLE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function idbSetHandle(handle) {
+    try {
+      const db = await openFsDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(FS_STORE_NAME, 'readwrite');
+        tx.objectStore(FS_STORE_NAME).put(handle, FS_HANDLE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function idbDeleteHandle() {
+    try {
+      const db = await openFsDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(FS_STORE_NAME, 'readwrite');
+        tx.objectStore(FS_STORE_NAME).delete(FS_HANDLE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) {
+      // Ignore IndexedDB cleanup errors
+    }
+  }
+
+  function getAutoSaveStatus() {
+    return clone(autoSaveInfo);
+  }
+
+  function notifyAutoSaveListeners() {
+    const snap = getAutoSaveStatus();
+    autoSaveListeners.forEach((fn) => {
+      try { fn(snap); } catch (e) {}
+    });
+  }
+
+  function setAutoSaveInfo(partial) {
+    autoSaveInfo = Object.assign({}, autoSaveInfo, partial, {
+      supported: isAutoSaveSupported()
+    });
+    notifyAutoSaveListeners();
+    return getAutoSaveStatus();
+  }
+
+  function subscribeAutoSave(fn) {
+    if (typeof fn !== 'function') return function () {};
+    autoSaveListeners.add(fn);
+    return function () {
+      autoSaveListeners.delete(fn);
+    };
+  }
+
+  function writeSnapshotToHandle(handle, stateSnapshot) {
+    if (!handle) return Promise.resolve({ ok: false, reason: 'no_handle' });
+    const payloadStr = JSON.stringify(buildBackupPayload(stateSnapshot || loadState()), null, 2);
+
+    autoSaveWriteChain = autoSaveWriteChain.catch(() => {}).then(async () => {
+      try {
+        if (typeof handle.queryPermission === 'function') {
+          const perm = await handle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            setAutoSaveInfo({
+              status: 'needs_permission',
+              fileName: handle.name || autoSaveInfo.fileName,
+              error: null
+            });
+            return { ok: false, reason: 'needs_permission' };
+          }
+        }
+        const writable = await handle.createWritable();
+        await writable.write(payloadStr);
+        await writable.close();
+        setAutoSaveInfo({
+          status: 'connected',
+          fileName: handle.name || 'active-thinking-scores.json',
+          lastSavedAt: new Date().toISOString(),
+          error: null
+        });
+        return { ok: true, fileName: handle.name };
+      } catch (err) {
+        setAutoSaveInfo({
+          status: 'error',
+          fileName: handle.name || autoSaveInfo.fileName,
+          error: 'שמירה אוטומטית לקובץ נכשלה. ניתן לחבר את הקובץ מחדש.'
+        });
+        return { ok: false, reason: 'write_error', error: err };
+      }
+    });
+
+    return autoSaveWriteChain;
+  }
+
+  function scheduleAutoSaveWrite(stateSnapshot) {
+    if (!autoSaveHandle || !isAutoSaveSupported()) return;
+    writeSnapshotToHandle(autoSaveHandle, stateSnapshot);
+  }
+
+  async function syncFromHandleAndSave(handle) {
+    try {
+      if (typeof handle.getFile === 'function') {
+        const file = await handle.getFile();
+        if (file && file.size > 0) {
+          const text = await readFileAsText(file);
+          const parsed = parseBackupPayload(text);
+          if (parsed.ok) {
+            importBackupData(parsed.state, { mode: 'merge', skipAutoSave: true, importPrefs: false });
+          }
+        }
+      }
+    } catch (e) {
+      // Ignore initial read issues on newly created files
+    }
+    return writeSnapshotToHandle(handle, loadState());
+  }
+
+  async function initAutoSave() {
+    const supported = isAutoSaveSupported();
+    if (!supported) {
+      setAutoSaveInfo({ supported: false, status: 'unsupported', fileName: null, error: null });
+      return;
+    }
+    setAutoSaveInfo({ supported: true, status: 'disconnected', fileName: null, error: null });
+    const storedHandle = await idbGetHandle();
+    if (!storedHandle) return;
+
+    autoSaveHandle = storedHandle;
+    try {
+      const perm = typeof storedHandle.queryPermission === 'function'
+        ? await storedHandle.queryPermission({ mode: 'readwrite' })
+        : 'granted';
+      if (perm === 'granted') {
+        setAutoSaveInfo({ status: 'connected', fileName: storedHandle.name || 'scores.json', error: null });
+        await syncFromHandleAndSave(storedHandle);
+      } else {
+        setAutoSaveInfo({ status: 'needs_permission', fileName: storedHandle.name || 'scores.json', error: null });
+      }
+    } catch (e) {
+      setAutoSaveInfo({ status: 'needs_permission', fileName: storedHandle.name || 'scores.json', error: null });
+    }
+  }
+
+  async function connectAutoSaveFile() {
+    if (!isAutoSaveSupported()) {
+      return { ok: false, error: 'הדפדפן אינו תומך בשמירה אוטומטית ישירה לקובץ. השתמשו בכפתור "שמירת גיבוי לקובץ".' };
+    }
+    try {
+      const handle = await global.showSaveFilePicker({
+        suggestedName: 'active-thinking-scores.json',
+        types: [
+          {
+            description: 'קובץ גיבוי ציונים (JSON)',
+            accept: { 'application/json': ['.json'] }
+          }
+        ]
+      });
+      autoSaveHandle = handle;
+      await idbSetHandle(handle);
+      const writeRes = await writeSnapshotToHandle(handle, loadState());
+      if (!writeRes.ok) {
+        return { ok: false, error: 'לא ניתן היה לכתוב לקובץ שנבחר.' };
+      }
+      return { ok: true, fileName: handle.name };
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { ok: false, cancelled: true };
+      }
+      return { ok: false, error: 'לא ניתן היה להפעיל שמירה אוטומטית לקובץ.' };
+    }
+  }
+
+  async function reconnectAutoSaveFile() {
+    if (!isAutoSaveSupported()) {
+      return { ok: false, error: 'הדפדפן אינו תומך בשמירה אוטומטית לקובץ.' };
+    }
+    if (!autoSaveHandle) {
+      autoSaveHandle = await idbGetHandle();
+    }
+    if (!autoSaveHandle) {
+      return connectAutoSaveFile();
+    }
+    try {
+      if (typeof autoSaveHandle.requestPermission === 'function') {
+        const perm = await autoSaveHandle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          setAutoSaveInfo({
+            status: 'needs_permission',
+            fileName: autoSaveHandle.name || autoSaveInfo.fileName,
+            error: 'ההרשאה לשמירה לקובץ לא אושרה.'
+          });
+          return { ok: false, error: 'ההרשאה לשמירה לקובץ לא אושרה.' };
+        }
+      }
+      const res = await syncFromHandleAndSave(autoSaveHandle);
+      return res.ok
+        ? { ok: true, fileName: autoSaveHandle.name }
+        : { ok: false, error: 'שמירה לקובץ נכשלה.' };
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { ok: false, cancelled: true };
+      }
+      return { ok: false, error: 'לא ניתן היה לחבר מחדש את קובץ הגיבוי.' };
+    }
+  }
+
+  async function disconnectAutoSaveFile() {
+    autoSaveHandle = null;
+    await idbDeleteHandle();
+    setAutoSaveInfo({
+      status: isAutoSaveSupported() ? 'disconnected' : 'unsupported',
+      fileName: null,
+      lastSavedAt: null,
+      error: null
+    });
+    return { ok: true };
+  }
+
+  if (typeof document !== 'undefined') {
+    initAutoSave();
+  }
+
+  /* =========================================================================
    * GAME PAGE UI & SESSION INTEGRATION
    * ========================================================================= */
 
@@ -778,25 +1333,57 @@
         const best = gs ? gs.bestScore : 0;
         const total = gs ? gs.totalScore : 0;
         const count = gs ? gs.gamesPlayed : 0;
+        const autoChip = autoSaveInfo.status === 'connected'
+          ? '<span class="at-player-chip best" title="שמירה אוטומטית לקובץ פעילה">💾 גיבוי אוטומטי פעיל</span>'
+          : (autoSaveInfo.status === 'needs_permission'
+              ? '<button type="button" class="at-player-btn js-at-reconnect-autosave" style="min-height:42px;padding:4px 12px;font-size:17px;">🔓 אשר גיבוי אוטומטי לקובץ</button>'
+              : '');
         elStats.innerHTML =
           '<span class="at-player-chip best">★ שיא אישי: ' + best + '</span>' +
           '<span class="at-player-chip">סה״כ נקודות: ' + total + '</span>' +
-          '<span class="at-player-chip">משחקים: ' + count + '</span>';
+          '<span class="at-player-chip">משחקים: ' + count + '</span>' +
+          autoChip;
+        const reconBtn = elStats.querySelector('.js-at-reconnect-autosave');
+        if (reconBtn) {
+          reconBtn.addEventListener('click', () => {
+            reconnectAutoSaveFile();
+          });
+        }
       } else {
         elStats.innerHTML = '<span class="at-player-chip">מצב אורח — אפשר לשחק חופשי, או לבחור שם לשמירת שיאים</span>';
       }
     }
 
+    let lastSaveResult = null;
+
     function renderSavedBanner(saveRes) {
-      if (!resultsBanner) return;
-      resultsBanner.className = 'at-results-save-banner active ' + (saveRes.isNewBest ? 'new-best' : 'saved');
-      const prevNote = saveRes.isNewBest && saveRes.prevBest > 0
-        ? ' (שיפור מהשיא הקודם: ' + saveRes.prevBest + ')'
+      lastSaveResult = saveRes || lastSaveResult;
+      if (!resultsBanner || !lastSaveResult) return;
+      const curRes = lastSaveResult;
+      resultsBanner.className = 'at-results-save-banner active ' + (curRes.isNewBest ? 'new-best' : 'saved');
+      const prevNote = curRes.isNewBest && curRes.prevBest > 0
+        ? ' (שיפור מהשיא הקודם: ' + curRes.prevBest + ')'
         : '';
-      const msg = saveRes.isNewBest
-        ? '★ כל הכבוד! שיא אישי חדש ל' + escapeHtml(saveRes.player.name) + ': ' + saveRes.record.score + ' נקודות' + prevNote + '.'
-        : '✓ הציון (' + saveRes.record.score + ' נק׳) נשמר עבור ' + escapeHtml(saveRes.player.name) + ' • השיא האישי במשחק זה: ' + saveRes.stats.bestScore + ' נק׳.';
-      resultsBanner.innerHTML = '<div>' + msg + '</div>';
+      const msg = curRes.isNewBest
+        ? '★ כל הכבוד! שיא אישי חדש ל' + escapeHtml(curRes.player.name) + ': ' + curRes.record.score + ' נקודות' + prevNote + '.'
+        : '✓ הציון (' + curRes.record.score + ' נק׳) נשמר עבור ' + escapeHtml(curRes.player.name) + ' • השיא האישי במשחק זה: ' + curRes.stats.bestScore + ' נק׳.';
+      let autoSaveHtml = '';
+      if (autoSaveInfo.status === 'connected' && autoSaveInfo.fileName) {
+        autoSaveHtml = '<div style="font-size:18px;font-weight:700;">💾 נשמר אוטומטית גם לקובץ הגיבוי: ' + escapeHtml(autoSaveInfo.fileName) + '</div>';
+      } else if (autoSaveInfo.status === 'needs_permission' && autoSaveInfo.fileName) {
+        autoSaveHtml =
+          '<div class="at-results-save-row" style="font-size:18px;">' +
+            '<span>קובץ הגיבוי המשוייך (' + escapeHtml(autoSaveInfo.fileName) + ') ממתין לאישור שמירה בדפדפן:</span>' +
+            '<button type="button" class="at-player-btn primary js-banner-reconnect-autosave">🔓 אשר שמירה לקובץ</button>' +
+          '</div>';
+      }
+      resultsBanner.innerHTML = '<div>' + msg + '</div>' + autoSaveHtml;
+      const bannerReconBtn = resultsBanner.querySelector('.js-banner-reconnect-autosave');
+      if (bannerReconBtn) {
+        bannerReconBtn.addEventListener('click', () => {
+          reconnectAutoSaveFile();
+        });
+      }
     }
 
     function renderGuestSavePrompt(record) {
@@ -909,12 +1496,20 @@
       renderPlayerBar();
     });
 
+    subscribeAutoSave(() => {
+      renderPlayerBar();
+      if (lastSaveResult && resultsBanner && resultsBanner.classList.contains('active')) {
+        renderSavedBanner(lastSaveResult);
+      }
+    });
+
     // Clear pending guest record whenever a new game play starts
     const screenPlay = document.getElementById('screen-play');
     if (screenPlay && typeof MutationObserver === 'function') {
       const obs = new MutationObserver(() => {
         if (screenPlay.classList.contains('active')) {
           pendingGuestRecord = null;
+          lastSaveResult = null;
           if (resultsBanner) {
             resultsBanner.className = 'at-results-save-banner';
             resultsBanner.innerHTML = '';
@@ -969,6 +1564,16 @@
     setDisplayPrefs,
     buildComfortStripHtml,
     bindComfortControls,
+    exportBackupJson,
+    downloadBackupFile,
+    importBackupData,
+    importBackupFile,
+    isAutoSaveSupported,
+    getAutoSaveStatus,
+    subscribeAutoSave,
+    connectAutoSaveFile,
+    reconnectAutoSaveFile,
+    disconnectAutoSaveFile,
     initGamePage
   };
 })(typeof window !== 'undefined' ? window : globalThis);

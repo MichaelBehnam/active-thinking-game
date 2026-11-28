@@ -357,6 +357,50 @@
       border-top: 1.5px dashed var(--border);
     }
 
+    .player-backup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+    }
+
+    .player-backup-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86em;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .autosave-pill.connected {
+      background: var(--success-soft);
+      border-color: #86c7b1;
+      color: var(--success);
+    }
+
+    .autosave-pill.needs-perm {
+      background: var(--warn-soft);
+      border-color: #e6b467;
+      color: var(--warn);
+    }
+
     .player-inline-box {
       display: none;
       flex-wrap: wrap;
@@ -766,6 +810,16 @@
         <button id="btnDeletePlayer" class="player-btn danger" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">מחיקת שחקן</button>
       </div>
 
+      <div class="player-backup-bar" aria-label="גיבוי ושחזור ציונים לקובץ">
+        <div class="player-backup-group">
+          <span style="font-size:0.88em;font-weight:800;color:var(--ink);">💾 גיבוי ציונים לקובץ:</span>
+          <button id="btnExportBackup" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">📥 הורדת גיבוי למחשב</button>
+          <button id="btnImportBackup" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">📂 שחזור ציונים מקובץ</button>
+          <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div id="autoSaveControlsMount" class="player-backup-group"></div>
+      </div>
+
       <form id="renamePlayerBox" class="player-inline-box">
         <label for="renamePlayerInput" style="font-weight:800;">שם חדש לשחקן:</label>
         <input id="renamePlayerInput" class="player-input" type="text" maxlength="40" />
@@ -983,6 +1037,10 @@
       const btnCancelDelete = document.getElementById('btnCancelDelete');
       const playerStatusMsg = document.getElementById('playerStatusMsg');
       const activePlayerSummary = document.getElementById('activePlayerSummary');
+      const btnExportBackup = document.getElementById('btnExportBackup');
+      const btnImportBackup = document.getElementById('btnImportBackup');
+      const importBackupInput = document.getElementById('importBackupInput');
+      const autoSaveControlsMount = document.getElementById('autoSaveControlsMount');
 
       const scoreboardPanel = document.getElementById('scoreboardPanel');
       const btnCloseScoreboard = document.getElementById('btnCloseScoreboard');
@@ -1333,6 +1391,88 @@
         setPlayerMsg(`השחקן "${deletedName}" נמחק.`, 'ok');
       });
 
+      btnExportBackup.addEventListener('click', () => {
+        const res = Players.downloadBackupFile();
+        if (!res.ok) {
+          setPlayerMsg(res.error || 'לא ניתן היה להוריד קובץ גיבוי.', 'error');
+          return;
+        }
+        setPlayerMsg(`✓ קובץ הגיבוי (${res.fileName}) נשמר בתיקיית ההורדות שלכם.`, 'ok');
+      });
+
+      btnImportBackup.addEventListener('click', () => {
+        importBackupInput.value = '';
+        importBackupInput.click();
+      });
+
+      importBackupInput.addEventListener('change', async () => {
+        const file = importBackupInput.files && importBackupInput.files[0];
+        if (!file) return;
+        const res = await Players.importBackupFile(file, { mode: 'merge' });
+        if (!res.ok) {
+          setPlayerMsg(res.error || 'שגיאה בטעינת קובץ הגיבוי.', 'error');
+          return;
+        }
+        setPlayerMsg(
+          `✓ הגיבוי נטען בהצלחה! כעת שמורים ${res.playersCount} שחקנים (נוספו: ${res.addedPlayers}, עודכנו: ${res.updatedPlayers}).`,
+          'ok'
+        );
+      });
+
+      function renderAutoSaveControls() {
+        if (!autoSaveControlsMount || !Players.getAutoSaveStatus) return;
+        const info = Players.getAutoSaveStatus();
+        if (!info.supported) {
+          autoSaveControlsMount.innerHTML = '';
+          return;
+        }
+        if (info.status === 'connected') {
+          autoSaveControlsMount.innerHTML = `
+            <span class="autosave-pill connected">✓ שמירה אוטומטית לקובץ: ${Players.escapeHtml(info.fileName || 'scores.json')}</span>
+            <button id="btnAutoSaveChange" class="player-btn" type="button" style="min-height:44px;padding:5px 12px;font-size:0.82em;">החלף קובץ</button>
+            <button id="btnAutoSaveDisconnect" class="player-btn" type="button" style="min-height:44px;padding:5px 12px;font-size:0.82em;">נתק</button>
+          `;
+          document.getElementById('btnAutoSaveChange').addEventListener('click', async () => {
+            const res = await Players.connectAutoSaveFile();
+            if (res.ok) setPlayerMsg(`✓ שמירה אוטומטית חוברה לקובץ "${res.fileName}".`, 'ok');
+            else if (!res.cancelled && res.error) setPlayerMsg(res.error, 'error');
+          });
+          document.getElementById('btnAutoSaveDisconnect').addEventListener('click', async () => {
+            await Players.disconnectAutoSaveFile();
+            setPlayerMsg('השמירה האוטומטית לקובץ הופסקה (הציונים ממשיכים להישמר בדפדפן).', 'ok');
+          });
+        } else if (info.status === 'needs_permission') {
+          autoSaveControlsMount.innerHTML = `
+            <span class="autosave-pill needs-perm">קובץ גיבוי משוייך: ${Players.escapeHtml(info.fileName || 'scores.json')}</span>
+            <button id="btnAutoSaveReconnect" class="player-btn primary" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">🔓 אשר שמירה אוטומטית</button>
+            <button id="btnAutoSaveDisconnect" class="player-btn" type="button" style="min-height:44px;padding:5px 12px;font-size:0.82em;">נתק</button>
+          `;
+          document.getElementById('btnAutoSaveReconnect').addEventListener('click', async () => {
+            const res = await Players.reconnectAutoSaveFile();
+            if (res.ok) setPlayerMsg(`✓ השמירה האוטומטית לקובץ "${res.fileName}" חזרה לפעול.`, 'ok');
+            else if (!res.cancelled && res.error) setPlayerMsg(res.error, 'error');
+          });
+          document.getElementById('btnAutoSaveDisconnect').addEventListener('click', async () => {
+            await Players.disconnectAutoSaveFile();
+            setPlayerMsg('הקישור לקובץ הגיבוי הוסר.', 'ok');
+          });
+        } else {
+          autoSaveControlsMount.innerHTML = `
+            <button id="btnAutoSaveConnect" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;" title="בחרו קובץ במחשב שאליו הציונים יישמרו אוטומטית אחרי כל משחק">
+              🔄 הפעלת שמירה אוטומטית לקובץ
+            </button>
+          `;
+          document.getElementById('btnAutoSaveConnect').addEventListener('click', async () => {
+            const res = await Players.connectAutoSaveFile();
+            if (res.ok) {
+              setPlayerMsg(`✓ מעולה! מעכשיו כל ציון יישמר אוטומטית גם לקובץ "${res.fileName}".`, 'ok');
+            } else if (!res.cancelled && res.error) {
+              setPlayerMsg(res.error, 'error');
+            }
+          });
+        }
+      }
+
       btnToggleScoreboard.addEventListener('click', () => {
         const opening = !scoreboardPanel.classList.contains('active');
         scoreboardPanel.classList.toggle('active', opening);
@@ -1380,8 +1520,13 @@
         }
       });
 
+      if (Players.subscribeAutoSave) {
+        Players.subscribeAutoSave(renderAutoSaveControls);
+      }
+
       window.ActiveThinkingCatalog = GAMES;
       renderPlayersBar();
+      renderAutoSaveControls();
       renderCatalog();
     })();
   </script>
