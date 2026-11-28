@@ -3,29 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>חשיבה אקטיבית — כל 52 המשחקים</title>
+  <title>חשיבה אקטיבית — אימון מהנה למוח</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
   <style>
     :root {
-      --bg: #f6f4ef;
-      --surface: #ffffff;
-      --surface-soft: #eef2f6;
-      --ink: #111827;
-      --ink-muted: #374151;
-      --border: #cbd5e1;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-soft: #dbeafe;
-      --success: #0f766e;
-      --success-soft: #ccfbf1;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --purple: #6d28d9;
-      --purple-soft: #ede9fe;
-      --rose: #be123c;
-      --rose-soft: #ffe4e6;
-      --focus: #f59e0b;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-      --radius: 16px;
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --purple: #5b2e91;
+      --purple-soft: #efe8fa;
+      --rose: #9f1239;
+      --rose-soft: #ffe4e8;
+      --focus: #d97706;
+      --shadow: 0 4px 0 rgba(168, 154, 134, 0.22), 0 10px 28px rgba(45, 36, 24, 0.08);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; }
@@ -33,41 +37,157 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
-      font-size: 21px;
-      line-height: 1.5;
       min-height: 100vh;
     }
 
-    button, input, select, a {
-      font-family: inherit;
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible,
-    a:focus-visible {
-      outline: 4px solid var(--focus);
-      outline-offset: 3px;
-    }
-
     .app-shell {
-      max-width: 1180px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 24px 18px 48px;
+      padding: 20px 18px 56px;
       display: flex;
       flex-direction: column;
       gap: 22px;
     }
 
-    .hero-card {
+    /* Comfort Bar at very top */
+    .top-comfort-bar {
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .top-comfort-bar .at-comfort-strip {
+      border-top: 0;
+      padding-top: 0;
+      width: auto;
+      justify-content: flex-start;
+    }
+
+    .top-reassurance {
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1.5px solid #86c7b1;
+      border-radius: 999px;
+      padding: 6px 16px;
+    }
+
+    /* Warm Welcoming Hero */
+    .hero-card {
+      background: linear-gradient(135deg, #fffdf9 0%, #f9f2e4 100%);
+      border: 2px solid var(--border);
+      border-top: 6px solid var(--primary);
+      border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 26px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: 1.72em;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 1.04em;
+      color: var(--ink);
+      max-width: 72ch;
+      line-height: 1.65;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* 3-Step Friendly Guide */
+    .welcome-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .welcome-step {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .welcome-step-num {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .welcome-step strong {
+      display: block;
+      font-size: 0.98em;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .welcome-step > div > span {
+      font-size: 0.86em;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      display: block;
+    }
+
+    /* Featured Daily Workout Callout */
+    .daily-banner {
+      background: linear-gradient(135deg, #e0f2eb 0%, #eef8f4 100%);
+      border: 2px solid #86c7b1;
+      border-right: 7px solid var(--success);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-soft);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -75,118 +195,48 @@
       gap: 18px;
     }
 
-    .hero-title {
-      margin: 0 0 8px;
-      font-size: 34px;
+    .daily-banner-text h2 {
+      margin: 0 0 6px;
+      font-size: 1.24em;
       font-weight: 800;
-      color: var(--ink);
+      color: var(--success);
     }
 
-    .hero-subtitle {
+    .daily-banner-text p {
       margin: 0;
-      font-size: 21px;
-      color: var(--ink-muted);
-      max-width: 720px;
-    }
-
-    .hero-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .stat-pill {
-      background: var(--surface-soft);
-      border: 2px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 19px;
-      font-weight: 800;
-    }
-
-    .controls-bar {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .search-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .search-input {
-      flex: 1 1 280px;
-      min-height: 56px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 2px solid #64748b;
-      font-size: 21px;
-      background: #ffffff;
+      font-size: 0.96em;
       color: var(--ink);
-    }
-
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .filter-btn {
-      min-height: 56px;
-      padding: 10px 18px;
-      border-radius: 12px;
-      border: 2px solid #64748b;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 20px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .filter-btn:hover {
-      background: var(--surface-soft);
-    }
-
-    .filter-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+      max-width: 62ch;
     }
 
     .btn-workout {
-      min-height: 56px;
-      padding: 12px 22px;
-      border-radius: 12px;
+      min-height: 62px;
+      padding: 14px 26px;
+      border-radius: 14px;
       border: 2px solid var(--success);
       background: var(--success);
       color: #ffffff;
-      font-size: 21px;
+      font-size: 1.04em;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 3px 0 rgba(19, 79, 60, 0.35);
+      transition: transform 0.12s ease, background-color 0.15s ease;
     }
 
     .btn-workout:hover {
-      background: #115e59;
+      background: var(--success-hover);
+      transform: translateY(-1px);
     }
 
-    /* Daily Workout Modal / Banner */
     .workout-panel {
       display: none;
-      background: #f0fdfa;
+      background: var(--surface);
       border: 3px solid var(--success);
       border-radius: var(--radius);
-      padding: 20px;
-      gap: 14px;
+      padding: 22px;
+      gap: 16px;
       flex-direction: column;
+      box-shadow: var(--shadow);
     }
 
     .workout-panel.active {
@@ -195,166 +245,36 @@
 
     .workout-steps {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
     }
 
     .workout-step-link {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #ffffff;
-      border: 2px solid var(--success);
+      gap: 6px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-tint);
+      border: 2px solid #86c7b1;
       text-decoration: none;
       color: var(--ink);
-      min-height: 56px;
+      min-height: 64px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
     }
 
     .workout-step-link:hover {
       background: var(--success-soft);
-    }
-
-    .section-block {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 6px;
-      border-bottom: 3px solid var(--border);
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 800;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
-    .game-card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-    .game-card:hover {
       transform: translateY(-2px);
-      border-color: var(--primary);
     }
 
-    .game-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .game-num {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ink-muted);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px 10px;
-      flex-shrink: 0;
-    }
-
-    .skill-tag {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 17px;
-      font-weight: 700;
-      border: 1.5px solid transparent;
-    }
-
-    .tag-memory { background: var(--primary-soft); color: #1e3a8a; border-color: #93c5fd; }
-    .tag-attention { background: var(--warn-soft); color: #78350f; border-color: #fcd34d; }
-    .tag-speed { background: var(--rose-soft); color: #881337; border-color: #fda4af; }
-    .tag-flexibility { background: var(--purple-soft); color: #4c1d95; border-color: #c4b5fd; }
-    .tag-problemSolving { background: var(--success-soft); color: #115e59; border-color: #5eead4; }
-    .tag-bonus { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
-
-    .game-name-he {
-      margin: 4px 0 2px;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .game-name-en {
-      font-size: 17px;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-
-    .game-desc {
-      margin: 0;
-      font-size: 19px;
-      color: var(--ink-muted);
-    }
-
-    .play-link {
-      min-height: 56px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 18px;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 21px;
-      font-weight: 800;
-      text-align: center;
-      transition: background-color 0.15s ease;
-    }
-
-    .play-link:hover {
-      background: var(--primary-hover);
-    }
-
-    .empty-state {
-      display: none;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      text-align: center;
-      font-size: 22px;
-    }
-
-    .empty-state.active {
-      display: block;
-    }
-
+    /* Friendly Player Panel */
     .players-panel {
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -379,10 +299,10 @@
       min-height: 54px;
       padding: 8px 14px;
       border-radius: 12px;
-      border: 2px solid #64748b;
-      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
       color: var(--ink);
-      font-size: 20px;
+      font-size: 0.94em;
       font-weight: 700;
     }
 
@@ -390,10 +310,10 @@
       min-height: 54px;
       padding: 10px 18px;
       border-radius: 12px;
-      border: 2px solid #64748b;
+      border: 2px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
-      font-size: 20px;
+      font-size: 0.94em;
       font-weight: 700;
       cursor: pointer;
     }
@@ -403,7 +323,7 @@
     }
 
     .player-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.48;
       cursor: not-allowed;
     }
 
@@ -418,13 +338,23 @@
     }
 
     .player-btn.danger {
-      background: var(--rose-soft);
-      border-color: var(--rose);
-      color: #881337;
+      background: var(--surface);
+      border-color: #c9898f;
+      color: var(--danger);
     }
 
     .player-btn.danger:hover:not(:disabled) {
-      background: #fecdd3;
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .player-secondary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1.5px dashed var(--border);
     }
 
     .player-inline-box {
@@ -432,8 +362,8 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
       background: var(--surface-soft);
       border: 2px solid var(--border);
     }
@@ -443,14 +373,14 @@
     }
 
     .player-status-msg {
-      font-size: 19px;
+      font-size: 0.92em;
       font-weight: 700;
       color: var(--ink-muted);
-      min-height: 24px;
+      min-height: 22px;
     }
 
     .player-status-msg.ok { color: var(--success); }
-    .player-status-msg.error { color: var(--rose); }
+    .player-status-msg.error { color: var(--danger); }
 
     .player-summary-strip {
       display: none;
@@ -464,12 +394,13 @@
       display: flex;
     }
 
+    /* Scoreboard */
     .scoreboard-panel {
       display: none;
       background: var(--surface);
       border: 3px solid var(--primary);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       flex-direction: column;
       gap: 16px;
       box-shadow: var(--shadow);
@@ -486,28 +417,212 @@
     .scoreboard-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 19px;
-      background: #ffffff;
+      font-size: 0.92em;
+      background: var(--surface);
     }
 
     .scoreboard-table th, .scoreboard-table td {
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 12px 14px;
       text-align: center;
     }
 
-    .scoreboard-table th {
+    /* Filter & Search Bar */
+    .controls-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      min-height: 56px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      font-size: 1em;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      min-height: 56px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.94em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .filter-btn:hover {
       background: var(--surface-soft);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Section & Game Cards */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-right: 6px solid var(--primary);
+      border-radius: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 2px;
+      font-size: 1.24em;
       font-weight: 800;
+      color: var(--ink);
+    }
+
+    .section-subtitle {
+      margin: 0;
+      font-size: 0.88em;
+      color: var(--ink-muted);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 6px;
+    }
+
+    .game-icon-box {
+      flex: 0 0 50px;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .game-num {
+      font-size: 0.8em;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 10px;
+      flex-shrink: 0;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8em;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+
+    .tag-memory { background: var(--primary-soft); color: #163b52; border-color: #9ec0d6; }
+    .tag-attention { background: var(--warn-soft); color: #7c3b04; border-color: #e6b86a; }
+    .tag-speed { background: var(--rose-soft); color: #881337; border-color: #f3a6b6; }
+    .tag-flexibility { background: var(--purple-soft); color: #4c1d95; border-color: #c4b5fd; }
+    .tag-problemSolving { background: var(--success-soft); color: #134f3c; border-color: #86c7b1; }
+    .tag-bonus { background: var(--surface-soft); color: #3d3328; border-color: #bfb39f; }
+
+    .game-name-he {
+      margin: 0;
+      font-size: 1.15em;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .game-desc {
+      margin: 6px 0 0;
+      font-size: 0.92em;
+      color: var(--ink-muted);
+      line-height: 1.58;
     }
 
     .game-score-box {
-      margin-top: 10px;
+      margin-top: 12px;
       padding: 8px 12px;
       border-radius: 10px;
       background: var(--surface-soft);
       border: 1.5px solid var(--border);
-      font-size: 17px;
+      font-size: 0.82em;
       font-weight: 700;
       color: var(--ink-muted);
     }
@@ -515,45 +630,140 @@
     .game-score-box.has-score {
       background: var(--success-soft);
       border-color: var(--success);
-      color: #115e59;
+      color: var(--success);
+    }
+
+    .play-link {
+      min-height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1em;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(18, 52, 73, 0.3);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .play-link:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .empty-state {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      font-size: 1.05em;
+      font-weight: 700;
+    }
+
+    .empty-state.active {
+      display: block;
     }
 
     @media (max-width: 640px) {
-      .hero-title { font-size: 28px; }
+      .hero-card { padding: 20px 16px; }
+      .hero-title { font-size: 1.42em; }
       .games-grid { grid-template-columns: 1fr; }
+      .daily-banner { padding: 18px 16px; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- Comfort & Accessibility Bar -->
+    <div class="top-comfort-bar">
+      <div id="homeComfortMount"></div>
+      <span class="top-reassurance">✓ משחקים בנחת • ללא שעון לחץ • מותאם לעברית</span>
+    </div>
+
+    <!-- Welcoming Hero Banner -->
     <header class="hero-card">
-      <div>
-        <h1 class="hero-title">אימון חשיבה אקטיבית — כל המשחקים</h1>
-        <p class="hero-subtitle">
-          אוסף מלא של 36 משחקי אימון קוגניטיבי (זיכרון, קשב, מהירות עיבוד, גמישות מחשבתית ופתרון בעיות) ו-16 משחקי בונוס להנאה. כל משחק נפתח בדף נפרד, נגיש ונוח בעברית ללא תלות בשרת.
-        </p>
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">חשיבה אקטיבית — אימון מהנה למוח</h1>
+          <p class="hero-subtitle">
+            ברוכים הבאים! אספנו עבורכם 52 משחקים ברורים ונעימים בעברית לשמירה על חדות הזיכרון, הריכוז והמחשבה — הכול בקצב האישי שלכם, ללא שעונים מלחיצים וללא צורך בהרשמה.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <span class="stat-pill">52 משחקים בעברית</span>
+          <span class="stat-pill">10 רמות הדרגתיות</span>
+        </div>
       </div>
-      <div class="hero-stats">
-        <span class="stat-pill">52 משחקים</span>
-        <span class="stat-pill">10 רמות קושי</span>
-        <span class="stat-pill">עברית RTL • ללא לחץ זמן</span>
+
+      <div class="welcome-steps" aria-label="איך מתחילים בשלושה צעדים">
+        <div class="welcome-step">
+          <span class="welcome-step-num" aria-hidden="true">1</span>
+          <div>
+            <strong>בוחרים משחק או אימון יומי</strong>
+            <span>אפשר לבחור תחום שמעניין אתכם, או לתת לנו להרכיב אימון יומי מגוון.</span>
+          </div>
+        </div>
+        <div class="welcome-step">
+          <span class="welcome-step-num" aria-hidden="true">2</span>
+          <div>
+            <strong>קוראים הסבר קצר וברור</strong>
+            <span>בפתח כל משחק מחכים הסבר פשוט, דוגמה מוחשית ובחירת רמה נוחה.</span>
+          </div>
+        </div>
+        <div class="welcome-step">
+          <span class="welcome-step-num" aria-hidden="true">3</span>
+          <div>
+            <strong>מתאמנים ברוגע ושומרים שיאים</strong>
+            <span>ניתן לעצור להפסקה בכל רגע, והרמה מתאימה את עצמה לקצב שלכם.</span>
+          </div>
+        </div>
       </div>
     </header>
 
+    <!-- Featured Daily Workout -->
+    <section class="daily-banner" aria-label="אימון יומי מומלץ">
+      <div class="daily-banner-text">
+        <h2>🌟 האימון היומי המומלץ שלכם</h2>
+        <p>רוצים תרגול מאוזן ונעים בלי להתלבט? לחצו כאן וניצור עבורכם מסלול של 5 משחקים קצרים — אחד מכל תחום חשיבה.</p>
+      </div>
+      <button id="btnDailyWorkout" class="btn-workout" type="button">
+        הרכיבו לי אימון יומי (5 משחקים)
+      </button>
+    </section>
+
+    <section id="workoutPanel" class="workout-panel" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h2 style="margin:0;font-size:1.18em;color:var(--success);">האימון היומי שלכם מוכן — שחקו לפי הסדר שנוח לכם:</h2>
+        <button id="btnShuffleWorkout" class="filter-btn" type="button">🔄 החלף להצעה אחרת</button>
+      </div>
+      <div id="workoutSteps" class="workout-steps"></div>
+    </section>
+
+    <!-- Friendly Player Management -->
     <section class="players-panel" aria-label="ניהול שחקנים וציונים">
       <div class="players-row">
         <div class="players-group">
-          <label for="playerSelect" style="font-weight:800;">שחקן פעיל:</label>
+          <label for="playerSelect" style="font-weight:800;">מי משחק עכשיו?</label>
           <select id="playerSelect" class="player-select"></select>
-          <button id="btnRenamePlayer" class="player-btn" type="button">שנה שם</button>
-          <button id="btnDeletePlayer" class="player-btn danger" type="button">מחק שחקן</button>
         </div>
         <form id="addPlayerForm" class="players-group">
           <label for="newPlayerInput" style="font-weight:800;">שחקן חדש:</label>
-          <input id="newPlayerInput" class="player-input" type="text" maxlength="40" placeholder="הקלידו שם..." />
-          <button id="btnAddPlayer" class="player-btn primary" type="submit">הוסף שחקן</button>
-          <button id="btnToggleScoreboard" class="player-btn" type="button">טבלת ציוני שחקנים</button>
+          <input id="newPlayerInput" class="player-input" type="text" maxlength="40" placeholder="כתבו את שמכם..." />
+          <button id="btnAddPlayer" class="player-btn primary" type="submit">+ הוסף שחקן</button>
+          <button id="btnToggleScoreboard" class="player-btn" type="button">🏆 טבלת ציונים</button>
         </form>
+      </div>
+
+      <div class="player-secondary-actions">
+        <span style="font-size:0.86em;font-weight:700;color:var(--ink-muted);">אפשרויות לשחקן שנבחר:</span>
+        <button id="btnRenamePlayer" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">✏️ שינוי שם</button>
+        <button id="btnDeletePlayer" class="player-btn danger" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">מחיקת שחקן</button>
       </div>
 
       <form id="renamePlayerBox" class="player-inline-box">
@@ -574,54 +784,45 @@
       <div id="activePlayerSummary" class="player-summary-strip"></div>
     </section>
 
+    <!-- Scoreboard -->
     <section id="scoreboardPanel" class="scoreboard-panel" aria-live="polite">
       <div class="players-row">
-        <h2 style="margin:0;font-size:25px;">טבלת ציונים — כל השחקנים</h2>
+        <h2 style="margin:0;font-size:1.22em;color:var(--primary);">🏆 טבלת ציונים — כל השחקנים</h2>
         <button id="btnCloseScoreboard" class="player-btn" type="button">סגור טבלה</button>
       </div>
       <div id="scoreboardOverviewWrap" class="scoreboard-table-wrap"></div>
-      <div class="players-row" style="padding-top:10px;border-top:2px solid var(--border);">
+      <div class="players-row" style="padding-top:12px;border-top:2px solid var(--border);">
         <div class="players-group">
-          <label for="scoreboardInspectPlayer" style="font-weight:800;">פירוט ציונים לפי שחקן:</label>
+          <label for="scoreboardInspectPlayer" style="font-weight:800;">פירוט ציונים לשחקן:</label>
           <select id="scoreboardInspectPlayer" class="player-select"></select>
         </div>
         <div class="players-group">
-          <label for="scoreboardInspectGame" style="font-weight:800;">השוואת שחקנים במשחק:</label>
+          <label for="scoreboardInspectGame" style="font-weight:800;">השוואה במשחק:</label>
           <select id="scoreboardInspectGame" class="player-select"></select>
         </div>
       </div>
       <div id="scoreboardDetailWrap" class="scoreboard-table-wrap"></div>
     </section>
 
-    <section class="controls-bar" aria-label="סינון וחיפוש משחקים">
+    <!-- Search & Category Filters -->
+    <section class="controls-bar" aria-label="חיפוש וסינון משחקים">
       <div class="search-row">
-        <label for="searchInput" style="font-weight:800;">חיפוש משחק:</label>
-        <input id="searchInput" class="search-input" type="search" placeholder="הקלידו שם משחק או נושא..." />
-        <button id="btnDailyWorkout" class="btn-workout" type="button">
-          בנה אימון יומי (5 משחקים)
-        </button>
+        <label for="searchInput" style="font-weight:800;">🔍 חיפוש משחק:</label>
+        <input id="searchInput" class="search-input" type="search" placeholder="חפשו שם משחק או נושא (למשל: זיכרון, קלפים)..." />
       </div>
-      <div class="filter-pills" role="group" aria-label="סינון לפי מיומנות">
-        <button class="filter-btn active" type="button" data-filter="all">הכל (52)</button>
-        <button class="filter-btn" type="button" data-filter="memory">זיכרון (16)</button>
-        <button class="filter-btn" type="button" data-filter="attention">קשב (6)</button>
-        <button class="filter-btn" type="button" data-filter="speed">מהירות עיבוד (3)</button>
-        <button class="filter-btn" type="button" data-filter="flexibility">גמישות מחשבתית (2)</button>
-        <button class="filter-btn" type="button" data-filter="problemSolving">פתרון בעיות (9)</button>
-        <button class="filter-btn" type="button" data-filter="bonus">משחקי בונוס (16)</button>
+      <div class="filter-pills" role="group" aria-label="סינון לפי תחום חשיבה">
+        <button class="filter-btn active" type="button" data-filter="all">כל המשחקים (52)</button>
+        <button class="filter-btn" type="button" data-filter="memory">🧠 זיכרון (16)</button>
+        <button class="filter-btn" type="button" data-filter="attention">🎯 קשב וריכוז (6)</button>
+        <button class="filter-btn" type="button" data-filter="speed">⚡ זריזות מחשבה (3)</button>
+        <button class="filter-btn" type="button" data-filter="flexibility">🔄 גמישות מחשבתית (2)</button>
+        <button class="filter-btn" type="button" data-filter="problemSolving">🧩 פתרון בעיות (9)</button>
+        <button class="filter-btn" type="button" data-filter="bonus">🎲 משחקי פנאי והנאה (16)</button>
       </div>
-    </section>
-
-    <section id="workoutPanel" class="workout-panel" aria-live="polite">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <h2 style="margin:0;font-size:24px;">האימון היומי המוצע שלכם (מיומנות מכל תחום):</h2>
-        <button id="btnShuffleWorkout" class="filter-btn" type="button">החלף משחקים</button>
-      </div>
-      <div id="workoutSteps" class="workout-steps"></div>
     </section>
 
     <main id="catalogRoot"></main>
-    <div id="emptyState" class="empty-state">לא נמצאו משחקים התואמים לחיפוש. נסו מילה אחרת או לחצו על "הכל".</div>
+    <div id="emptyState" class="empty-state">לא נמצאו משחקים התואמים לחיפוש. נסו מילה אחרת או לחצו על "כל המשחקים".</div>
   </div>
 
   <script src="players.js"></script>
@@ -631,79 +832,127 @@
 
       const Players = window.ActiveThinkingPlayers;
 
+      const comfortMount = document.getElementById('homeComfortMount');
+      if (comfortMount && Players && Players.buildComfortStripHtml) {
+        comfortMount.innerHTML = Players.buildComfortStripHtml();
+        Players.bindComfortControls(comfortMount);
+      }
+
       const CATEGORIES = [
-        { id: 'memory',         title: 'זיכרון (16 משחקים)',              tagClass: 'tag-memory',         tagLabel: 'זיכרון' },
-        { id: 'attention',      title: 'קשב (6 משחקים)',                  tagClass: 'tag-attention',      tagLabel: 'קשב' },
-        { id: 'speed',          title: 'מהירות עיבוד (3 משחקים)',         tagClass: 'tag-speed',          tagLabel: 'מהירות עיבוד' },
-        { id: 'flexibility',    title: 'גמישות מחשבתית (2 משחקים)',      tagClass: 'tag-flexibility',    tagLabel: 'גמישות מחשבתית' },
-        { id: 'problemSolving', title: 'פתרון בעיות (9 משחקים)',          tagClass: 'tag-problemSolving', tagLabel: 'פתרון בעיות' },
-        { id: 'bonus',          title: 'משחקי בונוס להנאה (16 משחקים)',   tagClass: 'tag-bonus',          tagLabel: 'בונוס' }
+        {
+          id: 'memory',
+          icon: '🧠',
+          title: 'אימון זיכרון (16 משחקים)',
+          subtitle: 'תרגול מהנה לשמירה על זיכרון של שמות, רשימות, מיקומים ופרטים מחיי היומיום.',
+          tagClass: 'tag-memory',
+          tagLabel: '🧠 זיכרון'
+        },
+        {
+          id: 'attention',
+          icon: '🎯',
+          title: 'קשב וריכוז (6 משחקים)',
+          subtitle: 'חיזוק היכולת להתמקד במשימה אחת, לזהות פרטים ולהתעלם מהסחות דעת.',
+          tagClass: 'tag-attention',
+          tagLabel: '🎯 קשב וריכוז'
+        },
+        {
+          id: 'speed',
+          icon: '⚡',
+          title: 'זריזות מחשבה (3 משחקים)',
+          subtitle: 'תרגילים קלילים לסריקה מהירה בעיניים, קישור מהיר וחישוב פשוט.',
+          tagClass: 'tag-speed',
+          tagLabel: '⚡ זריזות מחשבה'
+        },
+        {
+          id: 'flexibility',
+          icon: '🔄',
+          title: 'גמישות מחשבתית (2 משחקים)',
+          subtitle: 'תרגול המעבר החלק בין כללים שונים ושינויים קטנים תוך כדי משחק.',
+          tagClass: 'tag-flexibility',
+          tagLabel: '🔄 גמישות מחשבתית'
+        },
+        {
+          id: 'problemSolving',
+          icon: '🧩',
+          title: 'היגיון ופתרון בעיות (9 משחקים)',
+          subtitle: 'משחקי תכנון, הרכבה והסקת מסקנות שמפעילים את הדמיון ואת החשיבה המסודרת.',
+          tagClass: 'tag-problemSolving',
+          tagLabel: '🧩 פתרון בעיות'
+        },
+        {
+          id: 'bonus',
+          icon: '🎲',
+          title: 'משחקי פנאי והנאה (16 משחקים)',
+          subtitle: 'משחקי לוח, קלפים, מילים וחידות קלאסיות להפוגה נעימה בכל שעה ביום.',
+          tagClass: 'tag-bonus',
+          tagLabel: '🎲 פנאי והנאה'
+        }
       ];
 
       const GAMES = [
-        // Skill: Memory (1-16)
-        { num: 1,  cat: 'memory', file: 'memory-game.html',           he: 'משחק זיכרון',          en: 'Memory Game',             desc: 'מציאת זוגות קלפים תואמים על לוח ההולך וגדל.' },
-        { num: 2,  cat: 'memory', file: 'quantitative-memory.html',   he: 'זיכרון כמותי',          en: 'Quantitative Memory',     desc: 'זכירת כמויות של פריטים במקומות שונים ומענה על שאלות.' },
-        { num: 3,  cat: 'memory', file: 'serial-memory.html',         he: 'זיכרון סדרתי',          en: 'Serial Memory',           desc: 'חזרה על רצף אריחים נדלקים בסגנון סיימון.' },
-        { num: 4,  cat: 'memory', file: 'n-back.html',                he: 'אתגר זיכרון לאחור',     en: 'N-Back Challenge',        desc: 'זיהוי אם הפריט הנוכחי זהה לזה שהופיע לפני n צעדים.' },
-        { num: 5,  cat: 'memory', file: 'verbal-numeric-memory.html', he: 'זיכרון מילולי-מספרי',   en: 'Verbal-Numeric Memory',   desc: 'זכירת רצף מעורב של מילים ומספרים בסדר הנכון או הפוך.' },
-        { num: 6,  cat: 'memory', file: 'sequence-forge.html',        he: 'חישול רצפים',           en: 'Sequence Forge',          desc: 'שחזור רצף שהולך ומתארך בכל סיבוב עם מסיחים.' },
-        { num: 7,  cat: 'memory', file: 'shape-sequencer.html',       he: 'רצף צורות',             en: 'Shape Sequencer',         desc: 'זכירת רצף צורות בצבע מטרה תוך סינון צבעים אחרים.' },
-        { num: 8,  cat: 'memory', file: 'emoji-factory.html',         he: 'מפעל האימוג׳י',         en: 'Emoji Factory',           desc: 'בחירת פריטים מתאימים על מסוע ומענה על שאלת זיכרון.' },
-        { num: 9,  cat: 'memory', file: 'quantum-memory-maze.html',   he: 'מבוך קוונטי',           en: 'Quantum Memory Maze',     desc: 'ניווט במבוך לאחר שמסלול הפתרון נעלם מהלוח.' },
-        { num: 10, cat: 'memory', file: 'synapse-sprinter.html',      he: 'מרוץ סינפסות',          en: 'Synapse Sprinter',        desc: 'שחזור מהיר של רצף קשרים ברשת צמתים.' },
-        { num: 11, cat: 'memory', file: 'mind-weaver.html',           he: 'אורג המחשבות',          en: 'Mind Weaver',             desc: 'זכירת פריטים לפי כלל משתנה: צבע או צורה.' },
-        { num: 12, cat: 'memory', file: 'fast-food-memory.html',      he: 'זיכרון מזון מהיר',      en: 'Active Bistro',           desc: 'זכירת הזמנות של לקוחות והרכבתן מהתפריט.' },
-        { num: 13, cat: 'memory', file: 'constellation.html',         he: 'מפת הכוכבים',           en: 'The Observatory',         desc: 'זכירת כוכבים שנדלקו בשמי הלילה ומיקומם.' },
-        { num: 14, cat: 'memory', file: 'name-cafe.html',             he: 'קפה נעים מאוד',         en: 'Name Café',               desc: 'קישור בין פנים ושמות של לקוחות חוזרים בבית הקפה.' },
-        { num: 15, cat: 'memory', file: 'city-drive.html',            he: 'נסיעה בעיר',            en: 'City Drive',              desc: 'זכירת מסלול נסיעה ובחירת פניות נכונות בצמתים.' },
-        { num: 16, cat: 'memory', file: 'code-breach.html',           he: 'פריצת הקוד',            en: 'Code Breach',             desc: 'פיצוח קוד סודי בסגנון מאסטרמיינד עם רמזים דועכים.' },
+        // Memory (1-16)
+        { num: 1,  icon: '🃏', cat: 'memory', file: 'memory-game.html',           he: 'משחק זיכרון',          en: 'Memory Game',           desc: 'הפכו קלפים על השולחן ומצאו את כל הזוגות התואמים — בקצב רגוע ונינוח.' },
+        { num: 2,  icon: '🍎', cat: 'memory', file: 'quantitative-memory.html',   he: 'זיכרון כמותי',          en: 'Quantitative Memory',   desc: 'הביטו בקבוצות פריטים וספרו כמה היו מכל סוג לפני שהם נעלמים מהמסך.' },
+        { num: 3,  icon: '🔔', cat: 'memory', file: 'serial-memory.html',         he: 'זיכרון סדרתי',          en: 'Serial Memory',         desc: 'עקבו אחרי האריחים שנדלקים בזה אחר זה וחזרו על אותו סדר בדיוק.' },
+        { num: 4,  icon: '🔁', cat: 'memory', file: 'n-back.html',                he: 'זיכרון צעד לאחור',      en: 'N-Back Challenge',      desc: 'שימו לב לפריטים המופיעים ברצף ולחצו כשמופיע פריט זהה לזה שהיה לפני מספר צעדים.' },
+        { num: 5,  icon: '📝', cat: 'memory', file: 'verbal-numeric-memory.html', he: 'זיכרון מילים ומספרים',  en: 'Verbal-Numeric Memory', desc: 'זכרו שורה קצרה של מילים ומספרים והרכיבו אותה מחדש לפי הסדר.' },
+        { num: 6,  icon: '🔗', cat: 'memory', file: 'sequence-forge.html',        he: 'שרשרת סמלים',           en: 'Sequence Forge',        desc: 'בכל שלב מתווסף עוד סמל אחד לשרשרת — שחזרו את כל השרשרת מההתחלה.' },
+        { num: 7,  icon: '🔶', cat: 'memory', file: 'shape-sequencer.html',       he: 'זוכרים לפי צבע',        en: 'Shape Sequencer',       desc: 'שימו לב רק לצורות בצבע המבוקש, זכרו אותן לפי הסדר והתעלמו מצבעים אחרים.' },
+        { num: 8,  icon: '📦', cat: 'memory', file: 'emoji-factory.html',         he: 'המסוע והזיכרון',        en: 'Emoji Factory',         desc: 'אספו פריטים מתאימים מתוך מסוע נע ובסוף ענו על שאלת זיכרון קצרה.' },
+        { num: 9,  icon: '🧭', cat: 'memory', file: 'quantum-memory-maze.html',   he: 'השביל הנסתר',           en: 'Quantum Memory Maze',   desc: 'הביטו בשביל הבטוח שנעלם לאחר מספר שניות וצעדו בו צעד אחר צעד מהזיכרון.' },
+        { num: 10, icon: '✨', cat: 'memory', file: 'synapse-sprinter.html',      he: 'קשרי נקודות',           en: 'Synapse Sprinter',      desc: 'זכרו אילו נקודות ברשת נדלקו ובאיזה סדר, והקישו עליהן בחזרה.' },
+        { num: 11, icon: '🎨', cat: 'memory', file: 'mind-weaver.html',           he: 'זוכרים צבע או צורה',    en: 'Mind Weaver',           desc: 'לפני כל סיבוב נקבע כלל — לזכור לפי צבע או לפי צורה — ואז עונים על שאלה.' },
+        { num: 12, icon: '🍽️', cat: 'memory', file: 'fast-food-memory.html',      he: 'הזמנות במסעדה',         en: 'Active Bistro',         desc: 'אורחים מבקשים הזמנה — זכרו מה ביקשו והרכיבו להם את המגש מהתפריט.' },
+        { num: 13, icon: '🌟', cat: 'memory', file: 'constellation.html',         he: 'מפת הכוכבים',           en: 'The Observatory',       desc: 'התבוננו בשמי הלילה, זכרו אילו כוכבים נצצו וסמנו אותם בחזרה.' },
+        { num: 14, icon: '☕', cat: 'memory', file: 'name-cafe.html',             he: 'קפה נעים מאוד',         en: 'Name Café',             desc: 'הכירו לקוחות חדשים בבית הקפה, וכשהם חוזרים היזכרו בשם של כל אחד.' },
+        { num: 15, icon: '🚗', cat: 'memory', file: 'city-drive.html',            he: 'נסיעה בעיר',            en: 'City Drive',            desc: 'הביטו במסלול הנסיעה ליד ציוני הדרך, ובחרו בכל צומת לאן לפנות.' },
+        { num: 16, icon: '🔐', cat: 'memory', file: 'code-breach.html',           he: 'בול-פגיעה בזיכרון',     en: 'Code Breach',           desc: 'פצחו קוד סודי בעזרת רמזים שנעלמים אחרי רגע — תרגיל נהדר להיגיון ולזיכרון.' },
 
-        // Skill: Attention (17-22)
-        { num: 17, cat: 'attention', file: 'stroop-test.html',           he: 'מבחן סטרופ',            en: 'Stroop Test',             desc: 'זיהוי צבע הדיו של מילת צבע תוך עיכוב הקריאה האוטומטית.' },
-        { num: 18, cat: 'attention', file: 'object-identification.html', he: 'זיהוי אובייקטים',       en: 'Object Identification',   desc: 'איתור מהיר של סמל המטרה בתוך לוח צפוף במסיחים.' },
-        { num: 19, cat: 'attention', file: 'radar-scanner.html',         he: 'סורק רדאר',             en: 'Radar Scanner',           desc: 'איתור וסימון נקודות על מסך מכ״ם מסתובב.' },
-        { num: 20, cat: 'attention', file: 'target-tracker.html',        he: 'מעקב מטרה',             en: 'Target Tracker',          desc: 'מעקב חזותי אחר פריטים שסומנו ונעים בין פריטים זהים.' },
-        { num: 21, cat: 'attention', file: 'candy-factory.html',         he: 'מכונת הסוכריות',        en: 'Candy Factory',           desc: 'מיון סוכריות על מסוע לפי כלל קשב המתחלף מדי פעם.' },
-        { num: 22, cat: 'attention', file: 'shell-game.html',            he: 'משחק הכוסות',           en: 'Shell Game',              desc: 'מעקב אחר הכדור מתחת לכוסות המתחלפות במקומן.' },
+        // Attention (17-22)
+        { num: 17, icon: '🌈', cat: 'attention', file: 'stroop-test.html',           he: 'מבחן הצבעים (סטרופ)', en: 'Stroop Test',           desc: 'בחרו את צבע הדיו שבו המילה כתובה — גם כשהמילה עצמה מנסה לבלבל אתכם.' },
+        { num: 18, icon: '🔍', cat: 'attention', file: 'object-identification.html', he: 'מוצאים את הסמל',       en: 'Object Identification', desc: 'מצאו ולחצו על כל הופעות הסמל המבוקש בתוך לוח מלא בצורות דומות.' },
+        { num: 19, icon: '📡', cat: 'attention', file: 'radar-scanner.html',         he: 'סורק המכ״ם',           en: 'Radar Scanner',         desc: 'עקבו אחרי האלומה המסתובבת וסמנו רק את עיגולי המטרה שמתגלים לרגע.' },
+        { num: 20, icon: '👁️', cat: 'attention', file: 'target-tracker.html',        he: 'עוקבים אחרי המטרה',    en: 'Target Tracker',        desc: 'שימו לב לעיגול המסומן בכוכב, עקבו אחריו כשהכול זז ובחרו אותו בסיום.' },
+        { num: 21, icon: '🍬', cat: 'attention', file: 'candy-factory.html',         he: 'מפעל הסוכריות',        en: 'Candy Factory',         desc: 'בחרו רק את הסוכריות שמתאימות לכלל שבראש המסך — ושימו לב כשהכלל מתחלף.' },
+        { num: 22, icon: '🥤', cat: 'attention', file: 'shell-game.html',            he: 'היכן הכדור?',           en: 'Shell Game',            desc: 'הכדור מסתתר מתחת לכוס והכוסות מתחלפות במקומן — עקבו בעיניים ומצאו אותו.' },
 
-        // Skill: Processing Speed (23-25)
-        { num: 23, cat: 'speed', file: 'quick-perception.html', he: 'תפיסה מהירה',    en: 'Quick Perception', desc: 'תגובה מהירה ומדויקת לגירויים המופיעים לפי כלל ברור.' },
-        { num: 24, cat: 'speed', file: 'trail-making.html',     he: 'שביל-היצירה',    en: 'Trail Making',     desc: 'חיבור עיגולים לפי סדר עולה (1, 2, 3 ובהמשך 1, א, 2, ב).' },
-        { num: 25, cat: 'speed', file: 'sum-clash.html',        he: 'התנגשות סכומים', en: 'Sum Clash',        desc: 'מציאת זוגות מספרים שיוצרים את מספר המטרה.' },
+        // Processing Speed (23-25)
+        { num: 23, icon: '⚡', cat: 'speed', file: 'quick-perception.html', he: 'זיהוי מהיר',       en: 'Quick Perception', desc: 'התמקדו במרכז המסך ולחצו על הצורה שמופיעה בצורה ברורה וזריזה.' },
+        { num: 24, icon: '✏️', cat: 'speed', file: 'trail-making.html',     he: 'חיבור לפי הסדר',   en: 'Trail Making',     desc: 'חברו את העיגולים לפי הסדר העולה: מספרים, ובהמשך מספר ואות לסירוגין.' },
+        { num: 25, icon: '➕', cat: 'speed', file: 'sum-clash.html',        he: 'זוגות של מספרים',  en: 'Sum Clash',        desc: 'מצאו בכל פעם שני מספרים שיוצרים יחד את מספר המטרה המבוקש.' },
 
-        // Skill: Cognitive Flexibility (26-27)
-        { num: 26, cat: 'flexibility', file: 'mind-shift.html',     he: 'הסתגלות מחשבתית', en: 'Mind Shift',     desc: 'מעבר גמיש בין מיון לפי צבע למיון לפי צורה.' },
-        { num: 27, cat: 'flexibility', file: 'track-switcher.html', he: 'בקרת רכבות',      en: 'Track Switcher', desc: 'הטיית מסילות רכבת כדי לנתב כל רכבת לתחנה המתאימה.' },
+        // Flexibility (26-27)
+        { num: 26, icon: '🔀', cat: 'flexibility', file: 'mind-shift.html',     he: 'שינוי כלל ברגע', en: 'Mind Shift',     desc: 'פעם ממיינים לפי צבע ופעם לפי צורה — עוברים בקלילות כשהכלל מתחלף.' },
+        { num: 27, icon: '🚆', cat: 'flexibility', file: 'track-switcher.html', he: 'ניתוב רכבות',    en: 'Track Switcher', desc: 'העבירו את מתגי המסילה כך שכל רכבת תגיע בבטחה אל התחנה המתאימה לה.' },
 
-        // Skill: Problem Solving (28-36)
-        { num: 28, cat: 'problemSolving', file: 'pattern-recognition.html', he: 'משחק הדפוסים',   en: 'Pattern Recognition', desc: 'זיהוי החוקיות בסדרת צורות והשלמת הפריט החסר.' },
-        { num: 29, cat: 'problemSolving', file: 'mind-mosaic.html',         he: 'פסיפס מחשבתי',   en: 'Mind Mosaic',         desc: 'שחזור תבנית פסיפס צבעונית באמצעות הזזה וסיבוב אריחים.' },
-        { num: 30, cat: 'problemSolving', file: 'quantum-tiles.html',       he: 'אריחי הקוונטום', en: 'Quantum Tiles',       desc: 'הרכבה וסיבוב של אריחים להשלמת דגם שנצפה מראש.' },
-        { num: 31, cat: 'problemSolving', file: 'shape-fit.html',           he: 'פאזל צורות',     en: 'Shape Fit',           desc: 'שיבוץ חלקי צורה בתוך מסגרת שלמה ללא חפיפה.' },
-        { num: 32, cat: 'problemSolving', file: 'shape-cipher.html',        he: 'צופן הצורות',    en: 'Shape Cipher',        desc: 'השלמת המשבצת החסרה בטבלת חוקיות 3×3 בסגנון רייבן.' },
-        { num: 33, cat: 'problemSolving', file: 'mental-rotation.html',     he: 'סיבוב מרחבי',    en: 'Mental Rotation',     desc: 'זיהוי הצורה הזהה לאחר סיבוב לעומת תמונות מראה.' },
-        { num: 34, cat: 'problemSolving', file: 'logic-scales.html',        he: 'מאזני חשיבה',    en: 'Logic Scales',        desc: 'הסקת משקלים יחסיים של צורות בעזרת מאזניים.' },
-        { num: 35, cat: 'problemSolving', file: 'shopping-trip.html',       he: 'קניות בקניון',   en: 'Shopping Trip',       desc: 'תכנון קניות ומסלול חנויות במסגרת תקציב ויעדים.' },
-        { num: 36, cat: 'problemSolving', file: 'animal-jigsaw.html',       he: 'פאזל החיות',     en: 'Animal Jigsaw',       desc: 'הרכבת תמונת חיה מחלקים מעורבבים.' },
+        // Problem Solving (28-36)
+        { num: 28, icon: '🔷', cat: 'problemSolving', file: 'pattern-recognition.html', he: 'משחק הדפוסים',   en: 'Pattern Recognition', desc: 'גלו את החוקיות בסדרת הצורות ובחרו מה הצורה הבאה שצריכה להופיע.' },
+        { num: 29, icon: '🪟', cat: 'problemSolving', file: 'mind-mosaic.html',         he: 'פסיפס הצבעים',   en: 'Mind Mosaic',         desc: 'סדרו את אריחי הצבע על הלוח כך שיתאימו בדיוק לדוגמה המוצגת.' },
+        { num: 30, icon: '💠', cat: 'problemSolving', file: 'quantum-tiles.html',       he: 'דגם האריחים',    en: 'Quantum Tiles',       desc: 'הביטו בתבנית מוארת לכמה שניות, ואז הדליקו מחדש את אותם אריחים.' },
+        { num: 31, icon: '📐', cat: 'problemSolving', file: 'shape-fit.html',           he: 'שיבוץ צורות',    en: 'Shape Fit',           desc: 'הניחו את כל חלקי הצורות בתוך המסגרת עד שתתמלא בשלמות.' },
+        { num: 32, icon: '🔲', cat: 'problemSolving', file: 'shape-cipher.html',        he: 'חידת הטבלה',     en: 'Shape Cipher',        desc: 'גלו מה משותף לכל שורה ועמודה בטבלה ובחרו את הצורה שמשלימה אותה.' },
+        { num: 33, icon: '🔄', cat: 'problemSolving', file: 'mental-rotation.html',     he: 'סיבוב בראש',     en: 'Mental Rotation',     desc: 'מצאו איזו צורה מבין האפשרויות זהה לצורת המטרה אחרי סיבוב בלבד.' },
+        { num: 34, icon: '⚖️', cat: 'problemSolving', file: 'logic-scales.html',        he: 'מאזני חשיבה',    en: 'Logic Scales',        desc: 'הסיקו מהמאזניים המאוזנים כמה שווה כל צורה ואזנו את המאזניים האחרונים.' },
+        { num: 35, icon: '🛒', cat: 'problemSolving', file: 'shopping-trip.html',       he: 'קניות חכמות',    en: 'Shopping Trip',       desc: 'תכננו קנייה לפי רשימה ותקציב ובחרו בחנויות המשתלמות ביותר.' },
+        { num: 36, icon: '🦁', cat: 'problemSolving', file: 'animal-jigsaw.html',       he: 'פאזל החיות',     en: 'Animal Jigsaw',       desc: 'החליפו בין חלקי הפאזל עד שמתקבלת תמונה שלמה וברורה של חיה.' },
 
         // Bonus Games (37-52)
-        { num: 37, cat: 'bonus', file: 'checkers.html',          he: 'דמקה',            en: 'Checkers',          desc: 'משחק לוח קלאסי 8×8 נגד המחשב עם מלכות ואכילה חובה.' },
-        { num: 38, cat: 'bonus', file: 'chess.html',             he: 'שחמט',            en: 'Chess',             desc: 'שחמט מלא נגד המחשב עם הצרחה, הכתרה ורמות קושי.' },
-        { num: 39, cat: 'bonus', file: 'backgammon.html',        he: 'שש-בש',           en: 'Backgammon',        desc: 'לוח 24 משולשים, הטלת קוביות ומשחק מלא מול המחשב.' },
-        { num: 40, cat: 'bonus', file: 'thinking-city.html',     he: 'עיר החשיבה',      en: 'Thinking City',     desc: 'משחק לוח בסגנון מונופול עם אתגרי חשיבה לקניית רחובות.' },
-        { num: 41, cat: 'bonus', file: 'mahjong.html',           he: 'מאהג׳ונג',        en: 'Mahjong Solitaire', desc: 'הסרת זוגות אריחים חופשיים עם רמז וערבוב.' },
-        { num: 42, cat: 'bonus', file: 'solitaire.html',         he: 'סוליטר',          en: 'Klondike Solitaire',desc: 'משחק הקלפים הקלאסי עם חלוקה יומית קבועה לפי תאריך.' },
-        { num: 43, cat: 'bonus', file: 'rubiks-cube.html',       he: 'קובייה הונגרית',  en: 'Rubik’s Cube',      desc: 'סיבוב פאות הקובייה בתלת-ממד עד לאיחוד הצבעים.' },
-        { num: 44, cat: 'bonus', file: 'sliding-puzzle.html',    he: 'פאזל הזזה',       en: 'Sliding Puzzle',    desc: 'הזזת אריחי מספרים למקומם הנכון עם ערבוב פתיר.' },
-        { num: 45, cat: 'bonus', file: 'picture-puzzle.html',    he: 'פאזל תמונה',      en: 'Picture Puzzle',    desc: 'שיבוץ חלקי תמונה צבעונית בחזרה למסגרת.' },
-        { num: 46, cat: 'bonus', file: 'light-beam-puzzle.html', he: 'פאזל קרן אור',    en: 'Light Beam Puzzle', desc: 'סיבוב מראות להכוונת קרן האור אל כל המטרות.' },
-        { num: 47, cat: 'bonus', file: 'sokoban.html',           he: 'סוקובאן',         en: 'Sokoban',           desc: 'דחיפת ארגזים אל נקודות היעד עם אפשרות ביטול מהלך.' },
-        { num: 48, cat: 'bonus', file: 'symbol-sudoku.html',     he: 'סודוקו סמלים',    en: 'Symbol Sudoku',     desc: 'סודוקו עם סמלים ברורים ובדיקת סתירות בזמן אמת.' },
-        { num: 49, cat: 'bonus', file: 'emoji-drop.html',        he: 'אמוג׳י דרופ',     en: 'Emoji Drop',        desc: 'החלפת סמלים סמוכים ליצירת שורות של 4 ויותר.' },
-        { num: 50, cat: 'bonus', file: 'color-connect.html',     he: 'חיבור צבעים',     en: 'Color Connect',     desc: 'חיבור זוגות נקודות במסלולים שאינם חוצים זה את זה.' },
-        { num: 51, cat: 'bonus', file: 'word-clear.html',        he: 'מחיקת מילים',     en: 'Word Clear',        desc: 'איתור מילים בעברית בלוח אותיות לניקוי הלוח.' },
-        { num: 52, cat: 'bonus', file: 'maze.html',              he: 'מבוך',            en: 'Maze',              desc: 'ניווט מהכניסה ליציאה במבוך שנוצר באקראי.' }
+        { num: 37, icon: '⚫', cat: 'bonus', file: 'checkers.html',          he: 'דמקה',            en: 'Checkers',          desc: 'משחק הדמקה הקלאסי והאהוב מול המחשב, עם כללים ברורים ואפשרות חשיבה נוחה.' },
+        { num: 38, icon: '♟️', cat: 'bonus', file: 'chess.html',             he: 'שחמט',            en: 'Chess',             desc: 'שחמט מלא מול המחשב ברמת קושי שתבחרו, כולל הצגת מהלכים חוקיים וביטול מהלך.' },
+        { num: 39, icon: '🎲', cat: 'bonus', file: 'backgammon.html',        he: 'שש-בש',           en: 'Backgammon',        desc: 'הטילו קוביות, הזיזו את הכלים על 24 המשולשים ושחקו בנחת נגד המחשב.' },
+        { num: 40, icon: '🏘️', cat: 'bonus', file: 'thinking-city.html',     he: 'עיר החשיבה',      en: 'Thinking City',     desc: 'התקדמו על לוח העיר, פתרו חידות קצרות ורכשו רחובות במשחק לוח מהנה.' },
+        { num: 41, icon: '🀄', cat: 'bonus', file: 'mahjong.html',           he: 'מאהג׳ונג',        en: 'Mahjong Solitaire', desc: 'מצאו זוגות של אריחים חופשיים וזהים והסירו אותם מהלוח — כולל כפתור רמז.' },
+        { num: 42, icon: '🃏', cat: 'bonus', file: 'solitaire.html',         he: 'סוליטר',          en: 'Klondike Solitaire',desc: 'משחק הקלפים האהוב עם חלוקה יומית חדשה בכל יום ואפשרות ביטול מהלך.' },
+        { num: 43, icon: '🧊', cat: 'bonus', file: 'rubiks-cube.html',       he: 'קובייה הונגרית',  en: 'Rubik’s Cube',      desc: 'סובבו את הקובייה התלת-ממדית (עם סימני אותיות בנוסף לצבעים) החל מ-3 מהלכים.' },
+        { num: 44, icon: '🔢', cat: 'bonus', file: 'sliding-puzzle.html',    he: 'פאזל הזזה',       en: 'Sliding Puzzle',    desc: 'החליקו את המספרים למשבצת הריקה עד שכולם מסודרים יפה לפי הסדר.' },
+        { num: 45, icon: '🖼️', cat: 'bonus', file: 'picture-puzzle.html',    he: 'פאזל תמונה',      en: 'Picture Puzzle',    desc: 'החליפו בין חלקי תמונת נוף צבעונית עד להרכבת הציור השלם.' },
+        { num: 46, icon: '🔦', cat: 'bonus', file: 'light-beam-puzzle.html', he: 'קרן האור',        en: 'Light Beam Puzzle', desc: 'סובבו את המראות על הלוח כדי להאיר בעזרת הפנס את כל היהלומים.' },
+        { num: 47, icon: '📦', cat: 'bonus', file: 'sokoban.html',           he: 'דחיפת ארגזים',    en: 'Sokoban',           desc: 'תכננו את הצעדים ודחפו כל ארגז למקום המסומן לו, עם ביטול צעד בכל רגע.' },
+        { num: 48, icon: '💠', cat: 'bonus', file: 'symbol-sudoku.html',     he: 'סודוקו סמלים',    en: 'Symbol Sudoku',     desc: 'סודוקו ידידותי עם סמלים ברורים במקום מספרים קטנים, ובדיקה נוחה בזמן אמת.' },
+        { num: 49, icon: '🍓', cat: 'bonus', file: 'emoji-drop.html',        he: 'שורות של סמלים',  en: 'Emoji Drop',        desc: 'החליפו סמלים סמוכים כדי ליצור שורה של 4 סמלים זהים ולצבור נקודות.' },
+        { num: 50, icon: '🔴', cat: 'bonus', file: 'color-connect.html',     he: 'חיבור נקודות',    en: 'Color Connect',     desc: 'חברו זוגות נקודות תואמות בשבילים נקיים שאינם חוצים זה את זה.' },
+        { num: 51, icon: '🔤', cat: 'bonus', file: 'word-clear.html',        he: 'חיפוש מילים',     en: 'Word Clear',        desc: 'מצאו מילים מוכרות בעברית על לוח האותיות ונקו את הלוח להנאתכם.' },
+        { num: 52, icon: '🏁', cat: 'bonus', file: 'maze.html',              he: 'מבוך',            en: 'Maze',              desc: 'מצאו את הדרך מהכניסה אל הדגל במבוך ברור שאפשר לשחק בו גם בלחיצה על המסך.' }
       ];
 
       let activeFilter = 'all';
@@ -755,7 +1004,7 @@
         const players = Players.getPlayers();
         const active = Players.getActivePlayer();
 
-        const options = ['<option value="">— ללא שחקן (אורח) —</option>']
+        const options = ['<option value="">— משחק כאורח (ללא שמירה) —</option>']
           .concat(players.map((p) => {
             const sum = Players.getPlayerSummary(p);
             return `<option value="${Players.escapeHtml(p.id)}">${Players.escapeHtml(p.name)} (${sum.bestScoresSum} שיאים)</option>`;
@@ -775,10 +1024,10 @@
           const sum = Players.getPlayerSummary(active);
           activePlayerSummary.classList.add('active');
           activePlayerSummary.innerHTML = `
-            <span class="stat-pill">שחקן פעיל: ${Players.escapeHtml(active.name)}</span>
-            <span class="stat-pill">סכום שיאים: ${sum.bestScoresSum}</span>
-            <span class="stat-pill">סה״כ נקודות: ${sum.totalScore}</span>
-            <span class="stat-pill">משחקים ששוחקו: ${sum.distinctGames} / ${GAMES.length} (${sum.totalSessions} אימונים)</span>
+            <span class="stat-pill">👋 שלום, ${Players.escapeHtml(active.name)}</span>
+            <span class="stat-pill">★ סכום שיאים: ${sum.bestScoresSum}</span>
+            <span class="stat-pill">סך נקודות: ${sum.totalScore}</span>
+            <span class="stat-pill">משחקים ששוחקו: ${sum.distinctGames} מתוך ${GAMES.length}</span>
           `;
         }
       }
@@ -788,7 +1037,7 @@
         const active = Players.getActivePlayer();
 
         if (players.length === 0) {
-          scoreboardOverviewWrap.innerHTML = '<p style="margin:0;font-weight:700;">עדיין לא נשמרו שחקנים. הוסיפו שחקן למעלה כדי להתחיל לעקוב אחר ציונים אישיים.</p>';
+          scoreboardOverviewWrap.innerHTML = '<p style="margin:0;font-weight:700;">עדיין לא הוספתם שחקן. כתבו את שמכם למעלה כדי לשמור שיאים וציונים אישיים.</p>';
           scoreboardInspectPlayer.innerHTML = '<option value="">אין שחקנים</option>';
           scoreboardDetailWrap.innerHTML = '';
           return;
@@ -807,8 +1056,8 @@
               <td><strong>${row.bestScoresSum}</strong></td>
               <td>${row.totalScore}</td>
               <td>
-                <button type="button" class="player-btn js-select-player" data-player-id="${Players.escapeHtml(row.playerId)}" style="min-height:42px;padding:6px 12px;font-size:17px;">בחר</button>
-                <button type="button" class="player-btn js-inspect-player" data-player-id="${Players.escapeHtml(row.playerId)}" style="min-height:42px;padding:6px 12px;font-size:17px;">פירוט</button>
+                <button type="button" class="player-btn js-select-player" data-player-id="${Players.escapeHtml(row.playerId)}" style="min-height:44px;padding:6px 12px;font-size:0.86em;">בחר</button>
+                <button type="button" class="player-btn js-inspect-player" data-player-id="${Players.escapeHtml(row.playerId)}" style="min-height:44px;padding:6px 12px;font-size:0.86em;">פירוט</button>
               </td>
             </tr>
           `;
@@ -821,7 +1070,7 @@
                 <th>#</th>
                 <th>שם שחקן</th>
                 <th>משחקים שונים</th>
-                <th>אימונים</th>
+                <th>סה״כ משחקים</th>
                 <th>סכום שיאים</th>
                 <th>סך נקודות</th>
                 <th>פעולות</th>
@@ -863,10 +1112,10 @@
             </tr>
           `).join('');
           scoreboardDetailWrap.innerHTML = `
-            <h3 style="margin:0 0 10px;font-size:21px;">השוואת ציונים במשחק: ${Players.escapeHtml(targetGame.he)}</h3>
+            <h3 style="margin:0 0 10px;font-size:1.08em;">השוואת ציונים במשחק: ${Players.escapeHtml(targetGame.he)}</h3>
             <table class="scoreboard-table">
               <thead>
-                <tr><th>#</th><th>שחקן</th><th>שיא אישי</th><th>ציון אחרון</th><th>סה״כ נקודות</th><th>אימונים</th><th>רמה אחרונה</th></tr>
+                <tr><th>#</th><th>שחקן</th><th>שיא אישי</th><th>ציון אחרון</th><th>סה״כ נקודות</th><th>משחקים</th><th>רמה אחרונה</th></tr>
               </thead>
               <tbody>${rows}</tbody>
             </table>
@@ -892,15 +1141,15 @@
 
           scoreboardDetailWrap.innerHTML = playedRows
             ? `
-              <h3 style="margin:0 0 10px;font-size:21px;">ציוני ${Players.escapeHtml(targetPlayer.name)} לפי משחק</h3>
+              <h3 style="margin:0 0 10px;font-size:1.08em;">ציוני ${Players.escapeHtml(targetPlayer.name)} לפי משחק</h3>
               <table class="scoreboard-table">
                 <thead>
-                  <tr><th>#</th><th>משחק</th><th>שיא אישי</th><th>ציון אחרון</th><th>סה״כ נקודות</th><th>רמה אחרונה</th><th>אימונים</th></tr>
+                  <tr><th>#</th><th>משחק</th><th>שיא אישי</th><th>ציון אחרון</th><th>סה״כ נקודות</th><th>רמה אחרונה</th><th>משחקים</th></tr>
                 </thead>
                 <tbody>${playedRows}</tbody>
               </table>
             `
-            : `<p style="margin:0;font-weight:700;">לשחקן ${Players.escapeHtml(targetPlayer.name)} עדיין אין ציונים שמורים.</p>`;
+            : `<p style="margin:0;font-weight:700;">ל-${Players.escapeHtml(targetPlayer.name)} עדיין אין ציונים שמורים — זה הזמן להתחיל משחק ראשון!</p>`;
         }
       }
 
@@ -919,6 +1168,7 @@
             return g.he.toLowerCase().includes(q)
               || g.en.toLowerCase().includes(q)
               || g.desc.toLowerCase().includes(q)
+              || cat.title.toLowerCase().includes(q)
               || String(g.num) === q;
           });
 
@@ -927,11 +1177,13 @@
 
           const section = document.createElement('section');
           section.className = 'section-block';
-          section.style.marginBottom = '26px';
 
           section.innerHTML = `
             <div class="section-header">
-              <h2 class="section-title">${cat.title}</h2>
+              <div>
+                <h2 class="section-title">${cat.icon} ${cat.title}</h2>
+                <p class="section-subtitle">${cat.subtitle}</p>
+              </div>
               <span class="skill-tag ${cat.tagClass}">${matching.length} משחקים</span>
             </div>
             <div class="games-grid"></div>
@@ -944,9 +1196,9 @@
             let scoreBoxHtml = '';
             if (active) {
               if (stats && stats.gamesPlayed > 0) {
-                scoreBoxHtml = `<div class="game-score-box has-score">שיא של ${Players.escapeHtml(active.name)}: ${stats.bestScore} נק׳ • אחרון: ${stats.lastScore} (${stats.gamesPlayed} אימונים)</div>`;
+                scoreBoxHtml = `<div class="game-score-box has-score">★ השיא שלך: ${stats.bestScore} נק׳ • אחרון: ${stats.lastScore}</div>`;
               } else {
-                scoreBoxHtml = `<div class="game-score-box">עדיין לא שוחק ע״י ${Players.escapeHtml(active.name)}</div>`;
+                scoreBoxHtml = `<div class="game-score-box">חדש עבורך — עדיין לא שוחק</div>`;
               }
             }
 
@@ -958,12 +1210,14 @@
                   <span class="skill-tag ${cat.tagClass}">${cat.tagLabel}</span>
                   <span class="game-num">#${g.num}</span>
                 </div>
-                <h3 class="game-name-he">${g.he}</h3>
-                <div class="game-name-en">${g.en}</div>
+                <div class="game-title-row">
+                  <span class="game-icon-box" aria-hidden="true">${g.icon}</span>
+                  <h3 class="game-name-he">${g.he}</h3>
+                </div>
                 <p class="game-desc">${g.desc}</p>
                 ${scoreBoxHtml}
               </div>
-              <a class="play-link" href="${g.file}">שחק עכשיו</a>
+              <a class="play-link" href="${g.file}">למשחק ←</a>
             `;
             grid.appendChild(card);
           });
@@ -988,9 +1242,9 @@
           link.className = 'workout-step-link';
           link.href = g.file;
           link.innerHTML = `
-            <span style="font-size:17px;font-weight:800;color:#0f766e;">שלב ${idx + 1} • ${cat.tagLabel}</span>
-            <strong style="font-size:21px;">${g.he}</strong>
-            <span style="font-size:17px;color:#374151;">לחצו לפתיחה ←</span>
+            <span style="font-size:0.84em;font-weight:800;color:var(--success);">משחק ${idx + 1} • ${cat.tagLabel}</span>
+            <strong style="font-size:1.05em;">${g.icon} ${g.he}</strong>
+            <span style="font-size:0.86em;color:var(--primary);font-weight:700;">לחצו לפתיחה ←</span>
           `;
           workoutSteps.appendChild(link);
         });
@@ -1016,7 +1270,7 @@
       playerSelect.addEventListener('change', () => {
         Players.setActivePlayer(playerSelect.value || null);
         const active = Players.getActivePlayer();
-        setPlayerMsg(active ? `השחקן הפעיל הוחלף ל-${active.name}.` : 'עברתם למצב אורח.', 'ok');
+        setPlayerMsg(active ? `שלום ${active.name}! מעכשיו הציונים נשמרים עבורך.` : 'עברתם למצב אורח.', 'ok');
       });
 
       addPlayerForm.addEventListener('submit', (e) => {
@@ -1029,7 +1283,7 @@
         newPlayerInput.value = '';
         inspectedPlayerId = res.player.id;
         inspectMode = 'player';
-        setPlayerMsg(`השחקן "${res.player.name}" נוסף ונבחר כשחקן פעיל.`, 'ok');
+        setPlayerMsg(`ברוכים הבאים, ${res.player.name}! השם נשמר ונבחר אוטומטית.`, 'ok');
       });
 
       btnRenamePlayer.addEventListener('click', () => {

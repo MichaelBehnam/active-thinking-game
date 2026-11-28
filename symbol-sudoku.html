@@ -303,6 +303,10 @@
       .su-pal { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
     
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -314,32 +318,32 @@
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
-        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+        <a href="index.html" class="btn btn-secondary">חזרה לדף הבית</a>
       </div>
     </header>
 
     <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
       <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
-      <p class="instructions-intro">מלאו את הלוח בסמלים כך שכל סמל יופיע בדיוק פעם אחת בכל שורה, בכל עמודה ובכל תת-קופסה! התנגשויות מסומנות מיד בזמן אמת.</p>
+      <p class="instructions-intro">סודוקו נעים וידידותי לעין: במקום מספרים קטנים וצפופים, משחקים כאן עם סמלים גדולים וברורים! מלאו את הלוח בלי לחזור על אותו סמל.</p>
       <ul class="rules-list">
-        <li>לחצו על משבצת ריקה ולאחר מכן בחרו סמל מהמגש למטה.</li>
-        <li>ברמות 1–3 הלוח הוא 4×4 (קופסאות 2×2), וברמות 4–10 הלוח הוא 6×6 (קופסאות 2×3).</li>
-        <li>אם סמל כפול בשורה/עמודה/קופסה, תופיע אזהרה מיידית.</li>
+        <li>לחצו על משבצת ריקה בלוח, ואז בחרו למטה את הסמל שתרצו להניח בה.</li>
+        <li>כל סמל יכול להופיע רק פעם אחת בכל שורה, פעם אחת בכל עמודה ופעם אחת בכל תת-קופסה.</li>
+        <li>לא בטוחים? אם סמל מופיע פעמיים בטעות, המערכת תסמן זאת בעדינות בזמן אמת כדי שתוכלו לתקן.</li>
       </ul>
       <div class="example-box">
-        <p class="example-title">דוגמה קצרה:</p>
-        <div>לוח 6×6: בכל שורה, עמודה ותיבת 2×3 מופיעים כל 6 הסמלים פעם אחת בלבד.</div>
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div>בלוח 6×6: בכל שורה, בכל עמודה ובכל מלבן של 2×3 מופיעים כל 6 הסמלים פעם אחת בלבד.</div>
       </div>
       <div class="setup-controls">
         <div class="level-selector-wrap">
-          <label for="levelSelect" style="font-weight:700;">בחירת רמת התחלה:</label>
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
           <select id="levelSelect" class="level-select"></select>
         </div>
-        <button id="btnStartSession" class="btn btn-primary" type="button">התחל משחק</button>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
       </div>
       <p id="levelDescription" class="level-summary-note"></p>
       <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
-        <h3 class="history-title">תוצאות קודמות באימון הנוכחי (בזיכרון בלבד)</h3>
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead>
@@ -355,7 +359,7 @@
       <div class="hud-bar">
         <div class="hud-stats" id="hudStats"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button id="btnPause" class="btn btn-warn" type="button">השהיה</button>
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
         </div>
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
@@ -366,14 +370,14 @@
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
           <div class="overlay-actions">
             <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
-            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
           </div>
         </div>
       </div>
     </section>
 
     <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
-      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום האימון</h2>
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
       <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
       <div class="results-grid">
         <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
@@ -385,11 +389,11 @@
       <div id="adaptationBanner" class="adaptation-banner"></div>
       <div class="overlay-actions" style="justify-content:flex-start;">
         <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
-        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
-        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="index.html" class="btn btn-secondary">חזרה לדף הבית</a>
       </div>
       <div id="resultsHistoryWrap" class="history-section">
-        <h3 class="history-title">היסטוריית האימונים (נשמרת בזיכרון הדף בלבד)</h3>
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead>

@@ -681,6 +681,10 @@
       }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -692,21 +696,19 @@
       </div>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
-        <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">חזרה לתפריט הראשי</a>
+        <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">חזרה לדף הבית</a>
       </div>
     </header>
 
     <!-- 1. Instruction Screen -->
     <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
       <h2 id="instructionsHeading" style="margin-top: 0; font-size: 26px;">איך משחקים?</h2>
-      <p class="instructions-intro">
-        בכל סיבוב יוצגו על המסך קבוצות של פריטים במקומות שונים למשך מספר שניות. נסו לזכור כמה פריטים יש בכל קבוצה.
-      </p>
+      <p class="instructions-intro">בכל סיבוב יופיעו על המסך קבוצות של פריטים מוכרים למשך מספר שניות. התבוננו בהם וספרו בשקט כמה יש מכל סוג.</p>
       <ul class="rules-list">
-        <li>התבוננו בפריטים שמופיעים במקומות השונים וספרו אותם בשקט.</li>
-        <li>לאחר שהפריטים ייעלמו, תופיע שאלה: כמה היו מסוג מסוים, איזו קבוצה הייתה הגדולה ביותר, או מה היה הסך הכולל.</li>
-        <li>בחרו את התשובה הנכונה מתוך 4 אפשרויות — ללא מגבלת זמן למענה.</li>
-        <li>ברמות המתקדמות נוספות יותר קבוצות, כמויות גדולות יותר וזמן הצפייה מתקצר.</li>
+        <li>הביטו בקבוצות הפריטים שמופיעות במקומות השונים על המסך וספרו כמה פריטים יש בכל קבוצה.</li>
+        <li>לאחר שהפריטים נעלמים, תופיע שאלה פשוטה: כמה היו מסוג מסוים, איזו קבוצה הייתה הגדולה ביותר, או כמה היו בסך הכול.</li>
+        <li>בחרו את התשובה מתוך 4 אפשרויות — יש לכם את כל הזמן שבעולם לענות.</li>
+        <li>מרגישים שכבר זכרתם? אפשר ללחוץ על "זכרתי — עבור לשאלה" בלי לחכות.</li>
       </ul>
 
       <div class="example-box">
@@ -722,17 +724,15 @@
 
       <div class="setup-controls">
         <div class="level-selector-wrap">
-          <label for="levelSelect" style="font-weight: 700;">בחירת רמת התחלה:</label>
+          <label for="levelSelect" style="font-weight: 700;">באיזו רמה תרצו להתחיל?</label>
           <select id="levelSelect" class="level-select"></select>
         </div>
-        <button id="btnStartSession" class="btn btn-primary" type="button">
-          התחל משחק
-        </button>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
       </div>
       <p id="levelDescription" class="level-summary-note"></p>
 
       <div id="instructionsHistoryWrap" class="history-section" style="display: none;">
-        <h3 class="history-title">תוצאות קודמות באימון הנוכחי (בזיכרון בלבד)</h3>
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead>
@@ -759,7 +759,7 @@
           <div class="stat-chip" id="hudCorrect">תשובות נכונות: 0</div>
         </div>
         <div>
-          <button id="btnPause" class="btn btn-warn" type="button">השהיה</button>
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
         </div>
       </div>
 
@@ -798,7 +798,7 @@
           <p class="overlay-text">השעון נעצר והלוח מוסתר. אפשר להמשיך בכל רגע שנוח לכם.</p>
           <div class="overlay-actions">
             <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
-            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
           </div>
         </div>
       </div>
@@ -806,7 +806,7 @@
 
     <!-- 3. Results Screen -->
     <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
-      <h2 id="resultsHeading" style="margin-top: 0; font-size: 28px;">סיכום האימון</h2>
+      <h2 id="resultsHeading" style="margin-top: 0; font-size: 28px;">סיכום המשחק</h2>
       <p id="resultsPraise" style="font-size: 22px; margin-top: 0;"></p>
 
       <div class="results-grid">
@@ -832,12 +832,12 @@
 
       <div class="overlay-actions" style="justify-content: flex-start;">
         <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
-        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
-        <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">חזרה לתפריט הראשי</a>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">חזרה לדף הבית</a>
       </div>
 
       <div id="resultsHistoryWrap" class="history-section">
-        <h3 class="history-title">היסטוריית האימונים (נשמרת בזיכרון הדף בלבד)</h3>
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead>

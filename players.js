@@ -2,12 +2,111 @@
   'use strict';
 
   const STORAGE_KEY = 'active_thinking_players_v1';
+  const PREFS_STORAGE_KEY = 'active_thinking_prefs_v1';
   const MAX_HISTORY_PER_GAME = 50;
   const MAX_NAME_LENGTH = 40;
 
   let memoryFallbackRaw = null;
+  let memoryFallbackPrefs = { fontSize: 'normal', contrast: 'normal' };
   const listeners = new Set();
+  const prefsListeners = new Set();
   let storageListenerBound = false;
+
+  function sanitizePrefs(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const fontSize = (src.fontSize === 'large' || src.fontSize === 'xlarge') ? src.fontSize : 'normal';
+    const contrast = src.contrast === 'high' ? 'high' : 'normal';
+    return { fontSize, contrast };
+  }
+
+  function getDisplayPrefs() {
+    try {
+      const raw = global.localStorage.getItem(PREFS_STORAGE_KEY);
+      if (raw) return sanitizePrefs(JSON.parse(raw));
+    } catch (e) {
+      // Ignore storage errors
+    }
+    return sanitizePrefs(memoryFallbackPrefs);
+  }
+
+  function applyDisplayPrefs(prefs) {
+    const clean = sanitizePrefs(prefs);
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute('data-font-size', clean.fontSize);
+      document.documentElement.setAttribute('data-contrast', clean.contrast);
+    }
+    return clean;
+  }
+
+  function setDisplayPrefs(partial) {
+    const current = getDisplayPrefs();
+    const next = sanitizePrefs(Object.assign({}, current, partial || {}));
+    memoryFallbackPrefs = next;
+    try {
+      global.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+    } catch (e) {
+      // Ignore storage errors
+    }
+    applyDisplayPrefs(next);
+    prefsListeners.forEach((fn) => {
+      try { fn(next); } catch (e) {}
+    });
+    return next;
+  }
+
+  function buildComfortStripHtml() {
+    return `
+      <div class="at-comfort-strip" aria-label="התאמת נוחות תצוגה">
+        <div class="at-comfort-group">
+          <span class="at-comfort-label">גודל כתב:</span>
+          <button type="button" class="at-comfort-btn" data-at-font="normal" title="כתב רגיל">א</button>
+          <button type="button" class="at-comfort-btn" data-at-font="large" title="כתב גדול">א+</button>
+          <button type="button" class="at-comfort-btn" data-at-font="xlarge" title="כתב גדול מאוד">א++</button>
+        </div>
+        <div class="at-comfort-group">
+          <button type="button" class="at-comfort-btn" data-at-contrast-toggle="true" aria-pressed="false">ניגודיות גבוהה</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindComfortControls(rootEl) {
+    if (!rootEl || typeof document === 'undefined') return function () {};
+    function syncUi(prefs) {
+      const p = sanitizePrefs(prefs || getDisplayPrefs());
+      rootEl.querySelectorAll('[data-at-font]').forEach((btn) => {
+        const active = btn.getAttribute('data-at-font') === p.fontSize;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      rootEl.querySelectorAll('[data-at-contrast-toggle]').forEach((btn) => {
+        const isHigh = p.contrast === 'high';
+        btn.classList.toggle('active', isHigh);
+        btn.setAttribute('aria-pressed', isHigh ? 'true' : 'false');
+        btn.textContent = isHigh ? '✓ ניגודיות גבוהה פעילה' : 'ניגודיות גבוהה';
+      });
+    }
+
+    rootEl.querySelectorAll('[data-at-font]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setDisplayPrefs({ fontSize: btn.getAttribute('data-at-font') });
+      });
+    });
+
+    rootEl.querySelectorAll('[data-at-contrast-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cur = getDisplayPrefs();
+        setDisplayPrefs({ contrast: cur.contrast === 'high' ? 'normal' : 'high' });
+      });
+    });
+
+    prefsListeners.add(syncUi);
+    syncUi(getDisplayPrefs());
+    return function () { prefsListeners.delete(syncUi); };
+  }
+
+  // Apply saved display preferences immediately on script load
+  applyDisplayPrefs(getDisplayPrefs());
 
   function escapeHtml(str) {
     return String(str == null ? '' : str)
@@ -170,6 +269,12 @@
     global.addEventListener('storage', (evt) => {
       if (!evt || evt.key === STORAGE_KEY || evt.key === null) {
         notifyListeners(loadState());
+      }
+      if (!evt || evt.key === PREFS_STORAGE_KEY || evt.key === null) {
+        const p = applyDisplayPrefs(getDisplayPrefs());
+        prefsListeners.forEach((fn) => {
+          try { fn(p); } catch (e) {}
+        });
       }
     });
   }
@@ -577,20 +682,22 @@
       playerBar.setAttribute('aria-label', 'בחירת שחקן ושמירת ניקוד');
       playerBar.innerHTML = `
         <div class="at-player-controls">
-          <label for="atPlayerSelect" class="at-player-label">שחקן פעיל:</label>
+          <label for="atPlayerSelect" class="at-player-label">מי משחק כעת?</label>
           <select id="atPlayerSelect" class="at-player-select"></select>
-          <button id="atToggleAddBtn" type="button" class="at-player-btn">+ שחקן חדש</button>
+          <button id="atToggleAddBtn" type="button" class="at-player-btn">+ הוספת שחקן</button>
         </div>
         <div id="atPlayerStats" class="at-player-stats"></div>
         <form id="atAddPlayerForm" class="at-player-inline-form">
           <label for="atNewPlayerInput" class="at-player-label">שם השחקן:</label>
-          <input id="atNewPlayerInput" class="at-player-input" type="text" maxlength="${MAX_NAME_LENGTH}" placeholder="הקלידו שם שחקן..." />
-          <button type="submit" class="at-player-btn primary">הוסף ובחר</button>
+          <input id="atNewPlayerInput" class="at-player-input" type="text" maxlength="${MAX_NAME_LENGTH}" placeholder="כתבו את שמכם..." />
+          <button type="submit" class="at-player-btn primary">שמור והתחל</button>
           <button id="atCancelAddBtn" type="button" class="at-player-btn">ביטול</button>
           <div id="atPlayerFormMsg" class="at-player-msg" aria-live="polite"></div>
         </form>
+        ${buildComfortStripHtml()}
       `;
       headerBar.insertAdjacentElement('afterend', playerBar);
+      bindComfortControls(playerBar);
     }
 
     const screenResults = document.getElementById('screen-results');
@@ -672,11 +779,11 @@
         const total = gs ? gs.totalScore : 0;
         const count = gs ? gs.gamesPlayed : 0;
         elStats.innerHTML =
-          '<span class="at-player-chip best">שיא אישי: ' + best + '</span>' +
-          '<span class="at-player-chip">סה״כ במשחק: ' + total + '</span>' +
-          '<span class="at-player-chip">אימונים: ' + count + '</span>';
+          '<span class="at-player-chip best">★ שיא אישי: ' + best + '</span>' +
+          '<span class="at-player-chip">סה״כ נקודות: ' + total + '</span>' +
+          '<span class="at-player-chip">משחקים: ' + count + '</span>';
       } else {
-        elStats.innerHTML = '<span class="at-player-chip">מצב אורח — בחרו או הוסיפו שחקן לשמירת ציונים</span>';
+        elStats.innerHTML = '<span class="at-player-chip">מצב אורח — אפשר לשחק חופשי, או לבחור שם לשמירת שיאים</span>';
       }
     }
 
@@ -687,8 +794,8 @@
         ? ' (שיפור מהשיא הקודם: ' + saveRes.prevBest + ')'
         : '';
       const msg = saveRes.isNewBest
-        ? '★ שיא אישי חדש ל' + escapeHtml(saveRes.player.name) + '! ' + saveRes.record.score + ' נקודות' + prevNote + '.'
-        : '✓ הציון (' + saveRes.record.score + ' נק׳) נשמר עבור ' + escapeHtml(saveRes.player.name) + ' • שיא אישי במשחק זה: ' + saveRes.stats.bestScore + ' נק׳.';
+        ? '★ כל הכבוד! שיא אישי חדש ל' + escapeHtml(saveRes.player.name) + ': ' + saveRes.record.score + ' נקודות' + prevNote + '.'
+        : '✓ הציון (' + saveRes.record.score + ' נק׳) נשמר עבור ' + escapeHtml(saveRes.player.name) + ' • השיא האישי במשחק זה: ' + saveRes.stats.bestScore + ' נק׳.';
       resultsBanner.innerHTML = '<div>' + msg + '</div>';
     }
 
@@ -858,6 +965,10 @@
     getPlayerSummary,
     getLeaderboard,
     subscribe,
+    getDisplayPrefs,
+    setDisplayPrefs,
+    buildComfortStripHtml,
+    bindComfortControls,
     initGamePage
   };
 })(typeof window !== 'undefined' ? window : globalThis);

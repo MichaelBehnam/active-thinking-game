@@ -300,6 +300,10 @@
       .cc-cell.endpoint { border-width:4px; border-color:#111827; }
     
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -311,32 +315,32 @@
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
-        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+        <a href="index.html" class="btn btn-secondary">חזרה לדף הבית</a>
       </div>
     </header>
 
     <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
       <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
-      <p class="instructions-intro">חברו כל זוג נקודות תואמות (צבע + מספר) במסלול רציף שאינו חוצה מסלולים אחרים, ומלאו את כל משבצות הלוח!</p>
+      <p class="instructions-intro">חידה מרגיעה ומספקת: חברו כל זוג נקודות בעלות אותו צבע ומספר בשביל רציף על הלוח, מבלי שהשבילים יחתכו זה את זה.</p>
       <ul class="rules-list">
-        <li>לחצו על נקודה מספר 1 כדי להתחיל מסלול, ולאחר מכן לחצו על משבצות סמוכות עד לנקודה 1 השנייה.</li>
-        <li>לחיצה על נקודת התחלה חדשה מתחילה או מאפסת את המסלול שלה.</li>
-        <li>כדי לנצח יש לחבר את כל הזוגות ולכסות את כל הלוח.</li>
+        <li>לחצו על נקודה מספר 1 כדי להתחיל, ואז עברו בלחיצה (או גרירה) דרך משבצות סמוכות עד לנקודה 1 השנייה.</li>
+        <li>אם תרצו לתקן שביל, לחיצה על נקודת ההתחלה תאפס את השביל שלה בקלות.</li>
+        <li>השלב מושלם כאשר כל הזוגות מחוברים וכל משבצות הלוח מלאות.</li>
       </ul>
       <div class="example-box">
-        <p class="example-title">דוגמה קצרה:</p>
-        <div>זוג 1 (אדום) וזוג 2 (כחול) מחוברים בשבילים נפרדים הממלאים את כל הריבועים.</div>
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div>מחברים נקודה 1 האדומה לנקודה 1 האדומה בשביל פנוי, ואז את נקודה 2 הכחולה ל-2 הכחולה מסביבו בלי לחסום זו את זו.</div>
       </div>
       <div class="setup-controls">
         <div class="level-selector-wrap">
-          <label for="levelSelect" style="font-weight:700;">בחירת רמת התחלה:</label>
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
           <select id="levelSelect" class="level-select"></select>
         </div>
-        <button id="btnStartSession" class="btn btn-primary" type="button">התחל משחק</button>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
       </div>
       <p id="levelDescription" class="level-summary-note"></p>
       <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
-        <h3 class="history-title">תוצאות קודמות באימון הנוכחי (בזיכרון בלבד)</h3>
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead>
@@ -352,7 +356,7 @@
       <div class="hud-bar">
         <div class="hud-stats" id="hudStats"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button id="btnPause" class="btn btn-warn" type="button">השהיה</button>
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
         </div>
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
@@ -363,14 +367,14 @@
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
           <div class="overlay-actions">
             <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
-            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
           </div>
         </div>
       </div>
     </section>
 
     <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
-      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום האימון</h2>
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
       <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
       <div class="results-grid">
         <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
@@ -382,11 +386,11 @@
       <div id="adaptationBanner" class="adaptation-banner"></div>
       <div class="overlay-actions" style="justify-content:flex-start;">
         <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
-        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
-        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="index.html" class="btn btn-secondary">חזרה לדף הבית</a>
       </div>
       <div id="resultsHistoryWrap" class="history-section">
-        <h3 class="history-title">היסטוריית האימונים (נשמרת בזיכרון הדף בלבד)</h3>
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead>
