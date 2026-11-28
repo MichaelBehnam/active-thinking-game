@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>שחמט — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eef2f6;
+      --ink: #111827;
+      --ink-muted: #374151;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #0f766e;
+      --success-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --focus: #f59e0b;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.97);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 16px; }
+      .game-title { font-size: 24px; }
+    }
+
+      .ch-board { display:grid; grid-template-columns:repeat(8, minmax(42px, 60px)); border:4px solid #334155; border-radius:10px; overflow:hidden; margin:0 auto 12px; width:fit-content; direction:ltr; }
+      .ch-sq { width:60px; height:60px; border:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:38px; line-height:1; }
+      .ch-sq.light { background:#f8fafc; }
+      .ch-sq.dark { background:#cbd5e1; }
+      .ch-sq.sel { box-shadow:inset 0 0 0 4px #f59e0b; background:#fef3c7; }
+      .ch-sq.legal { box-shadow:inset 0 0 0 4px #0f766e; background:#ccfbf1; }
+      @media (max-width:560px) { .ch-sq { width:42px; height:42px; font-size:28px; } }
+    
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">שחמט</h1>
+        <span class="skill-badge">בונוס — אסטרטגיה</span>
+        <span class="mode-badge">חוקים מלאים נגד המחשב</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">משחק שחמט מלא נגד המחשב: כולל הצרחה, הכאה דרך הילוכו, הכתרת רגלי, זיהוי שח ומט!</p>
+      <ul class="rules-list">
+        <li>אתם משחקים בכלים הלבנים, והמחשב בשחורים.</li>
+        <li>לחצו על כלי לבן כדי לראות את כל המהלכים החוקיים שלו.</li>
+        <li>אפשר לבחור רמת עומק חשיבה של המחשב (1–10) או לבטל מהלך אחרון.</li>
+      </ul>
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה:</p>
+        <div>בחירת כלי מציגה משבצות ירוקות למהלכים חוקיים; רגלי שמגיע לשורה 8 מוכתר למלכה ♕.</div>
+      </div>
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">בחירת רמת התחלה:</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל משחק</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">תוצאות קודמות באימון הנוכחי (בזיכרון בלבד)</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">השהיה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+      <div id="chBoard" class="ch-board"></div>
+      <div style="text-align:center;"><button id="btnChUndo" class="btn btn-secondary" type="button">בטל מהלך אחרון</button></div></div>
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום האימון</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזור להוראות</button>
+        <a href="index.html" class="btn btn-secondary">חזרה לתפריט הראשי</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית האימונים (נשמרת בזיכרון הדף בלבד)</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = "chess";
+      const GAME_SKILLS = ["problemSolving"];
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      /* Level configuration table (Levels 1 to 10) */
+
+      const LEVEL_CONFIGS = {
+        1:  { level:1, depth:1, noise:40, label:'רמה 1 — מתחילים' },
+        2:  { level:2, depth:1, noise:20, label:'רמה 2 — קל' },
+        3:  { level:3, depth:1, noise:8,  label:'רמה 3 — בינוני קל' },
+        4:  { level:4, depth:2, noise:18, label:'רמה 4 — בינוני' },
+        5:  { level:5, depth:2, noise:8,  label:'רמה 5 — בינוני פלוס' },
+        6:  { level:6, depth:2, noise:0,  label:'רמה 6 — מתקדם' },
+        7:  { level:7, depth:3, noise:8,  label:'רמה 7 — מאתגר' },
+        8:  { level:8, depth:3, noise:0,  label:'רמה 8 — קשה' },
+        9:  { level:9, depth:3, noise:0,  label:'רמה 9 — מומחה' },
+        10: { level:10,depth:3, noise:0,  label:'רמה 10 — רב-אמן מקומי' }
+      };
+
+      const sessionHistory = [];
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        gameStage: document.getElementById('gameStage'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach(s => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map(c => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map(item =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! תוצאה מרשימה וריכוז נהדר.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מוצלח ונעים! ממשיכים לחזק את המיומנות.';
+        } else {
+          dom.resultsPraise.textContent = 'יפה מאוד שהתמדתם! האימון מתאים את עצמו לקצב שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      /* Game-specific implementation */
+
+      const GLYPHS = {
+        wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
+        bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
+      };
+      const VALS = { P:100, N:320, B:330, R:500, Q:900, K:20000 };
+      const boardEl = document.getElementById('chBoard');
+      const btnUndo = document.getElementById('btnChUndo');
+
+      function initialChessState() {
+        const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+        const back = ['R','N','B','Q','K','B','N','R'];
+        for (let c = 0; c < 8; c++) {
+          b[0][c] = 'b' + back[c];
+          b[1][c] = 'bP';
+          b[6][c] = 'wP';
+          b[7][c] = 'w' + back[c];
+        }
+        return {
+          b, turn: 'w',
+          castling: { wK:true, wQ:true, bK:true, bQ:true },
+          ep: null
+        };
+      }
+
+      function cloneChess(st) {
+        return {
+          b: st.b.map(r => r.slice()),
+          turn: st.turn,
+          castling: { ...st.castling },
+          ep: st.ep ? [...st.ep] : null
+        };
+      }
+
+      function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+      function isAttacked(b, tr, tc, bySide) {
+        const pDir = bySide === 'w' ? 1 : -1;
+        // Pawn attacks
+        for (const dc of [-1, 1]) {
+          const pr = tr + pDir, pc = tc + dc;
+          if (inBounds(pr, pc) && b[pr][pc] === bySide + 'P') return true;
+        }
+        // Knight
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          const nr = tr + dr, nc = tc + dc;
+          if (inBounds(nr, nc) && b[nr][nc] === bySide + 'N') return true;
+        }
+        // King
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = tr + dr, nc = tc + dc;
+          if (inBounds(nr, nc) && b[nr][nc] === bySide + 'K') return true;
+        }
+        // Rook / Queen
+        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          let nr = tr + dr, nc = tc + dc;
+          while (inBounds(nr, nc)) {
+            const p = b[nr][nc];
+            if (p) { if (p === bySide + 'R' || p === bySide + 'Q') return true; break; }
+            nr += dr; nc += dc;
+          }
+        }
+        // Bishop / Queen
+        for (const [dr, dc] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
+          let nr = tr + dr, nc = tc + dc;
+          while (inBounds(nr, nc)) {
+            const p = b[nr][nc];
+            if (p) { if (p === bySide + 'B' || p === bySide + 'Q') return true; break; }
+            nr += dr; nc += dc;
+          }
+        }
+        return false;
+      }
+
+      function findKing(b, side) {
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c] === side + 'K') return [r, c];
+        return null;
+      }
+
+      function pseudoMoves(st) {
+        const { b, turn, castling, ep } = st;
+        const enemy = turn === 'w' ? 'b' : 'w';
+        const moves = [];
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const p = b[r][c];
+          if (!p || p[0] !== turn) continue;
+          const t = p[1];
+          if (t === 'P') {
+            const dir = turn === 'w' ? -1 : 1;
+            const startR = turn === 'w' ? 6 : 1;
+            const promR = turn === 'w' ? 0 : 7;
+            if (inBounds(r + dir, c) && !b[r + dir][c]) {
+              moves.push({ fr:r, fc:c, tr:r+dir, tc:c, prom: r+dir === promR ? 'Q' : null });
+              if (r === startR && !b[r + 2 * dir][c]) moves.push({ fr:r, fc:c, tr:r+2*dir, tc:c, dbl:true });
+            }
+            for (const dc of [-1, 1]) {
+              const nr = r + dir, nc = c + dc;
+              if (!inBounds(nr, nc)) continue;
+              if (b[nr][nc] && b[nr][nc][0] === enemy) {
+                moves.push({ fr:r, fc:c, tr:nr, tc:nc, prom: nr === promR ? 'Q' : null });
+              } else if (ep && ep[0] === nr && ep[1] === nc) {
+                moves.push({ fr:r, fc:c, tr:nr, tc:nc, epCap:[r, nc] });
+              }
+            }
+          } else if (t === 'N') {
+            for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+              const nr = r + dr, nc = c + dc;
+              if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) moves.push({ fr:r, fc:c, tr:nr, tc:nc });
+            }
+          } else if (t === 'K') {
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr, nc = c + dc;
+              if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) moves.push({ fr:r, fc:c, tr:nr, tc:nc });
+            }
+            // Castling
+            const row = turn === 'w' ? 7 : 0;
+            if (r === row && c === 4 && !isAttacked(b, row, 4, enemy)) {
+              if (castling[turn + 'K'] && !b[row][5] && !b[row][6] && !isAttacked(b, row, 5, enemy) && !isAttacked(b, row, 6, enemy)) {
+                moves.push({ fr:row, fc:4, tr:row, tc:6, castle:'K' });
+              }
+              if (castling[turn + 'Q'] && !b[row][3] && !b[row][2] && !b[row][1] && !isAttacked(b, row, 3, enemy) && !isAttacked(b, row, 2, enemy)) {
+                moves.push({ fr:row, fc:4, tr:row, tc:2, castle:'Q' });
+              }
+            }
+          } else {
+            const dirs = t === 'R' ? [[1,0],[-1,0],[0,1],[0,-1]] : t === 'B' ? [[1,1],[1,-1],[-1,1],[-1,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+            for (const [dr, dc] of dirs) {
+              let nr = r + dr, nc = c + dc;
+              while (inBounds(nr, nc)) {
+                if (!b[nr][nc]) moves.push({ fr:r, fc:c, tr:nr, tc:nc });
+                else {
+                  if (b[nr][nc][0] === enemy) moves.push({ fr:r, fc:c, tr:nr, tc:nc });
+                  break;
+                }
+                nr += dr; nc += dc;
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      function makeChessMove(st, mv) {
+        const ns = cloneChess(st);
+        const p = ns.b[mv.fr][mv.fc];
+        ns.b[mv.fr][mv.fc] = null;
+        ns.b[mv.tr][mv.tc] = mv.prom ? p[0] + mv.prom : p;
+        if (mv.epCap) ns.b[mv.epCap[0]][mv.epCap[1]] = null;
+        if (mv.castle === 'K') { ns.b[mv.tr][5] = ns.b[mv.tr][7]; ns.b[mv.tr][7] = null; }
+        if (mv.castle === 'Q') { ns.b[mv.tr][3] = ns.b[mv.tr][0]; ns.b[mv.tr][0] = null; }
+        if (p === 'wK') { ns.castling.wK = false; ns.castling.wQ = false; }
+        if (p === 'bK') { ns.castling.bK = false; ns.castling.bQ = false; }
+        if (mv.fr === 7 && mv.fc === 7) ns.castling.wK = false;
+        if (mv.fr === 7 && mv.fc === 0) ns.castling.wQ = false;
+        if (mv.fr === 0 && mv.fc === 7) ns.castling.bK = false;
+        if (mv.fr === 0 && mv.fc === 0) ns.castling.bQ = false;
+        ns.ep = mv.dbl ? [(mv.fr + mv.tr) / 2, mv.fc] : null;
+        ns.turn = st.turn === 'w' ? 'b' : 'w';
+        return ns;
+      }
+
+      function legalMoves(st) {
+        const side = st.turn;
+        const enemy = side === 'w' ? 'b' : 'w';
+        return pseudoMoves(st).filter(mv => {
+          const ns = makeChessMove(st, mv);
+          const kp = findKing(ns.b, side);
+          return kp && !isAttacked(ns.b, kp[0], kp[1], enemy);
+        });
+      }
+
+      function evalChess(st) {
+        let s = 0;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const p = st.b[r][c];
+          if (!p) continue;
+          const v = VALS[p[1]] + (3.5 - Math.abs(3.5 - c)) * 5;
+          s += p[0] === 'b' ? v : -v;
+        }
+        return s;
+      }
+
+      function chessMinimax(st, depth, alpha, beta, maximizing) {
+        const moves = legalMoves(st);
+        if (depth === 0 || moves.length === 0) {
+          if (moves.length === 0) {
+            const kp = findKing(st.b, st.turn);
+            const enemy = st.turn === 'w' ? 'b' : 'w';
+            const inCheck = kp && isAttacked(st.b, kp[0], kp[1], enemy);
+            if (!inCheck) return { score: 0 };
+            return { score: maximizing ? -50000 : 50000 };
+          }
+          return { score: evalChess(st) };
+        }
+        let best = moves[0];
+        if (maximizing) {
+          let maxE = -Infinity;
+          for (const mv of moves) {
+            const e = chessMinimax(makeChessMove(st, mv), depth - 1, alpha, beta, false).score;
+            if (e > maxE) { maxE = e; best = mv; }
+            alpha = Math.max(alpha, e);
+            if (beta <= alpha) break;
+          }
+          return { score: maxE, move: best };
+        } else {
+          let minE = Infinity;
+          for (const mv of moves) {
+            const e = chessMinimax(makeChessMove(st, mv), depth - 1, alpha, beta, true).score;
+            if (e < minE) { minE = e; best = mv; }
+            beta = Math.min(beta, e);
+            if (beta <= alpha) break;
+          }
+          return { score: minE, move: best };
+        }
+      }
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        state: initialChessState(),
+        undoStack: [],
+        selected: null,
+        movesCount: 0,
+        ended: false,
+        won: false,
+        reactionTimes: [],
+        turnAt: 0,
+        isPaused: false,
+
+        init(level) {
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.state = initialChessState();
+          this.undoStack = [];
+          this.selected = null;
+          this.movesCount = 0;
+          this.ended = false;
+          this.won = false;
+          this.reactionTimes = [];
+          this.isPaused = false;
+          this.render();
+        },
+
+        start() { this.turnAt = performance.now(); setStatus('תורכם — לבן מתחיל.'); },
+        pause() { this.isPaused = true; },
+        resume() { this.isPaused = false; this.turnAt = performance.now(); },
+
+        render() {
+          setHud(['רמה: ' + this.level, 'תור: ' + (this.state.turn === 'w' ? 'לבן (אתם)' : 'שחור (מחשב)'), 'מהלכים: ' + this.movesCount]);
+          btnUndo.disabled = this.undoStack.length === 0 || this.ended || this.state.turn !== 'w';
+
+          const legal = this.state.turn === 'w' ? legalMoves(this.state) : [];
+          const selMoves = this.selected ? legal.filter(m => m.fr === this.selected[0] && m.fc === this.selected[1]) : [];
+
+          boardEl.innerHTML = '';
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const isDark = (r + c) % 2 === 1;
+            const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
+            const isLeg = selMoves.some(m => m.tr === r && m.tc === c);
+            b.className = 'ch-sq ' + (isDark ? 'dark' : 'light') + (isSel ? ' sel' : '') + (isLeg ? ' legal' : '');
+            const p = this.state.b[r][c];
+            b.textContent = p ? GLYPHS[p] : (isLeg ? '•' : '');
+            b.disabled = this.ended || this.isPaused || this.state.turn !== 'w';
+            b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
+            boardEl.appendChild(b);
+          }
+        },
+
+        onInput(event) {
+          if (!event || this.ended || this.isPaused) return;
+          if (event.type === 'undo' && this.undoStack.length > 0 && this.state.turn === 'w') {
+            this.state = this.undoStack.pop();
+            this.selected = null;
+            this.render();
+            return;
+          }
+          if (event.type !== 'tap' || this.state.turn !== 'w') return;
+
+          const { r, c } = event;
+          const legal = legalMoves(this.state);
+          if (this.selected) {
+            const mv = legal.find(m => m.fr === this.selected[0] && m.fc === this.selected[1] && m.tr === r && m.tc === c);
+            if (mv) {
+              this.reactionTimes.push(Math.max(150, performance.now() - this.turnAt));
+              this.undoStack.push(cloneChess(this.state));
+              this.state = makeChessMove(this.state, mv);
+              this.selected = null;
+              this.movesCount += 1;
+              if (legalMoves(this.state).length === 0) {
+                this.ended = true; this.won = true;
+                this.render();
+                setStatus('✓ שחמט! כל הכבוד, ניצחתם!', 'ok');
+                setTimeout(() => completeSession(this), 950);
+                return;
+              }
+              this.render();
+              setStatus('המחשב חושב...');
+              setTimeout(() => this.aiTurn(), 350);
+              return;
+            }
+          }
+          if (this.state.b[r][c]?.[0] === 'w') {
+            this.selected = [r, c];
+            this.render();
+          }
+        },
+
+        aiTurn() {
+          if (this.ended || this.isPaused) return;
+          const moves = legalMoves(this.state);
+          if (moves.length === 0) {
+            this.ended = true; this.won = true;
+            completeSession(this);
+            return;
+          }
+          const best = chessMinimax(this.state, this.config.depth, -Infinity, Infinity, true).move || moves[0];
+          const chosen = (this.config.noise > 0 && Math.random() < this.config.noise / 100) ? moves[randomInt(0, moves.length - 1)] : best;
+          this.state = makeChessMove(this.state, chosen);
+          const playerMoves = legalMoves(this.state);
+          if (playerMoves.length === 0) {
+            this.ended = true; this.won = false;
+            this.render();
+            setStatus('המשחק הסתיים — אפשר לשחק שוב או להוריד רמה.', 'warn');
+            setTimeout(() => completeSession(this), 1000);
+            return;
+          }
+          const kp = findKing(this.state.b, 'w');
+          const inCheck = kp && isAttacked(this.state.b, kp[0], kp[1], 'b');
+          this.turnAt = performance.now();
+          setStatus(inCheck ? 'שח! הגנו על המלך הלבן.' : 'תורכם!', inCheck ? 'warn' : '');
+          this.render();
+        },
+
+        getResult() {
+          const accuracy = this.won ? 95 : 65;
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const score = Math.max(40, (this.won ? 200 : 80) + Math.min(80, this.movesCount * 2));
+          return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+        }
+      };
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+    })();
+  </script>
+</body>
+</html>
