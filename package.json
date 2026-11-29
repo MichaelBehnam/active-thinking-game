@@ -11,7 +11,7 @@
     "predeploy": "npm run typecheck && npm test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.52.0",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.15.0",
     "typescript": "^5.8.3"
   }
