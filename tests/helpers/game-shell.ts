@@ -1,14 +1,21 @@
-const { expect } = require('@playwright/test');
+import { expect, type Page } from '@playwright/test';
+
+export interface PageErrorTracker {
+  readonly errors: string[];
+  expectNoErrors: () => void;
+}
 
 /**
  * Attach listeners that collect console errors and uncaught page errors.
  * Call `expectNoErrors()` at the end of the test.
  */
-function trackPageErrors(page) {
-  const errors = [];
-  page.on('pageerror', (err) => {
+export function trackPageErrors(page: Page): PageErrorTracker {
+  const errors: string[] = [];
+
+  page.on('pageerror', (err: Error) => {
     errors.push(`pageerror: ${err.message}`);
   });
+
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
       const text = msg.text();
@@ -17,9 +24,10 @@ function trackPageErrors(page) {
       errors.push(`console.error: ${text}`);
     }
   });
+
   return {
     errors,
-    expectNoErrors() {
+    expectNoErrors(): void {
       expect(errors, `Unexpected browser errors:\n${errors.join('\n')}`).toEqual([]);
     }
   };
@@ -28,7 +36,7 @@ function trackPageErrors(page) {
 /**
  * Navigate to a game, verify instructions screen, pick a level, and start the session.
  */
-async function openGameAndStart(page, gamePath, level = 1) {
+export async function openGameAndStart(page: Page, gamePath: string, level = 1): Promise<void> {
   await page.goto(gamePath, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#screen-instructions')).toHaveClass(/active/);
   await page.locator('#levelSelect').selectOption(String(level));
@@ -39,7 +47,7 @@ async function openGameAndStart(page, gamePath, level = 1) {
 /**
  * Verify the page does not overflow horizontally.
  */
-async function assertNoHorizontalOverflow(page) {
+export async function assertNoHorizontalOverflow(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => {
     return document.documentElement.scrollWidth - window.innerWidth;
   });
@@ -49,16 +57,9 @@ async function assertNoHorizontalOverflow(page) {
 /**
  * Verify pause and resume overlay works cleanly.
  */
-async function verifyPauseAndResume(page) {
+export async function verifyPauseAndResume(page: Page): Promise<void> {
   await page.locator('#btnPause').click();
   await expect(page.locator('#pauseOverlay')).toHaveClass(/active/);
   await page.locator('#btnResume').click();
   await expect(page.locator('#pauseOverlay')).not.toHaveClass(/active/);
 }
-
-module.exports = {
-  trackPageErrors,
-  openGameAndStart,
-  assertNoHorizontalOverflow,
-  verifyPauseAndResume
-};

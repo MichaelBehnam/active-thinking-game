@@ -2,14 +2,17 @@
   "name": "active-thinking-game",
   "version": "1.0.0",
   "private": true,
-  "description": "Active Thinking — 51 Hebrew senior-friendly brain training games with Playwright pre-deploy test suite",
+  "description": "Active Thinking — 51 Hebrew senior-friendly brain training games with TypeScript Playwright pre-deploy test suite",
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report",
-    "predeploy": "playwright test"
+    "predeploy": "npm run typecheck && npm test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.52.0"
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
   }
 }
