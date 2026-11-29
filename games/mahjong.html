@@ -295,15 +295,91 @@
       .game-title { font-size: 24px; }
     }
 
-      .mj-board { position:relative; max-width:740px; height:380px; margin:0 auto 14px; background:#064e3b; border:4px solid #065f46; border-radius:16px; overflow:hidden; }
-      .mj-tile {
-        position:absolute; width:64px; height:76px; border-radius:10px; border:3px solid #cbd5e1;
-        border-bottom-width:6px; background:#fffbeb; color:#111827; font-size:28px; font-weight:800;
-        display:flex; flex-direction:column; align-items:center; justify-content:center;
-      }
-      .mj-tile.blocked { opacity:0.55; cursor:not-allowed; }
-      .mj-tile.selected { border-color:#f59e0b; background:#fef3c7; transform:translateY(-3px); }
-      .mj-tile.hinted { box-shadow:0 0 0 4px #38bdf8; }
+    /* Emerald Mahjong Table & 3D Ivory Tiles */
+    .mj-board {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      min-height: 260px;
+      margin: 0 auto 14px;
+      background: radial-gradient(ellipse at center, #0d6e53 0%, #064e3b 70%, #04392b 100%);
+      border: 5px solid #4a2e16;
+      border-radius: 16px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35), 0 8px 22px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      direction: ltr;
+    }
+
+    .mj-tile {
+      position: absolute;
+      border-radius: 10px;
+      border: 2px solid #94a3b8;
+      border-bottom: 6px solid #c4b596;
+      border-right: 4px solid #d6c7a9;
+      background: linear-gradient(180deg, #fffef9 0%, #fef9e7 100%);
+      color: #111827;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 2px 5px 10px rgba(0, 0, 0, 0.38);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      user-select: none;
+    }
+
+    .mj-tile:not(.blocked):hover {
+      transform: translateY(-3px);
+      border-color: #0f766e;
+      box-shadow: 3px 8px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .mj-tile.blocked {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border-color: #94a3b8;
+      border-bottom-color: #94a3b8;
+      border-right-color: #94a3b8;
+      opacity: 0.62;
+      cursor: not-allowed;
+      filter: saturate(0.55);
+    }
+
+    .mj-tile.selected {
+      border-color: #d97706 !important;
+      border-bottom-color: #b45309 !important;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
+      transform: translateY(-5px);
+      box-shadow: 0 0 0 3px #f59e0b, 3px 10px 16px rgba(0, 0, 0, 0.48) !important;
+    }
+
+    .mj-tile.hinted {
+      box-shadow: 0 0 0 4px #38bdf8, 3px 8px 14px rgba(0, 0, 0, 0.45) !important;
+      border-color: #0284c7 !important;
+    }
+
+    .mj-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mj-controls .btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      font-size: 19px;
+    }
+
+    .mj-controls .btn-pulse {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #78350f;
+    }
+
+    @media (max-width: 640px) {
+      .mj-controls .btn { flex: 1 1 135px; font-size: 17px; padding: 10px 12px; }
+    }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -368,11 +444,14 @@
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
         <div id="gameStage">
-      <div id="mjBoard" class="mj-board"></div>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <button id="btnMjHint" class="btn btn-secondary" type="button">רמז 💡</button>
-        <button id="btnMjShuffle" class="btn btn-secondary" type="button">ערבב אריחים 🔀</button>
-      </div></div>
+          <div id="mjBoard" class="mj-board" aria-label="לוח מאהג׳ונג"></div>
+          <div class="mj-controls">
+            <button id="btnMjUndo" class="btn btn-secondary" type="button">↩ בטל</button>
+            <button id="btnMjHint" class="btn btn-secondary" type="button">💡 רמז</button>
+            <button id="btnMjShuffle" class="btn btn-secondary" type="button">🔀 ערבב אריחים</button>
+            <button id="btnMjNew" class="btn btn-secondary" type="button">🔄 לוח חדש</button>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -602,8 +681,117 @@
         { g:'🔑', t:'מפתח' },{ g:'⛵', t:'מפרש' }
       ];
       const boardEl = document.getElementById('mjBoard');
+      const btnUndo = document.getElementById('btnMjUndo');
       const btnHint = document.getElementById('btnMjHint');
       const btnShuffle = document.getElementById('btnMjShuffle');
+      const btnNew = document.getElementById('btnMjNew');
+
+      function isSlotFree(slot, activeSlots) {
+        for (let i = 0; i < activeSlots.length; i++) {
+          const t = activeSlots[i];
+          if (t.id === slot.id) continue;
+          // Any tile on ANY higher layer overlapping (x, y) blocks this tile
+          if (t.z > slot.z && Math.abs(t.x - slot.x) < 0.9 && Math.abs(t.y - slot.y) < 0.9) {
+            return false;
+          }
+        }
+        let leftBlocked = false;
+        let rightBlocked = false;
+        for (let i = 0; i < activeSlots.length; i++) {
+          const t = activeSlots[i];
+          if (t.id === slot.id || t.z !== slot.z) continue;
+          if (Math.abs(t.y - slot.y) < 0.6) {
+            if (Math.abs(t.x - (slot.x - 1)) < 0.4) leftBlocked = true;
+            if (Math.abs(t.x - (slot.x + 1)) < 0.4) rightBlocked = true;
+          }
+        }
+        return !(leftBlocked && rightBlocked);
+      }
+
+      /**
+       * Build a symmetric, centered multi-layer pyramid with exactly `totalTiles` (even) slots.
+       */
+      function buildLayoutCoords(totalTiles, layers) {
+        const layerSpecs = layers === 2
+          ? [
+              { z: 0, cols: 8, rows: 4, ox: 0, oy: 0 },
+              { z: 1, cols: 4, rows: 2, ox: 2, oy: 1 }
+            ]
+          : [
+              { z: 0, cols: 8, rows: 4, ox: 0, oy: 0 },
+              { z: 1, cols: 6, rows: 3, ox: 1, oy: 0.5 },
+              { z: 2, cols: 4, rows: 2, ox: 2, oy: 1 }
+            ];
+
+        // Allocate tiles across layers from top down so upper layers are always populated symmetrically
+        const coords = [];
+        const perLayerTargets = [];
+        let remaining = totalTiles;
+
+        if (layers === 2) {
+          const z1Count = Math.min(8, Math.max(4, Math.floor((totalTiles * 0.25) / 2) * 2));
+          perLayerTargets.push(totalTiles - z1Count, z1Count);
+        } else {
+          const z2Count = Math.min(8, Math.max(2, Math.floor((totalTiles * 0.14) / 2) * 2));
+          const z1Count = Math.min(18, Math.max(6, Math.floor((totalTiles * 0.30) / 2) * 2));
+          const z0Count = Math.min(32, totalTiles - z1Count - z2Count);
+          const overflow = totalTiles - (z0Count + z1Count + z2Count);
+          perLayerTargets.push(z0Count, z1Count + overflow, z2Count);
+        }
+
+        layerSpecs.forEach((spec, idx) => {
+          const target = perLayerTargets[idx];
+          const allPts = [];
+          const cx = spec.ox + (spec.cols - 1) / 2;
+          const cy = spec.oy + (spec.rows - 1) / 2;
+          for (let r = 0; r < spec.rows; r++) {
+            for (let c = 0; c < spec.cols; c++) {
+              const x = spec.ox + c;
+              const y = spec.oy + r;
+              const dist = Math.abs(x - cx) + Math.abs(y - cy) * 1.1;
+              allPts.push({ x, y, z: spec.z, dist });
+            }
+          }
+          // Pick symmetric pairs closest to center so the pyramid is always balanced
+          allPts.sort((a, b) => a.dist - b.dist || a.y - b.y || a.x - b.x);
+          const picked = allPts.slice(0, target);
+          picked.forEach(pt => coords.push({ x: pt.x, y: pt.y, z: pt.z }));
+        });
+
+        return coords.slice(0, totalTiles);
+      }
+
+      /**
+       * Reverse-build solvable assignment: repeatedly remove 2 currently free slots and assign them
+       * a matching symbol pair, guaranteeing the resulting board has at least one full solution.
+       */
+      function assignSolvableSymbols(slots, pairSymbols) {
+        for (let attempt = 0; attempt < 40; attempt++) {
+          let active = slots.map(s => ({ id: s.id, x: s.x, y: s.y, z: s.z }));
+          const assignment = new Map();
+          const shuffledPairs = shuffleArray(pairSymbols);
+          let ok = true;
+
+          for (let p = 0; p < shuffledPairs.length; p++) {
+            const free = active.filter(s => isSlotFree(s, active));
+            if (free.length < 2) {
+              ok = false;
+              break;
+            }
+            const pick = shuffleArray(free);
+            const a = pick[0];
+            const b = pick[1];
+            assignment.set(a.id, shuffledPairs[p]);
+            assignment.set(b.id, shuffledPairs[p]);
+            active = active.filter(s => s.id !== a.id && s.id !== b.id);
+          }
+
+          if (ok && active.length === 0) {
+            return assignment;
+          }
+        }
+        return null;
+      }
 
       const game = {
         id: GAME_ID,
@@ -611,6 +799,7 @@
         level: 1,
         config: LEVEL_CONFIGS[1],
         tiles: [],
+        undoStack: [],
         selectedId: -1,
         hintPair: [],
         removedPairs: 0,
@@ -618,63 +807,104 @@
         reactionTimes: [],
         lastPickAt: 0,
         isPaused: false,
+        ended: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
-          const coords = [];
-          for (let z = 0; z < this.config.layers; z++) {
-            const cols = 8 - z * 2;
-            const rows = 4 - z;
-            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-              coords.push({ x: c + z, y: r + z * 0.5, z });
-            }
-          }
-          const chosenCoords = coords.slice(0, this.config.pairs * 2);
+          const totalTiles = this.config.pairs * 2;
+          const chosenCoords = buildLayoutCoords(totalTiles, this.config.layers);
           const pool = MJ_SYMS.slice(0, this.config.symbols);
-          const symPairs = [];
+          const pairSymbols = [];
           for (let i = 0; i < this.config.pairs; i++) {
-            const s = pool[i % pool.length];
-            symPairs.push(s, s);
+            pairSymbols.push(pool[i % pool.length]);
           }
-          const shSyms = shuffleArray(symPairs);
-          this.tiles = chosenCoords.map((pt, i) => ({ id: i, x: pt.x, y: pt.y, z: pt.z, sym: shSyms[i], removed: false }));
+
+          const baseSlots = chosenCoords.map((pt, i) => ({ id: i, x: pt.x, y: pt.y, z: pt.z }));
+          const solvableMap = assignSolvableSymbols(baseSlots, pairSymbols);
+
+          if (solvableMap) {
+            this.tiles = baseSlots.map(s => ({ ...s, sym: solvableMap.get(s.id), removed: false }));
+          } else {
+            const flat = shuffleArray(pairSymbols.flatMap(s => [s, s]));
+            this.tiles = baseSlots.map((s, i) => ({ ...s, sym: flat[i], removed: false }));
+          }
+
+          this.undoStack = [];
           this.selectedId = -1;
           this.hintPair = [];
           this.removedPairs = 0;
           this.mistakes = 0;
           this.reactionTimes = [];
           this.isPaused = false;
+          this.ended = false;
           this.render();
         },
 
-        start() { this.lastPickAt = performance.now(); setStatus('הסירו זוגות אריחים חופשיים זהים.'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastPickAt = performance.now(); },
+        start() {
+          this.lastPickAt = performance.now();
+          setStatus('הסירו זוגות אריחים חופשיים זהים.');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastPickAt = performance.now();
+          this.render();
+        },
 
         isFree(tile) {
-          if (tile.removed) return false;
-          const active = this.tiles.filter(t => !t.removed && t.id !== tile.id);
-          const hasAbove = active.some(t => t.z === tile.z + 1 && Math.abs(t.x - tile.x) < 0.9 && Math.abs(t.y - tile.y) < 0.9);
-          if (hasAbove) return false;
-          const leftBlocked = active.some(t => t.z === tile.z && Math.abs(t.x - (tile.x - 1)) < 0.4 && Math.abs(t.y - tile.y) < 0.6);
-          const rightBlocked = active.some(t => t.z === tile.z && Math.abs(t.x - (tile.x + 1)) < 0.4 && Math.abs(t.y - tile.y) < 0.6);
-          return !(leftBlocked && rightBlocked);
+          if (!tile || tile.removed) return false;
+          const active = this.tiles.filter(t => !t.removed);
+          return isSlotFree(tile, active);
+        },
+
+        findAllFreePairs() {
+          const free = this.tiles.filter(t => this.isFree(t));
+          const pairs = [];
+          for (let i = 0; i < free.length; i++) {
+            for (let j = i + 1; j < free.length; j++) {
+              if (free[i].sym.g === free[j].sym.g) pairs.push([free[i].id, free[j].id]);
+            }
+          }
+          return pairs;
         },
 
         findFreePair() {
-          const free = this.tiles.filter(t => this.isFree(t));
-          for (let i = 0; i < free.length; i++) {
-            for (let j = i + 1; j < free.length; j++) {
-              if (free[i].sym.g === free[j].sym.g) return [free[i].id, free[j].id];
-            }
-          }
-          return null;
+          const pairs = this.findAllFreePairs();
+          return pairs.length > 0 ? pairs[0] : null;
         },
 
         render() {
           const rem = this.tiles.filter(t => !t.removed).length;
-          setHud(['רמה: ' + this.level, 'זוגות שהוסרו: ' + this.removedPairs + ' / ' + this.config.pairs, 'אריחים שנותרו: ' + rem]);
+          const freePairsCount = this.findAllFreePairs().length;
+          setHud([
+            'רמה: ' + this.level,
+            'זוגות: ' + this.removedPairs + ' / ' + this.config.pairs,
+            'אריחים: ' + rem,
+            'זוגות פנויים: ' + freePairsCount
+          ]);
+
+          const canAct = !this.isPaused && !this.ended && rem > 0;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+          btnHint.disabled = !canAct;
+          btnShuffle.disabled = !canAct;
+          btnShuffle.classList.toggle('btn-pulse', canAct && freePairsCount === 0);
+
           boardEl.innerHTML = '';
           const boardW = Math.max(260, boardEl.clientWidth || 720);
           const allX = this.tiles.map(t => t.x);
@@ -685,18 +915,18 @@
           const maxY = allY.length ? Math.max(...allY) : 3;
           const colsSpan = Math.max(1, maxX - minX + 1);
           const rowsSpan = Math.max(1, maxY - minY + 1);
-          const padX = boardW < 460 ? 8 : 20;
-          const stepX = Math.min(70, Math.floor((boardW - padX * 2) / colsSpan));
+          const padX = boardW < 460 ? 10 : 24;
+          const stepX = Math.min(72, Math.floor((boardW - padX * 2) / colsSpan));
           const tileW = Math.max(32, Math.min(64, stepX - (boardW < 460 ? 3 : 6)));
-          const tileH = Math.round(tileW * 1.19);
+          const tileH = Math.round(tileW * 1.2);
           const stepY = tileH + (boardW < 460 ? 4 : 6);
-          const zShiftX = boardW < 460 ? 2 : 4;
-          const zShiftY = boardW < 460 ? 3 : 6;
+          const zShiftX = boardW < 460 ? 3 : 5;
+          const zShiftY = boardW < 460 ? 4 : 7;
           const totalW = (colsSpan - 1) * stepX + tileW;
           const baseLeft = Math.max(padX, Math.floor((boardW - totalW) / 2));
-          const topPad = boardW < 460 ? 14 : 26;
+          const topPad = boardW < 460 ? 18 : 28;
           const totalH = topPad * 2 + (rowsSpan - 1) * stepY + tileH + 10;
-          boardEl.style.height = Math.max(240, totalH) + 'px';
+          boardEl.style.height = Math.max(250, totalH) + 'px';
 
           const emojiPx = Math.max(18, Math.round(tileW * 0.48));
           const showLabel = tileW >= 44;
@@ -706,6 +936,10 @@
             const free = this.isFree(t);
             const b = document.createElement('button');
             b.type = 'button';
+            b.dataset.id = String(t.id);
+            b.dataset.z = String(t.z);
+            b.dataset.sym = t.sym.g;
+            b.dataset.free = free ? 'true' : 'false';
             b.className = 'mj-tile' + (!free ? ' blocked' : '') + (this.selectedId === t.id ? ' selected' : '') + (this.hintPair.includes(t.id) ? ' hinted' : '');
             b.style.width = tileW + 'px';
             b.style.height = tileH + 'px';
@@ -713,33 +947,78 @@
             b.style.fontSize = emojiPx + 'px';
             b.style.left = (baseLeft + (t.x - minX) * stepX - t.z * zShiftX) + 'px';
             b.style.top = (topPad + (t.y - minY) * stepY - t.z * zShiftY) + 'px';
-            b.style.zIndex = String(t.z * 10 + 1);
+            b.style.zIndex = String(t.z * 20 + Math.round(t.y * 2) + 1);
             b.innerHTML = '<span>' + t.sym.g + '</span>' + (showLabel ? '<span style="font-size:11px;line-height:1.05;">' + t.sym.t + '</span>' : '');
-            b.setAttribute('aria-label', t.sym.t);
-            b.disabled = !free || this.isPaused;
+            b.setAttribute('aria-label', `${t.sym.t}${free ? ' (חופשי)' : ' (חסום)'}`);
+            b.disabled = !free || this.isPaused || this.ended;
             b.addEventListener('click', () => this.onInput({ type: 'pick', id: t.id }));
             boardEl.appendChild(b);
           });
         },
 
         onInput(event) {
-          if (!event || this.isPaused) return;
+          if (!event || this.isPaused || this.ended) return;
+
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const pair = this.undoStack.pop();
+            pair.forEach(id => {
+              const t = this.tiles.find(x => x.id === id);
+              if (t) t.removed = false;
+            });
+            this.removedPairs = Math.max(0, this.removedPairs - 1);
+            this.selectedId = -1;
+            this.hintPair = [];
+            setStatus('הזוג האחרון הוחזר ללוח.');
+            this.render();
+            return;
+          }
+
           if (event.type === 'hint') {
             const p = this.findFreePair();
-            if (p) { this.hintPair = p; setStatus('רמז: הזוג המסומן בכחול זמין להסרה.'); }
-            else setStatus('אין כרגע זוגות חופשיים — לחצו על "ערבב אריחים".', 'warn');
+            if (p) {
+              this.hintPair = p;
+              setStatus('רמז: הזוג המסומן בכחול זמין להסרה.', 'ok');
+            } else {
+              setStatus('אין כרגע זוגות חופשיים — לחצו על "ערבב אריחים".', 'warn');
+            }
             this.render();
             return;
           }
+
           if (event.type === 'shuffle') {
             const rem = this.tiles.filter(t => !t.removed);
-            const syms = shuffleArray(rem.map(t => t.sym));
-            rem.forEach((t, i) => { t.sym = syms[i]; });
-            this.selectedId = -1; this.hintPair = [];
-            setStatus('האריחים עורבבו מחדש!');
+            if (rem.length < 2) return;
+            // Extract current symbol pairs and re-assign via solvable reverse-build
+            const pairSyms = [];
+            const seen = new Map();
+            rem.forEach(t => {
+              const prev = seen.get(t.sym.g);
+              if (prev) {
+                pairSyms.push(prev);
+                seen.delete(t.sym.g);
+              } else {
+                seen.set(t.sym.g, t.sym);
+              }
+            });
+
+            const solvableMap = assignSolvableSymbols(rem, pairSyms);
+            if (solvableMap) {
+              rem.forEach(t => { t.sym = solvableMap.get(t.id); });
+            } else {
+              // Fallback: shuffle until at least one free pair exists
+              for (let tries = 0; tries < 40; tries++) {
+                const syms = shuffleArray(rem.map(t => t.sym));
+                rem.forEach((t, i) => { t.sym = syms[i]; });
+                if (this.findFreePair()) break;
+              }
+            }
+            this.selectedId = -1;
+            this.hintPair = [];
+            setStatus('האריחים עורבבו מחדש עם זוגות זמינים!', 'ok');
             this.render();
             return;
           }
+
           if (event.type !== 'pick') return;
           const tile = this.tiles.find(t => t.id === event.id);
           if (!tile || tile.removed || !this.isFree(tile)) return;
@@ -753,21 +1032,37 @@
             this.render();
           } else {
             const first = this.tiles.find(t => t.id === this.selectedId);
-            if (first.sym.g === tile.sym.g) {
-              first.removed = true; tile.removed = true;
+            if (first && first.sym.g === tile.sym.g) {
+              first.removed = true;
+              tile.removed = true;
+              this.undoStack.push([first.id, tile.id]);
               this.removedPairs += 1;
               this.selectedId = -1;
               this.reactionTimes.push(Math.max(150, performance.now() - this.lastPickAt));
               this.lastPickAt = performance.now();
-              setStatus('✓ הוסר זוג ' + tile.sym.t + '!', 'ok');
-              this.render();
+
               if (this.removedPairs >= this.config.pairs) {
-                setTimeout(() => completeSession(this), 850);
+                this.ended = true;
+                setStatus('✓ כל הכבוד! ניקיתם את כל הלוח!', 'ok');
+                this.render();
+                this.endTimer = setTimeout(() => {
+                  this.endTimer = null;
+                  completeSession(this, 'כל האריחים הוסרו בהצלחה');
+                }, 800);
+                return;
               }
+
+              const hasMore = Boolean(this.findFreePair());
+              if (!hasMore) {
+                setStatus('אין יותר זוגות חופשיים — לחצו על "ערבב אריחים" להמשך!', 'warn');
+              } else {
+                setStatus('✓ הוסר זוג ' + tile.sym.t + '!', 'ok');
+              }
+              this.render();
             } else {
               this.mistakes += 1;
               this.selectedId = tile.id;
-              setStatus('האריחים אינם זהים.', 'warn');
+              setStatus('האריחים אינם זהים — נסו לבחור אריח תואם.', 'warn');
               this.render();
             }
           }
@@ -784,8 +1079,13 @@
         }
       };
 
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
       btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
       btnShuffle.addEventListener('click', () => game.onInput({ type: 'shuffle' }));
+      btnNew.addEventListener('click', () => {
+        game.init(game.level);
+        game.start();
+      });
       window.addEventListener('resize', () => { if (dom.screenPlay.classList.contains('active') && game.tiles.length) game.render(); });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
