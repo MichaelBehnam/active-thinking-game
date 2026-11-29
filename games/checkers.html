@@ -295,13 +295,120 @@
       .game-title { font-size: 24px; }
     }
 
-      .ck-board { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); border:4px solid #334155; border-radius:10px; overflow:hidden; margin:0 auto; width:100%; max-width:488px; }
-      .ck-sq { width:100%; aspect-ratio:1/1; border:0; padding:0; display:flex; align-items:center; justify-content:center; font-size:clamp(20px, 6.8vw, 32px); font-weight:800; line-height:1; }
-      .ck-sq.light { background:#f8fafc; }
-      .ck-sq.dark { background:#94a3b8; }
-      .ck-sq.selected { box-shadow:inset 0 0 0 4px #f59e0b; }
-      .ck-sq.legal { box-shadow:inset 0 0 0 4px #0f766e; background:#99f6e4; }
-      @media (max-width:640px) { .ck-board { border-width:3px; max-width:min(480px, 94vw); } }
+    /* Classic Wooden Checkers Board & 3D Discs */
+    .ck-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .ck-board-frame {
+      width: 100%;
+      max-width: 520px;
+      background: #4a2e16;
+      padding: 10px;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+      border: 3px solid #321d0d;
+      direction: ltr;
+    }
+
+    .ck-board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      border: 2px solid #321d0d;
+      border-radius: 6px;
+      overflow: hidden;
+      width: 100%;
+      direction: ltr;
+    }
+
+    .ck-sq {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .ck-sq.light { background: #f0d9b5; }
+    .ck-sq.dark  { background: #8b5a2b; }
+
+    .ck-sq.last-move.dark { background: #a8763e; box-shadow: inset 0 0 0 3px #facc15; }
+    .ck-sq.must-cap.dark { box-shadow: inset 0 0 0 4px #f59e0b; }
+    .ck-sq.selected.dark { background: #b4833e; box-shadow: inset 0 0 0 4px #fde047; }
+    .ck-sq.hint-from.dark { box-shadow: inset 0 0 0 4px #38bdf8; }
+    .ck-sq.hint-to.dark { background: #0284c7; box-shadow: inset 0 0 0 4px #bae6fd; }
+    .ck-sq.legal.dark { background: #0f766e; box-shadow: inset 0 0 0 4px #5eead4; }
+
+    .ck-sq.legal::after {
+      content: '';
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    .ck-disc {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 5vw, 28px);
+      line-height: 1;
+      font-weight: 800;
+      pointer-events: none;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.38), inset 0 3px 4px rgba(255, 255, 255, 0.35), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+      border: 3px solid transparent;
+    }
+
+    .ck-disc.side-1 {
+      background: radial-gradient(circle at 35% 30%, #3b82f6, #1d4ed8 65%, #1e3a8a 100%);
+      border-color: #93c5fd;
+      color: #fef08a;
+    }
+
+    .ck-disc.side-2 {
+      background: radial-gradient(circle at 35% 30%, #fb923c, #c2410c 65%, #7c2d12 100%);
+      border-color: #fed7aa;
+      color: #fef08a;
+    }
+
+    .ck-disc.king {
+      border-color: #facc15;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42), 0 0 0 2px rgba(250, 204, 21, 0.65), inset 0 3px 4px rgba(255, 255, 255, 0.4);
+    }
+
+    .ck-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .ck-controls .btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      font-size: 19px;
+    }
+
+    @media (max-width: 640px) {
+      .ck-board-frame { padding: 6px; max-width: 100%; }
+      .ck-controls .btn { flex: 1 1 130px; font-size: 17px; padding: 10px 12px; }
+    }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -365,7 +472,19 @@
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
-        <div id="gameStage"><div id="ckBoard" class="ck-board"></div></div>
+        <div id="gameStage">
+          <div class="ck-layout">
+            <div class="ck-board-frame">
+              <div id="ckBoard" class="ck-board" role="grid" aria-label="לוח דמקה"></div>
+            </div>
+            <div class="ck-controls">
+              <button id="btnCkUndo" class="btn btn-secondary" type="button">↩ בטל מהלך</button>
+              <button id="btnCkHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnCkNew" class="btn btn-secondary" type="button">🔄 משחק חדש</button>
+              <button id="btnCkResign" class="btn btn-warn" type="button">סיים משחק</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -588,6 +707,10 @@
       /* Game-specific implementation */
 
       const boardEl = document.getElementById('ckBoard');
+      const btnUndo = document.getElementById('btnCkUndo');
+      const btnHint = document.getElementById('btnCkHint');
+      const btnNew = document.getElementById('btnCkNew');
+      const btnResign = document.getElementById('btnCkResign');
 
       function cloneBoard(b) { return b.map(r => r.map(c => c ? { ...c } : null)); }
 
@@ -605,7 +728,10 @@
         return res;
       }
 
-      function getAllMoves(b, side) {
+      function getAllMoves(b, side, forcedFrom = null) {
+        if (forcedFrom) {
+          return getCaptureMovesForPiece(b, forcedFrom[0], forcedFrom[1]);
+        }
         const caps = [], normals = [];
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
@@ -613,13 +739,15 @@
             if (!p || p.side !== side) continue;
             const cMoves = getCaptureMovesForPiece(b, r, c);
             caps.push(...cMoves);
-            const dirs = p.king ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (side === 1 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
-            dirs.forEach(([dr, dc]) => {
-              const nr = r + dr, nc = c + dc;
-              if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !b[nr][nc]) {
-                normals.push({ from:[r,c], to:[nr,nc], cap:null });
-              }
-            });
+            if (caps.length === 0) {
+              const dirs = p.king ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (side === 1 ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+              dirs.forEach(([dr, dc]) => {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !b[nr][nc]) {
+                  normals.push({ from:[r,c], to:[nr,nc], cap:null });
+                }
+              });
+            }
           }
         }
         return caps.length > 0 ? caps : normals;
@@ -629,12 +757,16 @@
         const nb = cloneBoard(b);
         const [fr, fc] = mv.from, [tr, tc] = mv.to;
         const p = nb[fr][fc];
+        const wasKing = p.king;
         nb[fr][fc] = null;
         nb[tr][tc] = p;
         if (mv.cap) nb[mv.cap[0]][mv.cap[1]] = null;
-        if (p.side === 1 && tr === 0) p.king = true;
-        if (p.side === 2 && tr === 7) p.king = true;
-        return nb;
+        let crowned = false;
+        if (!wasKing && ((p.side === 1 && tr === 0) || (p.side === 2 && tr === 7))) {
+          p.king = true;
+          crowned = true;
+        }
+        return { board: nb, crowned, wasKing };
       }
 
       function evalBoard(b) {
@@ -642,25 +774,31 @@
         for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
           const p = b[r][c];
           if (!p) continue;
-          const val = p.king ? 3 : 1;
+          const centerBonus = (3.5 - Math.abs(3.5 - c)) * 0.08;
+          const advBonus = p.king ? 0 : (p.side === 2 ? r * 0.06 : (7 - r) * 0.06);
+          const backRowBonus = (!p.king && ((p.side === 2 && r === 0) || (p.side === 1 && r === 7))) ? 0.15 : 0;
+          const val = (p.king ? 3.2 : 1.0) + centerBonus + advBonus + backRowBonus;
           s += p.side === 2 ? val : -val;
         }
         return s;
       }
 
-      function minimax(b, depth, alpha, beta, maximizing) {
+      function minimax(b, depth, alpha, beta, maximizing, forcedFrom = null) {
         const side = maximizing ? 2 : 1;
-        const moves = getAllMoves(b, side);
+        const moves = getAllMoves(b, side, forcedFrom);
         if (depth === 0 || moves.length === 0) {
-          if (moves.length === 0) return { score: maximizing ? -100 : 100 };
+          if (moves.length === 0) return { score: maximizing ? -(100 + depth) : (100 + depth) };
           return { score: evalBoard(b) };
         }
         let bestMove = moves[0];
         if (maximizing) {
           let maxEval = -Infinity;
           for (const mv of moves) {
-            const nb = applyMove(b, mv);
-            const res = minimax(nb, depth - 1, alpha, beta, false).score;
+            const { board: nb, crowned } = applyMove(b, mv);
+            const nextCaps = (mv.cap && !crowned) ? getCaptureMovesForPiece(nb, mv.to[0], mv.to[1]) : [];
+            const res = nextCaps.length > 0
+              ? minimax(nb, depth, alpha, beta, true, mv.to).score
+              : minimax(nb, depth - 1, alpha, beta, false, null).score;
             if (res > maxEval) { maxEval = res; bestMove = mv; }
             alpha = Math.max(alpha, res);
             if (beta <= alpha) break;
@@ -669,8 +807,11 @@
         } else {
           let minEval = Infinity;
           for (const mv of moves) {
-            const nb = applyMove(b, mv);
-            const res = minimax(nb, depth - 1, alpha, beta, true).score;
+            const { board: nb, crowned } = applyMove(b, mv);
+            const nextCaps = (mv.cap && !crowned) ? getCaptureMovesForPiece(nb, mv.to[0], mv.to[1]) : [];
+            const res = nextCaps.length > 0
+              ? minimax(nb, depth, alpha, beta, false, mv.to).score
+              : minimax(nb, depth - 1, alpha, beta, true, null).score;
             if (res < minEval) { minEval = res; bestMove = mv; }
             beta = Math.min(beta, res);
             if (beta <= alpha) break;
@@ -688,15 +829,37 @@
         turn: 1,
         selected: null,
         forcedFrom: null,
+        lastMove: null,
+        hintMove: null,
+        undoStack: [],
         capturesDone: 0,
         movesMade: 0,
+        movesWithoutProgress: 0,
         won: false,
+        outcome: null, // 'win' | 'loss' | 'draw' | 'resign'
         ended: false,
         reactionTimes: [],
         turnAt: 0,
         isPaused: false,
+        aiTimer: null,
+        endTimer: null,
+
+        // Exposed for verification
+        getAllMoves,
+        getCaptureMovesForPiece,
+        applyMove,
+
+        clearTimers() {
+          if (this.aiTimer) { clearTimeout(this.aiTimer); this.aiTimer = null; }
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
           this.board = Array.from({ length: 8 }, () => Array(8).fill(null));
@@ -705,9 +868,14 @@
           this.turn = 1;
           this.selected = null;
           this.forcedFrom = null;
+          this.lastMove = null;
+          this.hintMove = null;
+          this.undoStack = [];
           this.capturesDone = 0;
           this.movesMade = 0;
+          this.movesWithoutProgress = 0;
           this.won = false;
+          this.outcome = null;
           this.ended = false;
           this.reactionTimes = [];
           this.isPaused = false;
@@ -716,11 +884,39 @@
 
         start() {
           this.turnAt = performance.now();
-          setStatus('תורכם (הכלים הכחולים).');
+          setStatus('תורכם (הכלים הכחולים). לחצו על כלי לראות לאן מותר לזוז.');
         },
 
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.turnAt = performance.now(); },
+        pause() {
+          this.isPaused = true;
+          if (this.aiTimer) { clearTimeout(this.aiTimer); this.aiTimer = null; }
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.turnAt = performance.now();
+          this.render();
+          if (!this.ended && this.turn === 2 && !this.aiTimer) {
+            this.aiTimer = setTimeout(() => { this.aiTimer = null; this.aiTurn(); }, 400);
+          }
+        },
+
+        finishGame(outcome, statusText, tone, extraNote = '') {
+          this.clearTimers();
+          this.ended = true;
+          this.outcome = outcome;
+          this.won = outcome === 'win';
+          this.selected = null;
+          this.forcedFrom = null;
+          this.hintMove = null;
+          this.render();
+          setStatus(statusText, tone);
+          this.endTimer = setTimeout(() => {
+            this.endTimer = null;
+            completeSession(this, extraNote);
+          }, 850);
+        },
 
         render() {
           let blue = 0, orange = 0;
@@ -730,7 +926,14 @@
           }
           setHud(['רמה: ' + this.level, 'כחולים: ' + blue, 'מחשב (כתומים): ' + orange, 'מהלכים: ' + this.movesMade]);
 
-          const legalMoves = this.turn === 1 ? getAllMoves(this.board, 1) : [];
+          const canAct = !this.ended && !this.isPaused && this.turn === 1;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct || Boolean(this.forcedFrom);
+          btnHint.disabled = !canAct;
+          btnResign.disabled = this.ended || this.isPaused;
+
+          const legalMoves = this.turn === 1 && !this.ended ? getAllMoves(this.board, 1, this.forcedFrom) : [];
+          const hasMandatoryCap = legalMoves.length > 0 && Boolean(legalMoves[0].cap);
+          const mustCapKeys = new Set(hasMandatoryCap ? legalMoves.map(m => `${m.from[0]},${m.from[1]}`) : []);
           const activeMoves = this.selected
             ? legalMoves.filter(m => m.from[0] === this.selected[0] && m.from[1] === this.selected[1])
             : [];
@@ -740,119 +943,236 @@
             for (let c = 0; c < 8; c++) {
               const b = document.createElement('button');
               b.type = 'button';
+              b.dataset.r = String(r);
+              b.dataset.c = String(c);
+
               const isDark = (r + c) % 2 === 1;
-              const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
-              const isLegalDest = activeMoves.some(m => m.to[0] === r && m.to[1] === c);
-              b.className = 'ck-sq ' + (isDark ? 'dark' : 'light') + (isSel ? ' selected' : '') + (isLegalDest ? ' legal' : '');
               const p = this.board[r][c];
               if (p) {
-                b.style.color = p.side === 1 ? '#1d4ed8' : '#c2410c';
-                b.textContent = p.king ? '♛' : '●';
-              } else if (isLegalDest) {
-                b.style.color = '#0f766e';
-                b.textContent = '•';
+                b.dataset.side = String(p.side);
+                if (p.king) b.dataset.king = 'true';
               }
-              b.disabled = !isDark || this.ended || this.isPaused || this.turn !== 1;
+
+              const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
+              const isLegalDest = activeMoves.some(m => m.to[0] === r && m.to[1] === c);
+              const isMustCap = mustCapKeys.has(`${r},${c}`);
+              const isLast = this.lastMove && ((this.lastMove.from[0] === r && this.lastMove.from[1] === c) || (this.lastMove.to[0] === r && this.lastMove.to[1] === c));
+              const isHintFrom = this.hintMove && this.hintMove.from[0] === r && this.hintMove.from[1] === c;
+              const isHintTo = this.hintMove && this.hintMove.to[0] === r && this.hintMove.to[1] === c;
+
+              const classes = ['ck-sq', isDark ? 'dark' : 'light'];
+              if (isLast) classes.push('last-move');
+              if (isMustCap) classes.push('must-cap');
+              if (isHintFrom) classes.push('hint-from');
+              if (isHintTo) classes.push('hint-to');
+              if (isSel) classes.push('selected');
+              if (isLegalDest) classes.push('legal');
+              b.className = classes.join(' ');
+
+              if (p) {
+                const disc = document.createElement('span');
+                disc.className = `ck-disc side-${p.side}${p.king ? ' king' : ''}`;
+                disc.textContent = p.king ? '♛' : '';
+                b.appendChild(disc);
+              }
+
+              const labelPiece = p
+                ? `${p.king ? 'מלכה' : 'כלי'} ${p.side === 1 ? 'כחול' : 'כתום'}`
+                : (isDark ? 'משבצת ריקה' : 'משבצת בהירה');
+              b.setAttribute('aria-label', `שורה ${r + 1} עמודה ${c + 1} — ${labelPiece}${isLegalDest ? ' (מהלך חוקי)' : ''}`);
+              b.disabled = !isDark || !canAct;
               b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
               boardEl.appendChild(b);
             }
           }
         },
 
+        showHint() {
+          if (this.ended || this.isPaused || this.turn !== 1) return;
+          const res = minimax(this.board, 2, -Infinity, Infinity, false, this.forcedFrom);
+          if (res.move) {
+            this.hintMove = res.move;
+            this.selected = res.move.from.slice();
+            this.render();
+            setStatus(res.move.cap ? 'רמז: בצעו את האכילה המסומנת בכחול!' : 'רמז: המהלך המומלץ מסומן בכחול.', 'ok');
+          }
+        },
+
         onInput(event) {
-          if (!event || event.type !== 'tap' || this.ended || this.isPaused || this.turn !== 1) return;
-          const allMoves = getAllMoves(this.board, 1);
+          if (!event || this.ended || this.isPaused || this.turn !== 1) return;
+
+          if (event.type === 'undo' && this.undoStack.length > 0 && !this.forcedFrom) {
+            const snap = this.undoStack.pop();
+            this.board = snap.board;
+            this.movesMade = snap.movesMade;
+            this.capturesDone = snap.capturesDone;
+            this.lastMove = snap.lastMove;
+            this.movesWithoutProgress = snap.movesWithoutProgress;
+            this.selected = null;
+            this.hintMove = null;
+            setStatus('המהלך האחרון בוטל. תורכם!');
+            this.render();
+            return;
+          }
+
+          if (event.type !== 'tap') return;
+          const allMoves = getAllMoves(this.board, 1, this.forcedFrom);
           const { r, c } = event;
 
           if (this.selected) {
+            if (!this.forcedFrom && this.selected[0] === r && this.selected[1] === c) {
+              this.selected = null;
+              this.render();
+              return;
+            }
             const mv = allMoves.find(m =>
               m.from[0] === this.selected[0] && m.from[1] === this.selected[1] && m.to[0] === r && m.to[1] === c
             );
             if (mv) {
+              if (!this.forcedFrom) {
+                this.undoStack.push({
+                  board: cloneBoard(this.board),
+                  movesMade: this.movesMade,
+                  capturesDone: this.capturesDone,
+                  lastMove: this.lastMove ? { from: [...this.lastMove.from], to: [...this.lastMove.to] } : null,
+                  movesWithoutProgress: this.movesWithoutProgress
+                });
+              }
               this.reactionTimes.push(Math.max(150, performance.now() - this.turnAt));
-              this.board = applyMove(this.board, mv);
+              const { board: nextBoard, crowned, wasKing } = applyMove(this.board, mv);
+              this.board = nextBoard;
+              this.lastMove = { from: mv.from.slice(), to: mv.to.slice() };
+              this.hintMove = null;
               this.movesMade += 1;
+              this.movesWithoutProgress = (mv.cap || !wasKing) ? 0 : this.movesWithoutProgress + 1;
+
               if (mv.cap) {
                 this.capturesDone += 1;
-                const further = getCaptureMovesForPiece(this.board, mv.to[0], mv.to[1]);
-                if (further.length > 0) {
-                  this.selected = mv.to;
-                  this.forcedFrom = mv.to;
-                  setStatus('אכילה נוספת זמינה — המשיכו לקפוץ!', 'ok');
-                  this.render();
-                  return;
+                // Standard Checkers: crowning ends the turn immediately (no backward jump after crowning)
+                if (!crowned) {
+                  const further = getCaptureMovesForPiece(this.board, mv.to[0], mv.to[1]);
+                  if (further.length > 0) {
+                    this.selected = mv.to.slice();
+                    this.forcedFrom = mv.to.slice();
+                    setStatus('אכילה נוספת זמינה — המשיכו לקפוץ עם אותו כלי!', 'ok');
+                    this.render();
+                    return;
+                  }
                 }
               }
+
               this.selected = null;
               this.forcedFrom = null;
+
               if (getAllMoves(this.board, 2).length === 0) {
-                this.won = true; this.ended = true;
-                this.render();
-                setStatus('✓ ניצחתם במשחק הדמקה!', 'ok');
-                setTimeout(() => completeSession(this), 900);
+                this.finishGame('win', '✓ ניצחתם במשחק הדמקה! כל הכבוד!', 'ok', 'ניצחון בדמקה');
                 return;
               }
+              if (this.movesWithoutProgress >= 80) {
+                this.finishGame('draw', 'תיקו — 40 מהלכים ללא אכילה.', '', 'תיקו — 40 מהלכים');
+                return;
+              }
+
               this.turn = 2;
               this.render();
-              setStatus('תור המחשב...');
-              setTimeout(() => this.aiTurn(), 450);
+              setStatus(crowned ? 'הכלי הוכתר למלכה (♛)! תור המחשב...' : 'תור המחשב...');
+              this.aiTimer = setTimeout(() => { this.aiTimer = null; this.aiTurn(); }, 420);
               return;
             }
           }
 
           if (!this.forcedFrom && this.board[r][c]?.side === 1) {
+            const pieceHasMove = allMoves.some(m => m.from[0] === r && m.from[1] === c);
+            if (!pieceHasMove && allMoves.length > 0 && allMoves[0].cap) {
+              setStatus('חובה לבצע אכילה! בחרו באחד הכלים המסומנים במסגרת כתומה.', 'warn');
+              return;
+            }
             this.selected = [r, c];
+            this.render();
+          } else if (!this.forcedFrom && this.selected) {
+            this.selected = null;
             this.render();
           }
         },
 
         aiTurn() {
-          if (this.ended || this.isPaused) return;
+          if (this.ended || this.isPaused || this.turn !== 2) return;
           const aiMoves = getAllMoves(this.board, 2);
           if (aiMoves.length === 0) {
-            this.won = true; this.ended = true;
-            this.render();
-            completeSession(this);
+            this.finishGame('win', '✓ ניצחתם במשחק הדמקה!', 'ok', 'ניצחון בדמקה');
             return;
           }
+
           let chosen;
           if (Math.random() < this.config.randomProb) {
             chosen = aiMoves[randomInt(0, aiMoves.length - 1)];
           } else {
-            chosen = minimax(this.board, this.config.depth, -Infinity, Infinity, true).move || aiMoves[0];
+            chosen = minimax(this.board, this.config.depth, -Infinity, Infinity, true, null).move || aiMoves[0];
           }
-          this.board = applyMove(this.board, chosen);
-          if (chosen.cap) {
-            let curPos = chosen.to;
-            let chain = getCaptureMovesForPiece(this.board, curPos[0], curPos[1]);
+
+          const firstFrom = chosen.from.slice();
+          let stepRes = applyMove(this.board, chosen);
+          this.board = stepRes.board;
+          let lastTo = chosen.to.slice();
+          this.movesWithoutProgress = (chosen.cap || !stepRes.wasKing) ? 0 : this.movesWithoutProgress + 1;
+
+          if (chosen.cap && !stepRes.crowned) {
+            let chain = getCaptureMovesForPiece(this.board, lastTo[0], lastTo[1]);
             while (chain.length > 0) {
-              this.board = applyMove(this.board, chain[0]);
-              curPos = chain[0].to;
-              chain = getCaptureMovesForPiece(this.board, curPos[0], curPos[1]);
+              const nextStep = chain.length === 1
+                ? chain[0]
+                : (minimax(this.board, Math.max(1, this.config.depth - 1), -Infinity, Infinity, true, lastTo).move || chain[0]);
+              stepRes = applyMove(this.board, nextStep);
+              this.board = stepRes.board;
+              lastTo = nextStep.to.slice();
+              if (stepRes.crowned) break;
+              chain = getCaptureMovesForPiece(this.board, lastTo[0], lastTo[1]);
             }
           }
-          if (getAllMoves(this.board, 1).length === 0) {
-            this.won = false; this.ended = true;
-            this.render();
-            setStatus('המחשב ניצח הפעם — נסו שוב!', 'warn');
-            setTimeout(() => completeSession(this), 1000);
+
+          this.lastMove = { from: firstFrom, to: lastTo };
+
+          const playerMoves = getAllMoves(this.board, 1);
+          if (playerMoves.length === 0) {
+            this.finishGame('loss', 'המחשב ניצח הפעם — נסו שוב או הורידו רמה!', 'warn', 'הפסד');
             return;
           }
+          if (this.movesWithoutProgress >= 80) {
+            this.finishGame('draw', 'תיקו — 40 מהלכים ללא אכילה.', '', 'תיקו — 40 מהלכים');
+            return;
+          }
+
           this.turn = 1;
           this.turnAt = performance.now();
-          setStatus('תורכם!');
+          const mustCap = Boolean(playerMoves[0].cap);
+          setStatus(mustCap ? 'חובה לאכול! בחרו בכלי המסומן וקפצו.' : 'תורכם!', mustCap ? 'warn' : '');
           this.render();
         },
 
         getResult() {
-          const accuracy = this.won ? 92 : Math.min(75, 45 + this.capturesDone * 8);
+          const accuracy = this.outcome === 'win'
+            ? 92
+            : (this.outcome === 'draw' ? 75 : Math.min(75, 45 + this.capturesDone * 8));
           const avgReactionMs = this.reactionTimes.length > 0
             ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
             : 0;
-          const score = Math.max(20, (this.won ? 180 : 60) + this.capturesDone * 20);
+          const base = this.outcome === 'win' ? 180 : (this.outcome === 'draw' ? 120 : 60);
+          const score = Math.max(20, base + this.capturesDone * 20);
           return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
         }
       };
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHint.addEventListener('click', () => game.showHint());
+      btnNew.addEventListener('click', () => {
+        game.init(game.level);
+        game.start();
+      });
+      btnResign.addEventListener('click', () => {
+        if (!game.ended && !game.isPaused) {
+          game.finishGame('resign', 'המשחק הסתיים לפי בקשתכם.', 'warn', 'פרישה מרצון');
+        }
+      });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 
