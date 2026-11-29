@@ -295,11 +295,13 @@
       .game-title { font-size: 24px; }
     }
 
-      .ls-clues { display:flex; flex-direction:column; gap:10px; max-width:600px; margin:0 auto 18px; }
-      .ls-scale { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border:3px solid #64748b; border-radius:14px; background:#ffffff; font-size:26px; font-weight:800; }
+      .ls-clues { display:flex; flex-direction:column; gap:10px; max-width:600px; margin:0 auto 16px; }
+      .ls-scale { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border:3px solid #64748b; border-radius:14px; background:#ffffff; font-size:clamp(16px, 4.6vw, 26px); font-weight:800; }
       .ls-scale.target { border-color:#1d4ed8; background:#eff6ff; }
-      .ls-pan { flex:1; text-align:center; padding:6px; border-radius:10px; background:#f8fafc; border:1.5px solid #cbd5e1; }
-      .ls-opts { display:grid; grid-template-columns:repeat(2,minmax(160px,1fr)); gap:12px; max-width:560px; margin:0 auto; }
+      .ls-pan { flex:1; min-width:0; text-align:center; padding:6px 4px; border-radius:10px; background:#f8fafc; border:1.5px solid #cbd5e1; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px; }
+      .ls-opts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; max-width:560px; margin:0 auto; }
+      .ls-opts .btn { flex-wrap:wrap; min-height:66px; font-size:clamp(16px, 4.8vw, 24px) !important; padding:8px 6px !important; }
+      @media (max-width:640px) { .ls-scale { gap:6px; padding:8px 8px; } .ls-pan { padding:5px 3px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -701,8 +703,6 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'btn btn-secondary';
-            b.style.minHeight = '70px';
-            b.style.fontSize = '24px';
             b.innerHTML = opt.html;
             b.addEventListener('click', () => this.onInput({ type: 'pick', isCorrect: opt.isCorrect }));
             optsEl.appendChild(b);

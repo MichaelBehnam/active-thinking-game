@@ -295,9 +295,10 @@
       .game-title { font-size: 24px; }
     }
 
-      .ed-grid { display:grid; gap:6px; margin:0 auto; width:fit-content; padding:10px; background:#e2e8f0; border:3px solid #475569; border-radius:14px; }
-      .ed-cell { width:58px; height:58px; border-radius:10px; border:2px solid #94a3b8; background:#ffffff; font-size:30px; display:flex; align-items:center; justify-content:center; }
-      .ed-cell.sel { border-color:#f59e0b; border-width:4px; background:#fef3c7; }
+      .ed-grid { display:grid; gap:6px; margin:0 auto; width:100%; padding:10px; background:#e2e8f0; border:3px solid #475569; border-radius:14px; }
+      .ed-cell { width:100%; aspect-ratio:1/1; border-radius:10px; border:2px solid #94a3b8; background:#ffffff; font-size:clamp(18px, 6vw, 30px); padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
+      .ed-cell.sel { border-color:#f59e0b; border-width:3px; background:#fef3c7; }
+      @media (max-width:640px) { .ed-grid { gap:4px; padding:6px; border-radius:12px; } .ed-cell { border-radius:8px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -694,7 +695,8 @@
         render() {
           const sz = this.config.size;
           setHud(['רמה: ' + this.level, 'ניקוד: ' + this.points + ' / ' + this.config.targetScore, 'מהלכים: ' + this.moves]);
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', 58px)';
+          gridEl.style.maxWidth = (sz * 64 + 20) + 'px';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
             const b = document.createElement('button');

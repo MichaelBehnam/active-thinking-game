@@ -295,12 +295,13 @@
       .game-title { font-size: 24px; }
     }
 
-      .qm-grid { display:grid; gap:6px; max-width:520px; margin:0 auto; }
+      .qm-grid { display:grid; gap:6px; max-width:520px; width:100%; margin:0 auto; }
       .qm-cell {
-        min-height:56px; min-width:56px; border-radius:10px; border:2px solid #64748b;
-        background:#ffffff; font-weight:800; font-size:20px;
-        display:flex; align-items:center; justify-content:center;
+        aspect-ratio:1/1; min-height:36px; min-width:0; width:100%; border-radius:10px; border:2px solid #64748b;
+        background:#ffffff; font-weight:800; font-size:clamp(14px, 4.5vw, 20px); padding:0;
+        display:flex; align-items:center; justify-content:center; line-height:1;
       }
+      @media (max-width:640px) { .qm-grid { gap:4px; } .qm-cell { border-radius:7px; } }
       .qm-cell.path-show { background:#bae6fd; border-color:#0284c7; }
       .qm-cell.visited { background:#ccfbf1; border-color:#0f766e; color:#115e59; }
       .qm-cell.player { background:#1d4ed8; color:#ffffff; border-color:#1e3a8a; }
@@ -705,7 +706,7 @@
           else if (this.phase === 'walk') setStatus('לחצו על המשבצת הסמוכה הבאה במסלול!');
 
           const size = this.config.size;
-          gridEl.style.gridTemplateColumns = 'repeat(' + size + ', minmax(56px, 1fr))';
+          gridEl.style.gridTemplateColumns = 'repeat(' + size + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           const playerPos = this.path[this.stepIdx];
           const visitedSoFar = new Set(this.path.slice(0, this.stepIdx).map(p => p.r + ',' + p.c));

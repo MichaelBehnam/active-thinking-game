@@ -296,7 +296,8 @@
     }
 
       .radar-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-      canvas.radar-canvas { width:100%; max-width:440px; aspect-ratio:1/1; border-radius:999px; border:4px solid #0f766e; background:#042f2e; cursor:pointer; }
+      canvas.radar-canvas { width:100%; max-width:440px; aspect-ratio:1/1; height:auto; border-radius:999px; border:4px solid #0f766e; background:#042f2e; cursor:pointer; touch-action:manipulation; }
+      @media (max-width:640px) { canvas.radar-canvas { max-width:min(360px, 56vh); } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -295,10 +295,11 @@
       .game-title { font-size: 24px; }
     }
 
-      .sp-grid { display:grid; gap:8px; margin:0 auto; width:fit-content; padding:12px; background:#cbd5e1; border-radius:16px; border:3px solid #475569; }
-      .sp-tile { width:72px; height:72px; border-radius:12px; border:3px solid #1e40af; background:#ffffff; color:#111827; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+      .sp-grid { display:grid; gap:8px; margin:0 auto; width:100%; padding:12px; background:#cbd5e1; border-radius:16px; border:3px solid #475569; }
+      .sp-tile { width:100%; aspect-ratio:1/1; border-radius:12px; border:3px solid #1e40af; background:#ffffff; color:#111827; font-size:clamp(18px, 6vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; }
       .sp-tile.empty { background:#e2e8f0; border:2px dashed #94a3b8; cursor:default; }
       .sp-tile.ok { background:#f0fdfa; border-color:#0f766e; }
+      @media (max-width:640px) { .sp-grid { gap:5px; padding:8px; border-radius:12px; } .sp-tile { border-radius:9px; border-width:2px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -654,13 +655,13 @@
           const sz = this.config.size;
           const inPlace = this.board.filter((v, i) => v !== 0 && v === i + 1).length;
           setHud(['רמה: ' + this.level, 'גודל: ' + sz + '×' + sz, 'במקום: ' + inPlace + ' / ' + (sz * sz - 1), 'מהלכים: ' + this.moves]);
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', ' + (sz === 5 ? 60 : 72) + 'px)';
+          gridEl.style.maxWidth = (sz * (sz === 5 ? 68 : 80) + 24) + 'px';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           this.board.forEach((val, idx) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'sp-tile' + (val === 0 ? ' empty' : (val === idx + 1 ? ' ok' : ''));
-            if (sz === 5) { b.style.width = '60px'; b.style.height = '60px'; b.style.fontSize = '22px'; }
             b.textContent = val === 0 ? '' : String(val);
             b.disabled = val === 0 || this.solved || this.isPaused;
             b.addEventListener('click', () => this.onInput({ type: 'slide', idx }));

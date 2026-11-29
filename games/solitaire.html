@@ -295,15 +295,28 @@
       .game-title { font-size: 24px; }
     }
 
-      .sol-top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
-      .sol-piles { display:flex; gap:8px; flex-wrap:wrap; }
-      .sol-tab { display:grid; grid-template-columns:repeat(7, minmax(72px, 1fr)); gap:8px; overflow-x:auto; }
-      .sol-col { display:flex; flex-direction:column; gap:4px; min-height:220px; background:#f1f5f9; border-radius:10px; padding:6px; border:1px solid #cbd5e1; }
-      .sol-card { min-height:56px; padding:6px; border-radius:8px; border:2px solid #475569; background:#ffffff; font-weight:800; font-size:19px; text-align:center; }
+      .sol-top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; align-items:center; }
+      .sol-piles { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+      .sol-tab { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:8px; width:100%; }
+      .sol-col { display:flex; flex-direction:column; gap:4px; min-height:220px; min-width:0; background:#f1f5f9; border-radius:10px; padding:6px; border:1px solid #cbd5e1; }
+      .sol-card { min-height:56px; padding:6px 4px; border-radius:8px; border:2px solid #475569; background:#ffffff; font-weight:800; font-size:19px; text-align:center; width:100%; min-width:0; }
+      .sol-piles .sol-card { width:auto; min-width:58px; padding:6px 10px; }
       .sol-card.down { background:#1e3a8a; color:#ffffff; border-color:#1e40af; }
       .sol-card.red { color:#dc2626; }
       .sol-card.black { color:#111827; }
       .sol-card.sel { box-shadow:0 0 0 4px #f59e0b; }
+      @media (max-width: 640px) {
+        .sol-top { gap:6px; margin-bottom:10px; }
+        .sol-piles { gap:6px; width:100%; justify-content:space-between; flex-wrap:wrap; }
+        .sol-piles .btn { flex:1 1 88px; min-height:44px !important; padding:6px 8px !important; font-size:0.84em !important; }
+        #solWaste:empty { display:none; }
+        #solWaste { display:flex; align-items:center; flex:0 0 64px; }
+        .sol-piles .sol-card { flex:1 1 0; min-width:48px; min-height:44px; padding:4px 4px; font-size:15px; }
+        .sol-tab { gap:3px; }
+        .sol-col { padding:3px 2px; min-height:170px; gap:3px; border-radius:7px; }
+        .sol-card { min-height:44px; padding:4px 1px; font-size:14px; border-radius:6px; letter-spacing:-0.03em; }
+        .sol-card.down { min-height:26px; padding:2px 1px; font-size:12px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -676,8 +676,30 @@
           const rem = this.tiles.filter(t => !t.removed).length;
           setHud(['רמה: ' + this.level, 'זוגות שהוסרו: ' + this.removedPairs + ' / ' + this.config.pairs, 'אריחים שנותרו: ' + rem]);
           boardEl.innerHTML = '';
-          const boardW = boardEl.clientWidth || 720;
-          const baseLeft = Math.max(20, (boardW - 8 * 70) / 2);
+          const boardW = Math.max(260, boardEl.clientWidth || 720);
+          const allX = this.tiles.map(t => t.x);
+          const allY = this.tiles.map(t => t.y);
+          const minX = allX.length ? Math.min(...allX) : 0;
+          const maxX = allX.length ? Math.max(...allX) : 7;
+          const minY = allY.length ? Math.min(...allY) : 0;
+          const maxY = allY.length ? Math.max(...allY) : 3;
+          const colsSpan = Math.max(1, maxX - minX + 1);
+          const rowsSpan = Math.max(1, maxY - minY + 1);
+          const padX = boardW < 460 ? 8 : 20;
+          const stepX = Math.min(70, Math.floor((boardW - padX * 2) / colsSpan));
+          const tileW = Math.max(32, Math.min(64, stepX - (boardW < 460 ? 3 : 6)));
+          const tileH = Math.round(tileW * 1.19);
+          const stepY = tileH + (boardW < 460 ? 4 : 6);
+          const zShiftX = boardW < 460 ? 2 : 4;
+          const zShiftY = boardW < 460 ? 3 : 6;
+          const totalW = (colsSpan - 1) * stepX + tileW;
+          const baseLeft = Math.max(padX, Math.floor((boardW - totalW) / 2));
+          const topPad = boardW < 460 ? 14 : 26;
+          const totalH = topPad * 2 + (rowsSpan - 1) * stepY + tileH + 10;
+          boardEl.style.height = Math.max(240, totalH) + 'px';
+
+          const emojiPx = Math.max(18, Math.round(tileW * 0.48));
+          const showLabel = tileW >= 44;
 
           const sorted = this.tiles.filter(t => !t.removed).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
           sorted.forEach(t => {
@@ -685,10 +707,15 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'mj-tile' + (!free ? ' blocked' : '') + (this.selectedId === t.id ? ' selected' : '') + (this.hintPair.includes(t.id) ? ' hinted' : '');
-            b.style.left = (baseLeft + t.x * 70 - t.z * 4) + 'px';
-            b.style.top = (26 + t.y * 82 - t.z * 6) + 'px';
+            b.style.width = tileW + 'px';
+            b.style.height = tileH + 'px';
+            b.style.padding = '0';
+            b.style.fontSize = emojiPx + 'px';
+            b.style.left = (baseLeft + (t.x - minX) * stepX - t.z * zShiftX) + 'px';
+            b.style.top = (topPad + (t.y - minY) * stepY - t.z * zShiftY) + 'px';
             b.style.zIndex = String(t.z * 10 + 1);
-            b.innerHTML = '<span>' + t.sym.g + '</span><span style="font-size:12px;">' + t.sym.t + '</span>';
+            b.innerHTML = '<span>' + t.sym.g + '</span>' + (showLabel ? '<span style="font-size:11px;line-height:1.05;">' + t.sym.t + '</span>' : '');
+            b.setAttribute('aria-label', t.sym.t);
             b.disabled = !free || this.isPaused;
             b.addEventListener('click', () => this.onInput({ type: 'pick', id: t.id }));
             boardEl.appendChild(b);
@@ -759,6 +786,7 @@
 
       btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
       btnShuffle.addEventListener('click', () => game.onInput({ type: 'shuffle' }));
+      window.addEventListener('resize', () => { if (dom.screenPlay.classList.contains('active') && game.tiles.length) game.render(); });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

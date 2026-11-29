@@ -295,11 +295,12 @@
       .game-title { font-size: 24px; }
     }
 
-      .stroop-word-box { min-height:170px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border:3px solid var(--border); border-radius:16px; background:#ffffff; margin-bottom:18px; }
-      .stroop-word { font-size:56px; font-weight:800; line-height:1.1; }
-      .stroop-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
-      .stroop-btn { min-height:66px; border-radius:12px; border:3px solid #334155; background:#ffffff; font-weight:800; display:flex; align-items:center; justify-content:center; gap:10px; }
-      .stroop-swatch { width:24px; height:24px; border-radius:6px; border:2px solid #111827; display:inline-block; }
+      .stroop-word-box { min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:3px solid var(--border); border-radius:16px; background:#ffffff; margin-bottom:14px; padding:10px; }
+      .stroop-word { font-size:clamp(38px, 13vw, 56px); font-weight:800; line-height:1.1; }
+      .stroop-btns { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; }
+      .stroop-btn { min-height:62px; border-radius:12px; border:3px solid #334155; background:#ffffff; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px; }
+      .stroop-swatch { width:22px; height:22px; border-radius:6px; border:2px solid #111827; display:inline-block; flex-shrink:0; }
+      @media (max-width:640px) { .stroop-word-box { min-height:110px; } .stroop-btns { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; } .stroop-btn { min-height:56px; font-size:0.95em; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

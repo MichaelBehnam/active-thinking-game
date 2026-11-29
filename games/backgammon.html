@@ -295,12 +295,22 @@
       .game-title { font-size: 24px; }
     }
 
-      .bg-board { display:grid; grid-template-columns:repeat(6,1fr) 44px repeat(6,1fr); gap:4px; background:#fef3c7; border:4px solid #78350f; border-radius:14px; padding:10px; max-width:820px; margin:0 auto 14px; }
-      .bg-pt { min-height:110px; border:2px solid #cbd5e1; border-radius:8px; background:#ffffff; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; font-weight:800; font-size:17px; }
+      .bg-board { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)) 44px repeat(6, minmax(0, 1fr)); gap:4px; background:#fef3c7; border:4px solid #78350f; border-radius:14px; padding:10px; max-width:820px; width:100%; margin:0 auto 14px; direction:ltr; }
+      .bg-pt { min-height:110px; min-width:0; border:2px solid #cbd5e1; border-radius:8px; background:#ffffff; padding:4px 2px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; font-weight:800; font-size:17px; }
+      .bg-pt-num { font-size:14px; color:#64748b; line-height:1.1; }
+      .bg-pt-chips { font-size:20px; line-height:1.1; white-space:nowrap; }
       .bg-pt.sel { border-color:#f59e0b; border-width:3px; background:#fffbeb; }
       .bg-pt.dest { border-color:#0f766e; border-width:3px; background:#ccfbf1; }
-      .bg-bar { background:#78350f; color:#fff; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:16px; font-weight:800; padding:4px; text-align:center; }
-      .bg-controls { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center; }
+      .bg-bar { background:#78350f; color:#fff; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:15px; font-weight:800; padding:4px; text-align:center; direction:rtl; }
+      .bg-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; align-items:center; }
+      @media (max-width: 640px) {
+        .bg-board { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:4px; padding:6px; border-width:3px; }
+        .bg-pt { min-height:64px; padding:4px 2px; border-radius:7px; }
+        .bg-pt-num { font-size:12px; }
+        .bg-pt-chips { font-size:15px; }
+        .bg-bar { grid-column:1 / -1; flex-direction:row; gap:8px; min-height:34px; padding:4px 10px; font-size:14px; }
+        .bg-bar br { display:none; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -739,7 +749,7 @@
             if (idx === 'BAR_TOP' || idx === 'BAR_BOT') {
               const bar = document.createElement('div');
               bar.className = 'bg-bar';
-              bar.innerHTML = idx === 'BAR_TOP' ? 'כחול<br>' + this.barP : 'כתום<br>' + this.barAI;
+              bar.innerHTML = idx === 'BAR_TOP' ? '<span>בר כחול:</span><br><span>' + this.barP + '</span>' : '<span>בר כתום:</span><br><span>' + this.barAI + '</span>';
               boardEl.appendChild(bar);
               return;
             }
@@ -750,9 +760,9 @@
             const count = Math.abs(val);
             const isP = val > 0;
             const chips = count > 0
-              ? '<span style="color:' + (isP ? '#1d4ed8' : '#c2410c') + ';font-size:22px;">' + (isP ? '●' : '◆') + '×' + count + '</span>'
-              : '<span style="color:#94a3b8;">·</span>';
-            b.innerHTML = '<span style="font-size:14px;color:#64748b;">' + (idx + 1) + '</span>' + chips;
+              ? '<span class="bg-pt-chips" style="color:' + (isP ? '#1d4ed8' : '#c2410c') + ';">' + (isP ? '●' : '◆') + '×' + count + '</span>'
+              : '<span class="bg-pt-chips" style="color:#94a3b8;">·</span>';
+            b.innerHTML = '<span class="bg-pt-num">' + (idx + 1) + '</span>' + chips;
             b.disabled = this.ended || this.isPaused || this.turn !== 'P' || this.dice.length === 0;
             b.addEventListener('click', () => this.onInput({ type: 'tap_pt', idx }));
             boardEl.appendChild(b);

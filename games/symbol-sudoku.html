@@ -295,12 +295,13 @@
       .game-title { font-size: 24px; }
     }
 
-      .su-grid { display:grid; gap:3px; margin:0 auto 14px; width:fit-content; padding:8px; background:#334155; border-radius:12px; }
-      .su-cell { width:58px; height:58px; border:1px solid #94a3b8; border-radius:6px; background:#ffffff; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+      .su-grid { display:grid; gap:3px; margin:0 auto 14px; width:100%; padding:8px; background:#334155; border-radius:12px; }
+      .su-cell { width:100%; aspect-ratio:1/1; border:1px solid #94a3b8; border-radius:6px; background:#ffffff; font-size:clamp(18px, 6vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
       .su-cell.given { background:#e2e8f0; color:#111827; cursor:default; }
-      .su-cell.sel { outline:4px solid #f59e0b; z-index:2; }
+      .su-cell.sel { outline:3px solid #f59e0b; z-index:2; }
       .su-cell.conflict { background:#fee2e2; border:2px dashed #b91c1c; }
-      .su-pal { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      .su-pal { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+      @media (max-width:640px) { .su-grid { gap:2px; padding:5px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -673,7 +674,8 @@
           const sz = this.config.size;
           const filled = this.board.flat().filter(v => v !== -1).length;
           setHud(['רמה: ' + this.level, 'לוח: ' + sz + '×' + sz, 'מולאו: ' + filled + ' / ' + (sz * sz)]);
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', 58px)';
+          gridEl.style.maxWidth = (sz * 61 + 16) + 'px';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
             const b = document.createElement('button');
@@ -682,7 +684,7 @@
             const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
             const isConf = this.hasConflict(r, c);
             b.className = 'su-cell' + (isG ? ' given' : '') + (isSel ? ' sel' : '') + (isConf ? ' conflict' : '');
-            if (c % this.config.boxC === 0 && c > 0) b.style.marginRight = '4px';
+            if (c % this.config.boxC === 0 && c > 0) b.style.borderRight = '3px solid #1e293b';
             if (r % this.config.boxR === 0 && r > 0) b.style.marginTop = '4px';
             const v = this.board[r][c];
             b.textContent = v >= 0 ? SU_SYMS[v] : '';

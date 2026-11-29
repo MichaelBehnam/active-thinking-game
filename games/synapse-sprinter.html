@@ -300,8 +300,12 @@
       .syn-node {
         position:absolute; transform:translate(-50%,-50%); width:64px; height:64px;
         border-radius:999px; border:3px solid #1e40af; background:#ffffff;
-        font-size:22px; font-weight:800; color:#111827;
+        font-size:22px; font-weight:800; color:#111827; padding:0;
         display:flex; align-items:center; justify-content:center;
+      }
+      @media (max-width:640px) {
+        .syn-wrap { height:300px; }
+        .syn-node { width:50px; height:50px; font-size:18px; }
       }
       .syn-node.lit { background:#f59e0b; color:#ffffff; border-color:#78350f; transform:translate(-50%,-50%) scale(1.12); }
       .syn-node.ok { background:#0f766e; color:#ffffff; border-color:#115e59; }

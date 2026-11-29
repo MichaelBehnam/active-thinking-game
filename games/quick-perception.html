@@ -295,8 +295,9 @@
       .game-title { font-size: 24px; }
     }
 
-      .qp-box { min-height:170px; display:flex; align-items:center; justify-content:center; border:3px solid var(--border); border-radius:16px; background:#ffffff; margin-bottom:18px; font-size:74px; font-weight:800; }
-      .qp-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+      .qp-box { min-height:140px; display:flex; align-items:center; justify-content:center; border:3px solid var(--border); border-radius:16px; background:#ffffff; margin-bottom:14px; font-size:clamp(48px, 16vw, 74px); font-weight:800; }
+      .qp-btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      @media (max-width:640px) { .qp-box { min-height:112px; } .qp-btns .btn { flex:1 1 44%; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

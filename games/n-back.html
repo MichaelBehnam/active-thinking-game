@@ -295,16 +295,17 @@
       .game-title { font-size: 24px; }
     }
 
-      .nback-stage { display:flex; flex-direction:column; align-items:center; gap:20px; }
+      .nback-stage { display:flex; flex-direction:column; align-items:center; gap:16px; }
       .nback-box {
-        width:220px; height:220px; border-radius:20px; border:4px solid #334155;
+        width:200px; height:200px; border-radius:20px; border:4px solid #334155;
         background:#ffffff; display:flex; align-items:center; justify-content:center;
-        font-size:74px; font-weight:800; color:#111827;
+        font-size:68px; font-weight:800; color:#111827;
       }
-      .nback-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:210px; height:210px; }
+      .nback-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:200px; height:200px; }
       .nback-cell { border:2px solid #94a3b8; border-radius:10px; background:#f8fafc; }
       .nback-cell.on { background:#1d4ed8; border-color:#1e3a8a; }
-      .match-btn { min-width:240px; min-height:68px; font-size:25px; }
+      .match-btn { min-width:220px; max-width:100%; min-height:64px; font-size:23px; }
+      @media (max-width:640px) { .nback-box, .nback-grid { width:176px; height:176px; } .match-btn { width:100%; min-width:0; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

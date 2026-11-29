@@ -295,11 +295,12 @@
       .game-title { font-size: 24px; }
     }
 
-      .mr-wrap { display:flex; flex-direction:column; align-items:center; gap:18px; }
-      .mr-ref { padding:16px 26px; border:3px solid #1d4ed8; border-radius:16px; background:#eff6ff; text-align:center; }
-      .mr-opts { display:grid; grid-template-columns:repeat(2,minmax(150px,190px)); gap:14px; }
-      .mr-opt { min-height:130px; border:3px solid #475569; border-radius:14px; background:#ffffff; display:flex; align-items:center; justify-content:center; }
+      .mr-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; }
+      .mr-ref { padding:14px 20px; border:3px solid #1d4ed8; border-radius:16px; background:#eff6ff; text-align:center; max-width:100%; }
+      .mr-opts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; width:100%; max-width:400px; }
+      .mr-opt { min-height:112px; border:3px solid #475569; border-radius:14px; background:#ffffff; display:flex; align-items:center; justify-content:center; padding:8px; }
       .mr-opt:hover { background:var(--primary-soft); border-color:var(--primary); }
+      @media (max-width:640px) { .mr-ref { padding:10px 14px; } .mr-opt { min-height:96px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

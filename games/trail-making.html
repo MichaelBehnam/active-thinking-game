@@ -299,8 +299,12 @@
       .tm-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
       .tm-node {
         position:absolute; transform:translate(-50%,-50%); width:56px; height:56px; border-radius:999px;
-        border:3px solid #1d4ed8; background:#ffffff; color:#111827; font-size:21px; font-weight:800;
+        border:3px solid #1d4ed8; background:#ffffff; color:#111827; font-size:21px; font-weight:800; padding:0;
         display:flex; align-items:center; justify-content:center;
+      }
+      @media (max-width:640px) {
+        .tm-board { height:430px; }
+        .tm-node { width:44px; height:44px; font-size:16px; border-width:2px; }
       }
       .tm-node.done { background:#0f766e; color:#ffffff; border-color:#115e59; }
       .tm-node.next-hint { box-shadow:0 0 0 4px #dbeafe; }
@@ -616,20 +620,31 @@
             if (this.config.mode === 'A') labels.push(String(i + 1));
             else labels.push(i % 2 === 0 ? String(Math.floor(i / 2) + 1) : HE_LETTERS[Math.floor(i / 2)]);
           }
-          // Non-overlapping coordinates inside 8..92% x 10..90%
+          // Non-overlapping coordinates adapted to actual board dimensions
+          const bw = Math.max(260, boardEl.clientWidth || 700);
+          const bh = Math.max(320, boardEl.clientHeight || 400);
+          const minSep = Math.max(46, Math.min(64, Math.floor(Math.sqrt((bw * bh) / (labels.length * 1.55)))));
+          const padX = bw < 420 ? 10 : 8;
           const placed = [];
           for (let i = 0; i < labels.length; i++) {
             let best = null, tries = 0;
-            while (tries < 300) {
+            while (tries < 360) {
               tries += 1;
-              const x = randomInt(8, 92);
-              const y = randomInt(12, 88);
-              if (placed.every(p => Math.hypot((p.x - x) * 7, (p.y - y) * 4) > 64)) {
+              const x = randomInt(padX, 100 - padX);
+              const y = randomInt(10, 90);
+              if (placed.every(p => Math.hypot(((p.x - x) / 100) * bw, ((p.y - y) / 100) * bh) > minSep)) {
                 best = { x, y };
                 break;
               }
             }
-            if (!best) best = { x: 10 + (i % 6) * 16, y: 15 + Math.floor(i / 6) * 23 };
+            if (!best) {
+              const gCols = bw < 420 ? 4 : 6;
+              const gRows = Math.ceil(labels.length / gCols);
+              best = {
+                x: Math.round(padX + ((i % gCols) * (100 - padX * 2)) / Math.max(1, gCols - 1)),
+                y: Math.round(10 + (Math.floor(i / gCols) * 80) / Math.max(1, gRows - 1))
+              };
+            }
             placed.push(best);
             this.nodes.push({ idx: i, label: labels[i], x: best.x, y: best.y, done: false });
           }
