@@ -19,9 +19,12 @@ export function trackPageErrors(page: Page): PageErrorTracker {
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
       const text = msg.text();
+      const locUrl = msg.location()?.url || '';
       // Ignore offline Google Fonts network errors in air-gapped environments
-      if (text.includes('fonts.googleapis.com') || text.includes('fonts.gstatic.com')) return;
-      errors.push(`console.error: ${text}`);
+      if (text.includes('fonts.googleapis.com') || text.includes('fonts.gstatic.com') || locUrl.includes('fonts.googleapis.com')) {
+        return;
+      }
+      errors.push(`console.error: ${text}${locUrl ? ` (${locUrl})` : ''}`);
     }
   });
 

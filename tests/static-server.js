@@ -32,6 +32,11 @@ const server = http.createServer((req, res) => {
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
+      if (urlPath === '/favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       res.writeHead(404);
       res.end('Not Found');
       return;
