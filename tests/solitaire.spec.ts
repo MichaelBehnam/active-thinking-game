@@ -1,10 +1,48 @@
-const { test, expect } = require('@playwright/test');
-const {
+import { test, expect } from '@playwright/test';
+import {
   trackPageErrors,
   openGameAndStart,
   assertNoHorizontalOverflow,
   verifyPauseAndResume
-} = require('./helpers/game-shell');
+} from './helpers/game-shell';
+
+interface SolitaireSuit {
+  id: 'S' | 'H' | 'C' | 'D';
+  sym: string;
+  color: 'black' | 'red';
+  heName: string;
+}
+
+interface SolitaireCard {
+  suit: SolitaireSuit;
+  suitIdx: number;
+  rank: number;
+  faceUp: boolean;
+}
+
+interface SolitaireSelection {
+  zone: 'waste' | 'tab' | 'found';
+  col?: number;
+  idx?: number;
+  fi?: number;
+}
+
+interface SolitaireGameGlobal {
+  stock: SolitaireCard[];
+  waste: SolitaireCard[];
+  foundations: SolitaireCard[][];
+  tableau: SolitaireCard[][];
+  sel: SolitaireSelection | null;
+  undoStack: string[];
+  moves: number;
+  render: () => void;
+}
+
+declare global {
+  interface Window {
+    ActiveThinkingGame: SolitaireGameGlobal;
+  }
+}
 
 test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
   test('loads cleanly, deals valid 52-card Klondike layout, and fits viewport without overflow', async ({ page }) => {
@@ -18,16 +56,16 @@ test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
     // Verify 52 unique cards distributed as 1..7 in tableau (28) + 24 in stock
     const dealCheck = await page.evaluate(() => {
       const g = window.ActiveThinkingGame;
-      const colLengths = g.tableau.map(c => c.length);
-      const faceUpCounts = g.tableau.map(c => c.filter(x => x.faceUp).length);
-      const topAllFaceUp = g.tableau.every(c => c[c.length - 1].faceUp === true);
-      const allCards = [
+      const colLengths = g.tableau.map((c) => c.length);
+      const faceUpCounts = g.tableau.map((c) => c.filter((x) => x.faceUp).length);
+      const topAllFaceUp = g.tableau.every((c) => c[c.length - 1].faceUp === true);
+      const allCards: SolitaireCard[] = [
         ...g.stock,
         ...g.waste,
         ...g.foundations.flat(),
         ...g.tableau.flat()
       ];
-      const uniqueKeys = new Set(allCards.map(c => c.suit.id + '-' + c.rank));
+      const uniqueKeys = new Set(allCards.map((c) => `${c.suit.id}-${c.rank}`));
       return {
         colLengths,
         faceUpCounts,
@@ -107,22 +145,27 @@ test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
     // Set up a clean deterministic board state to verify every Klondike rule via real UI clicks
     await page.evaluate(() => {
       const g = window.ActiveThinkingGame;
-      const S = { id: 'S', sym: '♠', color: 'black', heName: 'עלה' };
-      const H = { id: 'H', sym: '♥', color: 'red', heName: 'לב' };
-      const C = { id: 'C', sym: '♣', color: 'black', heName: 'תלתן' };
-      const D = { id: 'D', sym: '♦', color: 'red', heName: 'יהלום' };
-      const mk = (suit, suitIdx, rank, faceUp = true) => ({ suit, suitIdx, rank, faceUp });
+      const S: SolitaireSuit = { id: 'S', sym: '♠', color: 'black', heName: 'עלה' };
+      const H: SolitaireSuit = { id: 'H', sym: '♥', color: 'red', heName: 'לב' };
+      const C: SolitaireSuit = { id: 'C', sym: '♣', color: 'black', heName: 'תלתן' };
+      const D: SolitaireSuit = { id: 'D', sym: '♦', color: 'red', heName: 'יהלום' };
+      const mk = (suit: SolitaireSuit, suitIdx: number, rank: number, faceUp = true): SolitaireCard => ({
+        suit,
+        suitIdx,
+        rank,
+        faceUp
+      });
 
       g.stock = [];
       g.waste = [mk(H, 1, 1, true)]; // Ace of Hearts in waste
       g.foundations = [[], [], [], []];
       g.tableau = [
-        [mk(C, 2, 9, false), mk(H, 1, 6, true)],            // col 0: hidden 9♣, face-up 6♥
-        [mk(S, 0, 7, true)],                                // col 1: 7♠
-        [mk(D, 3, 7, true)],                                // col 2: 7♦ (same color as 6♥ — illegal target!)
-        [],                                                 // col 3: empty (only K allowed)
-        [mk(S, 0, 13, true), mk(H, 1, 12, true)],           // col 4: K♠ + Q♥ stack
-        [mk(H, 1, 2, true)],                                // col 5: 2♥
+        [mk(C, 2, 9, false), mk(H, 1, 6, true)], // col 0: hidden 9♣, face-up 6♥
+        [mk(S, 0, 7, true)],                      // col 1: 7♠
+        [mk(D, 3, 7, true)],                      // col 2: 7♦ (same color as 6♥ — illegal target)
+        [],                                       // col 3: empty (only K allowed)
+        [mk(S, 0, 13, true), mk(H, 1, 12, true)], // col 4: K♠ + Q♥ stack
+        [mk(H, 1, 2, true)],                      // col 5: 2♥
         []
       ];
       g.sel = null;
@@ -157,7 +200,7 @@ test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
     await page.locator('[data-zone="tab-empty"][data-col="3"]').click();
     const afterKingMove = await page.evaluate(() => ({
       col4Len: window.ActiveThinkingGame.tableau[4].length,
-      col3Ranks: window.ActiveThinkingGame.tableau[3].map(c => c.rank)
+      col3Ranks: window.ActiveThinkingGame.tableau[3].map((c) => c.rank)
     }));
     expect(afterKingMove).toEqual({ col4Len: 0, col3Ranks: [13, 12] });
 
@@ -171,7 +214,7 @@ test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
     const heartsCount2 = await page.evaluate(() => window.ActiveThinkingGame.foundations[1].length);
     expect(heartsCount2).toBe(2);
 
-    // 7. Move 2♥ BACK from foundation to tableau (onto a black 3 if present — let's verify selecting foundation works)
+    // 7. Selecting top card of foundation allows moving it back to tableau
     await page.locator('#solFoundations [data-zone="foundation"][data-fi="1"]').click();
     const selAfterFoundClick = await page.evaluate(() => window.ActiveThinkingGame.sel);
     expect(selAfterFoundClick).toEqual({ zone: 'found', fi: 1 });
@@ -190,7 +233,7 @@ test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
     // Put 50 cards already in foundations and last 2 Kings face-up in tableau
     await page.evaluate(() => {
       const g = window.ActiveThinkingGame;
-      const suits = [
+      const suits: SolitaireSuit[] = [
         { id: 'S', sym: '♠', color: 'black', heName: 'עלה' },
         { id: 'H', sym: '♥', color: 'red', heName: 'לב' },
         { id: 'C', sym: '♣', color: 'black', heName: 'תלתן' },
@@ -200,14 +243,20 @@ test.describe('Solitaire (Klondike) — games/solitaire.html', () => {
       g.waste = [];
       g.foundations = suits.map((s, si) => {
         const maxRank = si < 2 ? 12 : 13;
-        const pile = [];
-        for (let r = 1; r <= maxRank; r++) pile.push({ suit: s, suitIdx: si, rank: r, faceUp: true });
+        const pile: SolitaireCard[] = [];
+        for (let r = 1; r <= maxRank; r++) {
+          pile.push({ suit: s, suitIdx: si, rank: r, faceUp: true });
+        }
         return pile;
       });
       g.tableau = [
         [{ suit: suits[0], suitIdx: 0, rank: 13, faceUp: true }],
         [{ suit: suits[1], suitIdx: 1, rank: 13, faceUp: true }],
-        [], [], [], [], []
+        [],
+        [],
+        [],
+        [],
+        []
       ];
       g.sel = null;
       g.render();
