@@ -295,12 +295,16 @@
       .game-title { font-size: 24px; }
     }
 
-      .cf-rule { padding:12px 18px; border-radius:14px; border:3px solid #1d4ed8; background:#dbeafe; font-size:24px; font-weight:800; text-align:center; margin-bottom:14px; }
+      .cf-rule { padding:10px 14px; border-radius:14px; border:3px solid #1d4ed8; background:#dbeafe; font-size:clamp(18px, 5vw, 24px); font-weight:800; text-align:center; margin-bottom:12px; }
       .cf-belt { position:relative; height:150px; background:#e2e8f0; border:4px solid #475569; border-radius:16px; overflow:hidden; }
       .cf-candy {
         position:absolute; top:20px; width:108px; height:108px; border-radius:14px;
         border:3px solid #334155; background:#ffffff; display:flex; flex-direction:column;
-        align-items:center; justify-content:center; font-weight:800;
+        align-items:center; justify-content:center; font-weight:800; padding:4px;
+      }
+      @media (max-width:640px) {
+        .cf-belt { height:128px; }
+        .cf-candy { top:18px; width:86px; height:86px; }
       }
       .cf-candy.ok { background:#ccfbf1; border-color:#0f766e; }
       .cf-candy.no { background:#fef3c7; border-color:#d97706; border-style:dashed; }
@@ -706,7 +710,8 @@
           btn.className = 'cf-candy';
           btn.innerHTML = '<span style="font-size:38px;color:' + color.hex + ';">' + shape.glyph + '</span><span style="font-size:16px;">' + color.name + '</span>';
           const beltW = beltEl.clientWidth || 720;
-          const obj = { color, shape, isMatch, x: beltW - 115, clicked: false, spawnedAt: performance.now(), el: btn };
+          const itemW = beltW < 500 ? 86 : 108;
+          const obj = { color, shape, isMatch, x: beltW - itemW - 4, clicked: false, spawnedAt: performance.now(), el: btn };
           btn.style.left = obj.x + 'px';
           btn.addEventListener('click', () => this.onInput({ type: 'tap_candy', obj }));
           beltEl.appendChild(btn);
@@ -715,8 +720,10 @@
         },
 
         step() {
+          const beltW = beltEl.clientWidth || 720;
+          const speedScale = Math.max(0.55, Math.min(1, beltW / 680));
           this.active = this.active.filter(obj => {
-            obj.x -= this.config.speed;
+            obj.x -= this.config.speed * speedScale;
             obj.el.style.left = obj.x + 'px';
             if (obj.x < -120) { obj.el.remove(); return false; }
             return true;

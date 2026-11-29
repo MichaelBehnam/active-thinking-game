@@ -295,8 +295,9 @@
       .game-title { font-size: 24px; }
     }
 
-      .qt-grid { display:grid; gap:8px; max-width:440px; margin:0 auto 16px; }
-      .qt-tile { min-height:66px; border-radius:12px; border:3px solid #475569; background:#ffffff; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+      .qt-grid { display:grid; gap:8px; max-width:440px; width:100%; margin:0 auto 14px; }
+      .qt-tile { aspect-ratio:1/1; min-height:48px; min-width:0; width:100%; border-radius:12px; border:3px solid #475569; background:#ffffff; font-size:clamp(20px, 6vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; }
+      @media (max-width:640px) { .qt-grid { gap:6px; } .qt-tile { border-radius:9px; border-width:2px; } }
       .qt-tile.lit { background:#1d4ed8; color:#ffffff; border-color:#1e3a8a; }
       .qt-tile.user-on { background:#0f766e; color:#ffffff; border-color:#115e59; }
     
@@ -659,7 +660,7 @@
           else if (this.phase === 'build') setStatus('בחרו ' + this.config.active + ' אריחים ולחצו "בדוק תבנית".');
 
           const sz = this.config.size;
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(56px, 1fr))';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           for (let i = 0; i < sz * sz; i++) {
             const b = document.createElement('button');

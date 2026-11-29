@@ -295,11 +295,12 @@
       .game-title { font-size: 24px; }
     }
 
-      .oi-target { display:flex; align-items:center; justify-content:center; gap:12px; padding:12px 18px; border:3px solid #1d4ed8; border-radius:14px; background:#eff6ff; font-size:24px; font-weight:800; margin-bottom:14px; }
-      .oi-grid { display:grid; gap:8px; max-width:780px; margin:0 auto; }
-      .oi-cell { min-height:56px; min-width:56px; border-radius:10px; border:2px solid #64748b; background:#ffffff; font-size:28px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+      .oi-target { display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 14px; border:3px solid #1d4ed8; border-radius:14px; background:#eff6ff; font-size:clamp(18px, 5vw, 24px); font-weight:800; margin-bottom:12px; flex-wrap:wrap; }
+      .oi-grid { display:grid; gap:8px; max-width:780px; width:100%; margin:0 auto; }
+      .oi-cell { aspect-ratio:1/1; min-height:40px; min-width:0; width:100%; border-radius:10px; border:2px solid #64748b; background:#ffffff; font-size:clamp(18px, 5.6vw, 28px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
       .oi-cell.found { background:#ccfbf1; border-color:#0f766e; border-width:3px; }
       .oi-cell.miss { background:#fef3c7; border-color:#d97706; border-style:dashed; }
+      @media (max-width:640px) { .oi-grid { gap:4px; } .oi-cell { border-radius:7px; min-height:36px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -679,7 +680,7 @@
             'נמצאו: ' + this.foundCount + ' / ' + this.config.targets
           ]);
           targetEl.innerHTML = '<span>מצאו:</span><span style="font-size:38px;color:' + this.targetIcon.c + ';">' + this.targetIcon.g + '</span><span>' + this.targetIcon.name + '</span>';
-          gridEl.style.gridTemplateColumns = 'repeat(' + this.config.cols + ', minmax(56px, 1fr))';
+          gridEl.style.gridTemplateColumns = 'repeat(' + this.config.cols + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           this.board.forEach((cell, i) => {
             const b = document.createElement('button');

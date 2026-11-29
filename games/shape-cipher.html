@@ -295,12 +295,13 @@
       .game-title { font-size: 24px; }
     }
 
-      .sc-matrix { display:grid; grid-template-columns:repeat(3, 92px); gap:8px; justify-content:center; margin-bottom:18px; }
-      .sc-cell { width:92px; height:92px; border:2px solid #475569; border-radius:12px; background:#ffffff; display:flex; align-items:center; justify-content:center; }
-      .sc-cell.q { border:3px dashed #1d4ed8; background:#dbeafe; font-size:34px; font-weight:800; color:#1e3a8a; }
-      .sc-opts { display:grid; grid-template-columns:repeat(3,minmax(100px,130px)); gap:12px; justify-content:center; }
-      .sc-opt-btn { height:88px; border:2px solid #475569; border-radius:12px; background:#ffffff; display:flex; align-items:center; justify-content:center; }
+      .sc-matrix { display:grid; grid-template-columns:repeat(3, minmax(0, 92px)); gap:8px; justify-content:center; width:100%; max-width:296px; margin:0 auto 14px; }
+      .sc-cell { width:100%; aspect-ratio:1/1; border:2px solid #475569; border-radius:12px; background:#ffffff; display:flex; align-items:center; justify-content:center; padding:4px; }
+      .sc-cell.q { border:3px dashed #1d4ed8; background:#dbeafe; font-size:clamp(24px, 8vw, 34px); font-weight:800; color:#1e3a8a; }
+      .sc-opts { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; justify-content:center; width:100%; max-width:414px; margin:0 auto; }
+      .sc-opt-btn { min-height:76px; width:100%; border:2px solid #475569; border-radius:12px; background:#ffffff; display:flex; align-items:center; justify-content:center; padding:4px; }
       .sc-opt-btn:hover { background:var(--primary-soft); border-color:var(--primary); }
+      @media (max-width:640px) { .sc-matrix { gap:6px; max-width:258px; } .sc-opts { gap:8px; } .sc-opt-btn { min-height:68px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -674,10 +674,19 @@
 
         render() {
           setHud(['רמה: ' + this.level, 'סיבוב: ' + this.roundIndex + ' / ' + this.config.rounds, 'כדורים: ' + this.config.balls]);
-          const tableW = tableEl.clientWidth || 700;
+          const tableW = Math.max(260, tableEl.clientWidth || 700);
           const n = this.config.cups;
-          const spacing = Math.min(130, (tableW - 40) / n);
-          const startX = (tableW - spacing * (n - 1) - 104) / 2;
+          const pad = tableW < 420 ? 10 : 20;
+          const minGap = tableW < 420 ? 6 : 12;
+          const cupW = Math.min(104, Math.max(42, Math.floor((tableW - pad * 2 - (n - 1) * minGap) / n)));
+          const cupH = Math.min(120, Math.max(66, Math.round(cupW * 1.2)));
+          const gap = n > 1 ? Math.min(28, Math.max(minGap, Math.floor((tableW - pad * 2 - n * cupW) / (n - 1)))) : 0;
+          const totalW = n * cupW + (n - 1) * gap;
+          const startX = Math.max(pad, Math.floor((tableW - totalW) / 2));
+          const spacing = cupW + gap;
+          const cupTop = Math.max(44, Math.round((220 - cupH) / 2) + 8);
+          const ballSize = Math.min(36, Math.max(22, Math.round(cupW * 0.42)));
+          const ballTop = cupTop + cupH - ballSize - 6;
 
           tableEl.innerHTML = '';
           this.cups.forEach(cup => {
@@ -685,12 +694,19 @@
             if (cup.hasBall) {
               const ball = document.createElement('div');
               ball.className = 'sh-ball' + (cup.lifted ? ' visible' : '');
-              ball.style.left = (leftPx + 34) + 'px';
+              ball.style.width = ballSize + 'px';
+              ball.style.height = ballSize + 'px';
+              ball.style.top = ballTop + 'px';
+              ball.style.left = Math.round(leftPx + (cupW - ballSize) / 2) + 'px';
               tableEl.appendChild(ball);
             }
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'sh-cup' + (cup.lifted ? ' lifted' : '');
+            btn.style.width = cupW + 'px';
+            btn.style.height = cupH + 'px';
+            btn.style.top = cupTop + 'px';
+            btn.style.fontSize = Math.max(18, Math.round(cupW * 0.28)) + 'px';
             btn.style.left = leftPx + 'px';
             btn.style.transitionDuration = Math.max(180, this.config.swapMs - 40) + 'ms';
             btn.textContent = String(cup.id + 1);

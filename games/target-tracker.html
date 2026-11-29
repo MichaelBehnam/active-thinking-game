@@ -296,7 +296,7 @@
     }
 
       .tt-wrap { display:flex; justify-content:center; }
-      canvas.tt-canvas { width:100%; max-width:620px; height:360px; border:3px solid var(--border); border-radius:16px; background:#f8fafc; cursor:pointer; }
+      canvas.tt-canvas { width:100%; max-width:620px; aspect-ratio:620/360; height:auto; border:3px solid var(--border); border-radius:16px; background:#f8fafc; cursor:pointer; touch-action:manipulation; }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -744,7 +744,11 @@
 
         onInput(event) {
           if (!event || event.type !== 'tap_pos' || this.phase !== 'pick' || this.isPaused) return;
-          const ball = this.balls.find(b => Math.hypot(b.x - event.x, b.y - event.y) <= 34);
+          let ball = null, bestDist = 42;
+          this.balls.forEach(b => {
+            const d = Math.hypot(b.x - event.x, b.y - event.y);
+            if (d <= bestDist) { bestDist = d; ball = b; }
+          });
           if (!ball || this.pickedIds.includes(ball.id)) return;
           this.pickedIds.push(ball.id);
           this.reactionTimes.push(Math.max(150, performance.now() - this.pickReadyAt));

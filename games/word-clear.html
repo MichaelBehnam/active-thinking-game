@@ -295,10 +295,11 @@
       .game-title { font-size: 24px; }
     }
 
-      .wc-grid { display:grid; gap:6px; margin:0 auto 14px; width:fit-content; padding:10px; background:#e2e8f0; border:3px solid #475569; border-radius:14px; }
-      .wc-cell { width:62px; height:62px; border-radius:10px; border:2px solid #64748b; background:#ffffff; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+      .wc-grid { display:grid; gap:6px; margin:0 auto 14px; width:100%; padding:10px; background:#e2e8f0; border:3px solid #475569; border-radius:14px; }
+      .wc-cell { width:100%; aspect-ratio:1/1; border-radius:10px; border:2px solid #64748b; background:#ffffff; font-size:clamp(17px, 5.4vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
       .wc-cell.sel { background:#dbeafe; border-color:#1d4ed8; border-width:3px; }
       .wc-cell.empty { background:transparent; border:2px dashed #cbd5e1; color:transparent; cursor:default; }
+      @media (max-width:640px) { .wc-grid { gap:4px; padding:6px; border-radius:12px; } .wc-cell { border-radius:8px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -673,7 +674,8 @@
           const word = this.getSelectedWord();
           wordBar.textContent = 'מילה נבחרת: ' + (word || '—');
 
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', 62px)';
+          gridEl.style.maxWidth = (sz * 68 + 20) + 'px';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
             const ch = this.board[r][c];

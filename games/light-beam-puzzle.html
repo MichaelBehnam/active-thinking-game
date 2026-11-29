@@ -295,10 +295,11 @@
       .game-title { font-size: 24px; }
     }
 
-      .lb-grid { display:grid; gap:4px; margin:0 auto; width:fit-content; padding:8px; background:#0f172a; border-radius:14px; border:3px solid #334155; }
-      .lb-cell { width:64px; height:64px; border-radius:8px; border:2px solid #334155; background:#1e293b; color:#f8fafc; font-size:26px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+      .lb-grid { display:grid; gap:4px; margin:0 auto; width:100%; padding:8px; background:#0f172a; border-radius:14px; border:3px solid #334155; }
+      .lb-cell { width:100%; aspect-ratio:1/1; border-radius:8px; border:2px solid #334155; background:#1e293b; color:#f8fafc; font-size:clamp(18px, 5.5vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
       .lb-cell.lit { background:#fef08a; color:#111827; border-color:#f59e0b; }
       .lb-cell.target-hit { background:#0f766e; color:#ffffff; border-color:#5eead4; }
+      @media (max-width:640px) { .lb-grid { gap:3px; padding:6px; border-radius:12px; } .lb-cell { border-radius:6px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -702,7 +703,8 @@
           const sz = this.config.size;
           setHud(['רמה: ' + this.level, 'מטרות מוארות: ' + this.hitTargets + ' / ' + this.totalTargets, 'סיבובים: ' + this.moves]);
           const px = sz >= 7 ? 56 : 64;
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', ' + px + 'px)';
+          gridEl.style.maxWidth = (sz * (px + 4) + 20) + 'px';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
             const cell = this.grid[r][c];
@@ -710,7 +712,6 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'lb-cell' + (isLit ? ' lit' : '') + (cell === 'target' && isLit ? ' target-hit' : '');
-            b.style.width = px + 'px'; b.style.height = px + 'px';
             if (cell === 'source') b.textContent = '🔦';
             else if (cell === 'target') b.textContent = '💎';
             else if (cell === 'M:/') b.textContent = '／';

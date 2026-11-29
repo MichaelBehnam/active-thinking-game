@@ -78,11 +78,27 @@ html, body {
   font-size: var(--base-font) !important;
   line-height: 1.62 !important;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 /* Ensure form controls inherit responsive scaling cleanly */
 button, input, select, textarea, a {
   font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(27, 73, 101, 0.14);
+}
+
+img, svg, canvas {
+  max-width: 100%;
+}
+
+.app-shell,
+.card-panel,
+.stage-wrap,
+#gameStage {
+  min-width: 0;
+  max-width: 100%;
 }
 
 button:focus-visible,
@@ -605,15 +621,324 @@ html[data-contrast="high"] .at-comfort-btn {
   border-width: 3px !important;
 }
 
-@media (max-width: 640px) {
-  .card-panel {
-    padding: 18px 16px !important;
+/* Mobile Player Bar Toggle (hidden on desktop) */
+.at-player-mobile-toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 0.88em;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.at-player-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .at-player-mobile-toggle {
+    display: flex;
   }
+
+  .at-player-bar.at-collapsed {
+    padding: 8px 10px !important;
+    gap: 0 !important;
+  }
+
+  .at-player-bar.at-collapsed .at-player-body {
+    display: none;
+  }
+
+  /* Compact header & HUD during active gameplay so the board sits above the fold */
+  body.at-playing .header-bar {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap;
+  }
+
+  body.at-playing .header-bar .brand-group {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  body.at-playing .header-bar .skill-badge,
+  body.at-playing .header-bar .mode-badge,
+  body.at-playing #headerLevelInfo {
+    display: none !important;
+  }
+
+  body.at-playing .header-bar .game-title {
+    font-size: 1.15em !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.at-playing .header-bar .btn {
+    min-height: 42px !important;
+    min-width: 42px !important;
+    padding: 6px 12px !important;
+    font-size: 0.84em !important;
+    white-space: nowrap;
+  }
+
+  body.at-playing .hud-bar {
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
+  body.at-playing .hud-stats {
+    gap: 6px !important;
+  }
+
+  body.at-playing .hud-bar .stat-chip {
+    padding: 5px 10px !important;
+    font-size: 0.82em !important;
+    border-radius: 10px !important;
+  }
+
+  body.at-playing .hud-bar .btn {
+    min-height: 42px !important;
+    padding: 6px 12px !important;
+    font-size: 0.86em !important;
+  }
+
+  body.at-playing .status-banner {
+    min-height: 44px !important;
+    padding: 7px 12px !important;
+    font-size: 0.92em !important;
+    margin-bottom: 10px !important;
+    line-height: 1.35 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --base-font: 17px;
+    --radius: 14px;
+  }
+
+  html[data-font-size="large"] {
+    --base-font: 19px;
+  }
+
+  html[data-font-size="xlarge"] {
+    --base-font: 21px;
+  }
+
+  .app-shell {
+    padding: 10px 8px 28px !important;
+    gap: 10px !important;
+  }
+
+  .header-bar {
+    padding: 12px 12px !important;
+    gap: 10px !important;
+  }
+
+  .game-title {
+    font-size: 1.32em !important;
+  }
+
+  .skill-badge,
+  .mode-badge {
+    font-size: 0.78em !important;
+    padding: 4px 10px !important;
+  }
+
+  .card-panel {
+    padding: 14px 10px !important;
+  }
+
+  .btn {
+    min-height: 48px !important;
+    min-width: 44px;
+    padding: 10px 14px !important;
+    font-size: 0.95em !important;
+    border-radius: 12px !important;
+  }
+
+  .instructions-intro {
+    padding: 12px 14px !important;
+    margin-bottom: 14px !important;
+    font-size: 1em !important;
+  }
+
+  .rules-list {
+    gap: 8px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .rules-list li {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+    font-size: 0.94em !important;
+  }
+
+  .rules-list li::before {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    font-size: 0.86em;
+  }
+
+  .example-box {
+    padding: 14px 12px !important;
+    margin-bottom: 16px !important;
+  }
+
   .setup-controls {
     flex-direction: column;
     align-items: stretch;
+    padding: 14px 12px !important;
+    gap: 12px !important;
   }
+
+  .level-selector-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .level-select {
+    flex: 1 1 auto;
+    min-height: 48px !important;
+    max-width: 100%;
+  }
+
   #btnStartSession {
     width: 100%;
+    min-width: 0;
+    min-height: 54px !important;
+  }
+
+  .level-summary-note {
+    display: block;
+    margin: 10px 0 0 !important;
+    padding: 8px 12px;
+    font-size: 0.9em !important;
+  }
+
+  .stat-chip {
+    padding: 6px 10px !important;
+    font-size: 0.86em !important;
+  }
+
+  .status-banner {
+    min-height: 48px !important;
+    padding: 8px 12px !important;
+    font-size: 0.96em !important;
+    margin-bottom: 12px !important;
+  }
+
+  .stage-wrap {
+    min-height: 220px;
+  }
+
+  .board-overlay {
+    padding: 16px 12px !important;
+    gap: 12px !important;
+  }
+
+  .overlay-title {
+    font-size: 1.35em !important;
+  }
+
+  .overlay-text {
+    font-size: 0.98em !important;
+  }
+
+  .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .result-box {
+    padding: 12px 8px !important;
+  }
+
+  .result-box-value {
+    font-size: 1.35em !important;
+  }
+
+  .adaptation-banner {
+    padding: 12px 14px !important;
+    font-size: 0.96em !important;
+  }
+
+  .history-table-wrap,
+  .scoreboard-table-wrap {
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .history-table,
+  .scoreboard-table {
+    font-size: 0.84em !important;
+  }
+
+  .history-table th,
+  .history-table td,
+  .scoreboard-table th,
+  .scoreboard-table td {
+    padding: 8px 6px !important;
+  }
+
+  /* Shared player bar mobile adjustments */
+  .at-player-bar {
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  .at-player-controls {
+    width: 100%;
+    gap: 8px !important;
+  }
+
+  .at-player-select,
+  .at-player-input {
+    min-height: 46px !important;
+    max-width: 100%;
+    flex: 1 1 160px;
+    font-size: 0.9em !important;
+  }
+
+  .at-player-btn {
+    min-height: 46px !important;
+    padding: 8px 12px !important;
+    font-size: 0.88em !important;
+  }
+
+  .at-player-chip {
+    font-size: 0.82em !important;
+    padding: 5px 10px !important;
+  }
+
+  .at-comfort-strip {
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .at-comfort-btn {
+    min-height: 44px;
+    padding: 6px 11px;
+    font-size: 0.84em;
+  }
+
+  .at-results-save-banner {
+    padding: 12px 14px !important;
+    font-size: 0.92em !important;
   }
 }

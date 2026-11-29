@@ -657,7 +657,8 @@
         render() {
           const right = this.pieces.filter((p, i) => p.correctIdx === i).length;
           setHud(['רמה: ' + this.level, 'במקום: ' + right + ' / ' + this.pieces.length, 'החלפות: ' + this.moves]);
-          const tileW = Math.min(82, Math.floor(390 / this.config.cols));
+          const availW = Math.max(220, (gridEl.parentElement ? gridEl.parentElement.clientWidth : 390) - 20);
+          const tileW = Math.min(82, Math.max(36, Math.floor((Math.min(390, availW) - (this.config.cols - 1) * 3) / this.config.cols)));
           const tileH = Math.round(tileW * (300 / 360));
           gridEl.style.gridTemplateColumns = 'repeat(' + this.config.cols + ', ' + tileW + 'px)';
           gridEl.innerHTML = '';

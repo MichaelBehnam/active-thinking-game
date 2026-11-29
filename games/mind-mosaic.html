@@ -295,11 +295,12 @@
       .game-title { font-size: 24px; }
     }
 
-      .mm-boards { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; align-items:flex-start; }
-      .mm-box { display:flex; flex-direction:column; align-items:center; gap:8px; }
-      .mm-grid { display:grid; gap:6px; padding:10px; border:3px solid var(--border); border-radius:14px; background:#ffffff; }
-      .mm-cell { width:64px; height:64px; border-radius:10px; border:2px solid #334155; font-size:26px; font-weight:800; color:#ffffff; display:flex; align-items:center; justify-content:center; }
-      .mm-cell.selected { box-shadow:0 0 0 4px #f59e0b; transform:scale(1.06); }
+      .mm-boards { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; align-items:flex-start; }
+      .mm-box { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; max-width:300px; }
+      .mm-grid { display:grid; gap:6px; padding:10px; border:3px solid var(--border); border-radius:14px; background:#ffffff; width:100%; }
+      .mm-cell { width:100%; aspect-ratio:1/1; border-radius:10px; border:2px solid #334155; font-size:clamp(18px, 6vw, 26px); font-weight:800; color:#ffffff; padding:0; display:flex; align-items:center; justify-content:center; }
+      .mm-cell.selected { box-shadow:0 0 0 4px #f59e0b; transform:scale(1.04); }
+      @media (max-width:640px) { .mm-boards { gap:12px; } .mm-box { max-width:260px; } .mm-grid { gap:4px; padding:7px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -678,8 +679,11 @@
         render() {
           setHud(['רמה: ' + this.level, 'סיבוב: ' + this.roundIndex + ' / ' + this.config.rounds, 'החלפות: ' + this.moves]);
           const sz = this.config.size;
-          modelEl.style.gridTemplateColumns = 'repeat(' + sz + ', 64px)';
-          workEl.style.gridTemplateColumns = 'repeat(' + sz + ', 64px)';
+          const maxW = (sz * 70 + 20) + 'px';
+          modelEl.style.maxWidth = maxW;
+          workEl.style.maxWidth = maxW;
+          modelEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
+          workEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           btnPeek.style.display = this.modelHidden ? 'inline-flex' : 'none';
 
           modelEl.innerHTML = '';

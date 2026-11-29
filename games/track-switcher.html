@@ -295,9 +295,10 @@
       .game-title { font-size: 24px; }
     }
 
-      .ts-stage { display:flex; flex-direction:column; gap:14px; align-items:center; }
-      canvas.ts-canvas { width:100%; max-width:680px; height:300px; border:3px solid var(--border); border-radius:16px; background:#f8fafc; }
-      .ts-controls { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+      .ts-stage { display:flex; flex-direction:column; gap:12px; align-items:center; }
+      canvas.ts-canvas { width:100%; max-width:680px; aspect-ratio:680/300; height:auto; border:3px solid var(--border); border-radius:16px; background:#f8fafc; }
+      .ts-controls { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%; }
+      @media (max-width:640px) { .ts-controls .btn { flex:1 1 30%; min-width:90px; padding:8px 8px !important; font-size:0.88em !important; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />

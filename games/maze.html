@@ -295,9 +295,13 @@
       .game-title { font-size: 24px; }
     }
 
-      .mz-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; }
-      canvas.mz-canvas { width:100%; max-width:460px; aspect-ratio:1/1; border:3px solid #334155; border-radius:12px; background:#ffffff; cursor:pointer; }
+      .mz-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
+      canvas.mz-canvas { width:100%; max-width:460px; aspect-ratio:1/1; height:auto; border:3px solid #334155; border-radius:12px; background:#ffffff; cursor:pointer; touch-action:none; }
       .mz-dpad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; }
+      @media (max-width:640px) {
+        canvas.mz-canvas { max-width:min(400px, 46vh); }
+        .mz-dpad { grid-template-columns:repeat(3,58px); gap:6px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -719,6 +723,17 @@
         if (e.key === 'ArrowDown') { e.preventDefault(); game.onInput({ type:'move', dr:1, dc:0 }); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); game.onInput({ type:'move', dr:0, dc:-1 }); }
         if (e.key === 'ArrowRight') { e.preventDefault(); game.onInput({ type:'move', dr:0, dc:1 }); }
+      });
+      let mzSwipe = null;
+      canvas.addEventListener('pointerdown', (e) => { mzSwipe = { x: e.clientX, y: e.clientY }; });
+      canvas.addEventListener('pointerup', (e) => {
+        if (!mzSwipe) return;
+        const dx = e.clientX - mzSwipe.x;
+        const dy = e.clientY - mzSwipe.y;
+        mzSwipe = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) game.onInput({ type:'move', dr:0, dc: dx > 0 ? 1 : -1 });
+        else game.onInput({ type:'move', dr: dy > 0 ? 1 : -1, dc:0 });
       });
       canvas.addEventListener('click', (e) => {
         const rect = canvas.getBoundingClientRect();

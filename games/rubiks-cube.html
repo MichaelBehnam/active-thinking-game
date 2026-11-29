@@ -295,9 +295,14 @@
       .game-title { font-size: 24px; }
     }
 
-      .rc-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; }
-      canvas.rc-canvas { width:100%; max-width:420px; height:320px; border:3px solid var(--border); border-radius:16px; background:#f8fafc; cursor:grab; }
+      .rc-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
+      canvas.rc-canvas { width:100%; max-width:420px; aspect-ratio:420/320; height:auto; border:3px solid var(--border); border-radius:16px; background:#f8fafc; cursor:grab; touch-action:none; }
       .rc-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; width:100%; max-width:640px; }
+      @media (max-width:640px) {
+        canvas.rc-canvas { max-width:min(420px, 92vw); }
+        .rc-btns { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
+        .rc-btns .btn { min-height:44px !important; padding:6px 4px !important; font-size:0.8em !important; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -812,8 +817,12 @@
       };
 
       let dragging = false, lastX = 0, lastY = 0;
-      canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      canvas.addEventListener('pointerdown', e => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+      });
       window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointercancel', () => { dragging = false; });
       window.addEventListener('pointermove', e => {
         if (!dragging) return;
         game.yaw += (e.clientX - lastX) * 0.01;

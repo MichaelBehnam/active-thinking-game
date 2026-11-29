@@ -1109,6 +1109,7 @@
       }
       .at-player-select, .at-player-input {
         min-height: 48px;
+        max-width: 100%;
         padding: 6px 12px;
         border-radius: 10px;
         border: 2px solid #64748b;
@@ -1236,20 +1237,26 @@
       playerBar.className = 'at-player-bar';
       playerBar.setAttribute('aria-label', 'בחירת שחקן ושמירת ניקוד');
       playerBar.innerHTML = `
-        <div class="at-player-controls">
-          <label for="atPlayerSelect" class="at-player-label">מי משחק כעת?</label>
-          <select id="atPlayerSelect" class="at-player-select"></select>
-          <button id="atToggleAddBtn" type="button" class="at-player-btn">+ הוספת שחקן</button>
+        <button id="atPlayerMobileToggle" type="button" class="at-player-mobile-toggle" aria-expanded="true" aria-controls="atPlayerBody">
+          <span id="atPlayerMobileSummary">👤 אורח • הגדרות שחקן ותצוגה</span>
+          <span id="atPlayerMobileArrow" aria-hidden="true">▴</span>
+        </button>
+        <div id="atPlayerBody" class="at-player-body">
+          <div class="at-player-controls">
+            <label for="atPlayerSelect" class="at-player-label">מי משחק כעת?</label>
+            <select id="atPlayerSelect" class="at-player-select"></select>
+            <button id="atToggleAddBtn" type="button" class="at-player-btn">+ הוספת שחקן</button>
+          </div>
+          <div id="atPlayerStats" class="at-player-stats"></div>
+          <form id="atAddPlayerForm" class="at-player-inline-form">
+            <label for="atNewPlayerInput" class="at-player-label">שם השחקן:</label>
+            <input id="atNewPlayerInput" class="at-player-input" type="text" maxlength="${MAX_NAME_LENGTH}" placeholder="כתבו את שמכם..." />
+            <button type="submit" class="at-player-btn primary">שמור והתחל</button>
+            <button id="atCancelAddBtn" type="button" class="at-player-btn">ביטול</button>
+            <div id="atPlayerFormMsg" class="at-player-msg" aria-live="polite"></div>
+          </form>
+          ${buildComfortStripHtml()}
         </div>
-        <div id="atPlayerStats" class="at-player-stats"></div>
-        <form id="atAddPlayerForm" class="at-player-inline-form">
-          <label for="atNewPlayerInput" class="at-player-label">שם השחקן:</label>
-          <input id="atNewPlayerInput" class="at-player-input" type="text" maxlength="${MAX_NAME_LENGTH}" placeholder="כתבו את שמכם..." />
-          <button type="submit" class="at-player-btn primary">שמור והתחל</button>
-          <button id="atCancelAddBtn" type="button" class="at-player-btn">ביטול</button>
-          <div id="atPlayerFormMsg" class="at-player-msg" aria-live="polite"></div>
-        </form>
-        ${buildComfortStripHtml()}
       `;
       headerBar.insertAdjacentElement('afterend', playerBar);
       bindComfortControls(playerBar);
@@ -1277,6 +1284,25 @@
     const elNewInput = document.getElementById('atNewPlayerInput');
     const elCancelAdd = document.getElementById('atCancelAddBtn');
     const elFormMsg = document.getElementById('atPlayerFormMsg');
+    const elMobileToggle = document.getElementById('atPlayerMobileToggle');
+    const elMobileSummary = document.getElementById('atPlayerMobileSummary');
+    const elMobileArrow = document.getElementById('atPlayerMobileArrow');
+
+    function setPlayerBarCollapsed(collapsed) {
+      playerBar.classList.toggle('at-collapsed', collapsed);
+      if (elMobileToggle) {
+        elMobileToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      }
+      if (elMobileArrow) {
+        elMobileArrow.textContent = collapsed ? '▾' : '▴';
+      }
+    }
+
+    if (elMobileToggle) {
+      elMobileToggle.addEventListener('click', () => {
+        setPlayerBarCollapsed(!playerBar.classList.contains('at-collapsed'));
+      });
+    }
 
     let pendingGuestRecord = null;
 
@@ -1333,6 +1359,9 @@
         const best = gs ? gs.bestScore : 0;
         const total = gs ? gs.totalScore : 0;
         const count = gs ? gs.gamesPlayed : 0;
+        if (elMobileSummary) {
+          elMobileSummary.textContent = '👤 ' + active.name + (best > 0 ? ' • ★ ' + best : '') + ' • תצוגה';
+        }
         const autoChip = autoSaveInfo.status === 'connected'
           ? '<span class="at-player-chip best" title="שמירה אוטומטית לקובץ פעילה">💾 גיבוי אוטומטי פעיל</span>'
           : (autoSaveInfo.status === 'needs_permission'
@@ -1350,6 +1379,9 @@
           });
         }
       } else {
+        if (elMobileSummary) {
+          elMobileSummary.textContent = '👤 אורח • שחקן ותצוגה';
+        }
         elStats.innerHTML = '<span class="at-player-chip">מצב אורח — אפשר לשחק חופשי, או לבחור שם לשמירת שיאים</span>';
       }
     }
@@ -1503,20 +1535,32 @@
       }
     });
 
-    // Clear pending guest record whenever a new game play starts
+    // Clear pending guest record & optimize mobile layout whenever play screen toggles
     const screenPlay = document.getElementById('screen-play');
     if (screenPlay && typeof MutationObserver === 'function') {
-      const obs = new MutationObserver(() => {
-        if (screenPlay.classList.contains('active')) {
+      const syncPlayState = () => {
+        const isPlaying = screenPlay.classList.contains('active');
+        if (document.body) {
+          document.body.classList.toggle('at-playing', isPlaying);
+        }
+        if (isPlaying) {
           pendingGuestRecord = null;
           lastSaveResult = null;
           if (resultsBanner) {
             resultsBanner.className = 'at-results-save-banner';
             resultsBanner.innerHTML = '';
           }
+          if (global.innerWidth <= 768) {
+            setPlayerBarCollapsed(true);
+            try { global.scrollTo(0, 0); } catch (e) {}
+          }
+        } else if (global.innerWidth <= 768) {
+          setPlayerBarCollapsed(false);
         }
-      });
+      };
+      const obs = new MutationObserver(syncPlayState);
       obs.observe(screenPlay, { attributes: true, attributeFilter: ['class'] });
+      syncPlayState();
     }
 
     // Initial sync

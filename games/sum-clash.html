@@ -649,13 +649,19 @@
             nums.push(d);
           }
           const shuffled = shuffleArray(nums);
-          const arenaW = arenaEl.clientWidth || 640;
+          const arenaW = Math.max(260, arenaEl.clientWidth || 640);
           const cols = 3;
+          const tileW = arenaW < 420 ? Math.min(82, Math.max(60, Math.floor((arenaW - 28) / cols))) : 82;
+          const tileH = arenaW < 420 ? 54 : 64;
+          const colW = (arenaW - 12) / cols;
+          const maxJitter = Math.max(0, Math.floor(colW - tileW - 6));
+          this.tileW = tileW;
+          this.tileH = tileH;
           this.tiles = shuffled.map((val, i) => ({
             id: i,
             val,
-            x: ((i % cols) * (arenaW / cols)) + 30 + randomInt(0, 35),
-            y: 12 + Math.floor(i / cols) * 86
+            x: Math.round(6 + (i % cols) * colW + (maxJitter > 0 ? randomInt(0, maxJitter) : 0)),
+            y: 12 + Math.floor(i / cols) * (tileH + 22)
           }));
           this.selected = [];
           this.roundStartAt = performance.now();
@@ -706,6 +712,8 @@
             b.className = 'sc-tile' + (this.selected.includes(t.id) ? ' selected' : '');
             b.style.left = t.x + 'px';
             b.style.top = t.y + 'px';
+            if (this.tileW) b.style.width = this.tileW + 'px';
+            if (this.tileH) b.style.height = this.tileH + 'px';
             b.textContent = String(t.val);
             b.setAttribute('aria-label', 'מספר ' + t.val);
             b.addEventListener('click', () => this.onInput({ type: 'pick_tile', id: t.id }));

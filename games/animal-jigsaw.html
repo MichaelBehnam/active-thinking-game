@@ -716,7 +716,8 @@
           btnMode.style.display = this.config.rotate ? 'inline-flex' : 'none';
           btnMode.textContent = this.rotateMode ? 'מצב: סיבוב חלק (90°)' : 'מצב: החלפת חלקים';
 
-          const tilePx = Math.min(76, Math.floor(360 / this.config.cols));
+          const availW = Math.max(220, (gridEl.parentElement ? gridEl.parentElement.clientWidth : 360) - 20);
+          const tilePx = Math.min(76, Math.max(36, Math.floor((Math.min(360, availW) - (this.config.cols - 1) * 3) / this.config.cols)));
           gridEl.style.gridTemplateColumns = 'repeat(' + this.config.cols + ', ' + tilePx + 'px)';
           gridEl.innerHTML = '';
           this.pieces.forEach((p, idx) => {

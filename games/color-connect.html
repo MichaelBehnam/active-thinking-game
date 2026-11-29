@@ -295,9 +295,10 @@
       .game-title { font-size: 24px; }
     }
 
-      .cc-grid { display:grid; gap:4px; margin:0 auto 12px; width:fit-content; padding:8px; background:#334155; border-radius:14px; }
-      .cc-cell { width:62px; height:62px; border-radius:8px; border:2px solid #94a3b8; background:#ffffff; font-size:22px; font-weight:800; color:#ffffff; display:flex; align-items:center; justify-content:center; }
-      .cc-cell.endpoint { border-width:4px; border-color:#111827; }
+      .cc-grid { display:grid; gap:4px; margin:0 auto 12px; width:100%; padding:8px; background:#334155; border-radius:14px; }
+      .cc-cell { width:100%; aspect-ratio:1/1; border-radius:8px; border:2px solid #94a3b8; background:#ffffff; font-size:clamp(16px, 5vw, 22px); font-weight:800; color:#ffffff; padding:0; display:flex; align-items:center; justify-content:center; }
+      .cc-cell.endpoint { border-width:3px; border-color:#111827; }
+      @media (max-width:640px) { .cc-grid { gap:3px; padding:6px; border-radius:12px; } .cc-cell { border-radius:6px; } }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -667,7 +668,8 @@
           setHud(['רמה: ' + this.level, 'זוגות מחוברים: ' + connected + ' / ' + this.config.pairs, 'משבצות: ' + filled + ' / ' + (sz * sz)]);
 
           const px = sz >= 7 ? 56 : 62;
-          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', ' + px + 'px)';
+          gridEl.style.maxWidth = (sz * (px + 4) + 16) + 'px';
+          gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
           for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
             const k = r + ',' + c;
@@ -676,7 +678,6 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'cc-cell' + (ep !== undefined ? ' endpoint' : '');
-            b.style.width = px + 'px'; b.style.height = px + 'px';
             if (ep !== undefined) {
               b.style.background = PAIR_STYLES[ep].bg;
               b.textContent = PAIR_STYLES[ep].label;
