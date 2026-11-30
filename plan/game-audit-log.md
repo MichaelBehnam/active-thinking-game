@@ -139,3 +139,12 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Implemented `findAllValidSwaps()` and `buildPlayableBoard()` to guarantee zero pre-existing matches and ≥1 valid 4-match swap at init AND automatically after every cascade.
   - Added `ended` lock + `endTimer` cleanup, forced `dir="ltr"` on `#edGrid`, added pastel color-tinted tiles paired with clear emojis, visual progress bar, Hint (highlighting a real 4-match swap), and Reshuffle button.
 - **Test**: `tests/emoji-drop.spec.ts` (asserts LTR grid, zero pre-matches, valid swap availability on Level 1 & Level 10, reshuffle safety, hint-guided valid swaps reaching target score to results & Play Again across desktop + mobile).
+
+### 1.10 Color Connect (`games/color-connect.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Original plain serpentine generator stacked all endpoints adjacently on one edge column (e.g., Red 1 right above Red 1, Blue 2 right above Blue 2 on the right edge!).
+  - `#ccGrid` inherited `dir="rtl"`, paths rendered as plain filled squares with `•` instead of connected pipes, no pointer drag-to-draw, no backtracking on your own path, and no Undo/Hint/New Board controls.
+- **Fixes Applied**:
+  - Implemented randomized backbite Hamiltonian-path mutation generator ensuring organic, varied full-board solvable puzzles where every pair's endpoints are well-separated (Manhattan distance ≥ 2).
+  - Forced `dir="ltr"` on `#ccGrid`, added smooth glowing SVG pipe overlays, numbered circular color+number endpoints, pointer drag-to-draw + tap-by-tap drawing, self-path backtracking, Undo, Hint (auto-connects one pair), Clear, and New Board.
+- **Test**: `tests/color-connect.spec.ts` (verifies full-board coverage & endpoint separation ≥ 2 on Level 1 & Level 10, LTR layout, SVG pipe drawing, undo, hint completion to results & Play Again across desktop + mobile).

@@ -295,10 +295,77 @@
       .game-title { font-size: 24px; }
     }
 
-      .cc-grid { display:grid; gap:4px; margin:0 auto 12px; width:100%; padding:8px; background:#334155; border-radius:14px; }
-      .cc-cell { width:100%; aspect-ratio:1/1; border-radius:8px; border:2px solid #94a3b8; background:#ffffff; font-size:clamp(16px, 5vw, 22px); font-weight:800; color:#ffffff; padding:0; display:flex; align-items:center; justify-content:center; }
-      .cc-cell.endpoint { border-width:3px; border-color:#111827; }
-      @media (max-width:640px) { .cc-grid { gap:3px; padding:6px; border-radius:12px; } .cc-cell { border-radius:6px; } }
+      .cc-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .cc-board-frame {
+        position:relative;
+        direction:ltr;
+        width:100%;
+        max-width:460px;
+        padding:12px;
+        background:linear-gradient(145deg, #1e293b, #0f172a);
+        border:4px solid #334155;
+        border-radius:18px;
+        box-shadow:0 12px 28px rgba(15,23,42,0.28);
+        touch-action:none;
+        user-select:none;
+      }
+      .cc-grid-box { position:relative; width:100%; }
+      .cc-grid {
+        direction:ltr;
+        display:grid;
+        gap:4px;
+        width:100%;
+        position:relative;
+        z-index:2;
+      }
+      .cc-svg-pipes {
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:100%;
+        pointer-events:none;
+        z-index:3;
+      }
+      .cc-cell {
+        width:100%;
+        aspect-ratio:1/1;
+        border-radius:10px;
+        border:2px solid #334155;
+        background:#162033;
+        font-size:clamp(18px, 5vw, 24px);
+        font-weight:800;
+        color:#ffffff;
+        padding:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        position:relative;
+        cursor:pointer;
+        transition:border-color 0.12s ease, background-color 0.15s ease;
+      }
+      .cc-cell.active-tail { border-color:#fbbf24; box-shadow:inset 0 0 0 3px #fbbf24; z-index:4; }
+      .cc-dot {
+        width:72%;
+        height:72%;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#ffffff;
+        font-weight:800;
+        border:3px solid rgba(255,255,255,0.85);
+        box-shadow:0 4px 10px rgba(0,0,0,0.4);
+        position:relative;
+        z-index:5;
+        pointer-events:none;
+      }
+      .cc-cell.pair-done .cc-dot { box-shadow:0 0 0 4px rgba(255,255,255,0.45), 0 4px 12px rgba(0,0,0,0.45); }
+      .cc-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      @media (max-width:640px) {
+        .cc-board-frame { padding:8px; border-radius:14px; }
+        .cc-grid { gap:3px; }
+        .cc-cell { border-radius:7px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -362,7 +429,22 @@
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
-        <div id="gameStage"><div id="ccGrid" class="cc-grid"></div><div style="text-align:center;"><button id="btnCcReset" class="btn btn-secondary" type="button">נקה מסלולים</button></div></div>
+        <div id="gameStage">
+          <div class="cc-wrap">
+            <div class="cc-board-frame">
+              <div class="cc-grid-box">
+                <div id="ccGrid" class="cc-grid" dir="ltr" role="grid" aria-label="לוח חיבור צבעים"></div>
+                <svg id="ccPipes" class="cc-svg-pipes" aria-hidden="true"></svg>
+              </div>
+            </div>
+            <div class="cc-controls">
+              <button id="btnCcUndo" class="btn btn-secondary" type="button">↩ בטל צעד</button>
+              <button id="btnCcHint" class="btn btn-secondary" type="button">💡 רמז (חבר זוג)</button>
+              <button id="btnCcReset" class="btn btn-secondary" type="button">↺ נקה מסלולים</button>
+              <button id="btnCcNew" class="btn btn-secondary" type="button">🔀 לוח חדש</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -585,32 +667,95 @@
       /* Game-specific implementation */
 
       const PAIR_STYLES = [
-        { bg:'#dc2626', label:'1' }, { bg:'#1d4ed8', label:'2' }, { bg:'#0f766e', label:'3' },
-        { bg:'#d97706', label:'4' }, { bg:'#7e22ce', label:'5' }, { bg:'#0891b2', label:'6' }
+        { bg:'#ef4444', soft:'rgba(239,68,68,0.2)',  label:'1', name:'אדום' },
+        { bg:'#3b82f6', soft:'rgba(59,130,246,0.2)', label:'2', name:'כחול' },
+        { bg:'#10b981', soft:'rgba(16,185,129,0.2)', label:'3', name:'ירוק' },
+        { bg:'#f59e0b', soft:'rgba(245,158,11,0.2)', label:'4', name:'צהוב-כתום' },
+        { bg:'#a855f7', soft:'rgba(168,85,247,0.2)', label:'5', name:'סגול' },
+        { bg:'#06b6d4', soft:'rgba(6,182,212,0.2)',  label:'6', name:'טורקיז' }
       ];
       const gridEl = document.getElementById('ccGrid');
+      const pipesSvg = document.getElementById('ccPipes');
+      const btnUndo = document.getElementById('btnCcUndo');
+      const btnHint = document.getElementById('btnCcHint');
       const btnReset = document.getElementById('btnCcReset');
+      const btnNew = document.getElementById('btnCcNew');
 
-      // Generate guaranteed full-board solvable Hamiltonian snake partitioned into K pairs
+      /**
+       * Generate an organic, full-board Hamiltonian path via backbite mutations, then partition
+       * into K non-trivial Flow Free paths whose endpoints are well-separated (Manhattan dist >= 2).
+       */
       function buildConnectPuzzle(size, k) {
-        const snake = [];
-        for (let r = 0; r < size; r++) {
-          for (let c = 0; c < size; c++) {
-            snake.push([r, r % 2 === 0 ? c : (size - 1 - c)]);
+        const total = size * size;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        const makeMutatedHamiltonian = () => {
+          const path = [];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              path.push([r, r % 2 === 0 ? c : (size - 1 - c)]);
+            }
+          }
+          // Apply 320 backbite mutations for rich, organic winding paths
+          for (let iter = 0; iter < 320; iter++) {
+            if (Math.random() < 0.5) path.reverse();
+            const end = path[path.length - 1];
+            const prev = path[path.length - 2];
+            const nbrs = [];
+            for (const [dr, dc] of dirs) {
+              const nr = end[0] + dr, nc = end[1] + dc;
+              if (nr >= 0 && nr < size && nc >= 0 && nc < size && !(nr === prev[0] && nc === prev[1])) {
+                nbrs.push([nr, nc]);
+              }
+            }
+            if (nbrs.length === 0) continue;
+            const pick = nbrs[randomInt(0, nbrs.length - 1)];
+            const idx = path.findIndex(([pr, pc]) => pr === pick[0] && pc === pick[1]);
+            if (idx >= 0 && idx < path.length - 2) {
+              // Reverse suffix [idx+1 .. end]
+              let lo = idx + 1, hi = path.length - 1;
+              while (lo < hi) {
+                const t = path[lo]; path[lo] = path[hi]; path[hi] = t;
+                lo++; hi--;
+              }
+            }
+          }
+          return path;
+        };
+
+        let bestResult = null;
+        let bestMinDist = -1;
+
+        for (let attempt = 0; attempt < 35; attempt++) {
+          const path = makeMutatedHamiltonian();
+          // Partition into k segments of length >= 3
+          const minLen = 3;
+          const extra = total - k * minLen;
+          if (extra < 0) break;
+          const cuts = Array(k).fill(minLen);
+          for (let e = 0; e < extra; e++) cuts[randomInt(0, k - 1)]++;
+
+          const endpoints = {};
+          const solutionPaths = {};
+          let start = 0;
+          let minDist = Infinity;
+          for (let p = 0; p < k; p++) {
+            const seg = path.slice(start, start + cuts[p]);
+            const a = seg[0], b = seg[seg.length - 1];
+            const dist = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+            if (dist < minDist) minDist = dist;
+            endpoints[a[0] + ',' + a[1]] = p;
+            endpoints[b[0] + ',' + b[1]] = p;
+            solutionPaths[p] = seg;
+            start += cuts[p];
+          }
+          if (minDist > bestMinDist) {
+            bestMinDist = minDist;
+            bestResult = { endpoints, solutionPaths };
+            if (minDist >= 2) break;
           }
         }
-        const total = snake.length;
-        const baseLen = Math.floor(total / k);
-        const endpoints = {};
-        let start = 0;
-        for (let p = 0; p < k; p++) {
-          const len = p === k - 1 ? total - start : baseLen;
-          const a = snake[start], b = snake[start + len - 1];
-          endpoints[a[0] + ',' + a[1]] = p;
-          endpoints[b[0] + ',' + b[1]] = p;
-          start += len;
-        }
-        return endpoints;
+        return bestResult;
       }
 
       const game = {
@@ -619,21 +764,38 @@
         level: 1,
         config: LEVEL_CONFIGS[1],
         endpoints: {},
+        solutionPaths: {},
         paths: {}, // pairId -> [[r,c], ...]
+        undoStack: [],
         activePair: -1,
+        isDragging: false,
         moves: 0,
         solved: false,
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
-          this.endpoints = buildConnectPuzzle(this.config.size, this.config.pairs);
+          const built = buildConnectPuzzle(this.config.size, this.config.pairs);
+          this.endpoints = built.endpoints;
+          this.solutionPaths = built.solutionPaths;
           this.paths = {};
           for (let p = 0; p < this.config.pairs; p++) this.paths[p] = [];
+          this.undoStack = [];
           this.activePair = -1;
+          this.isDragging = false;
           this.moves = 0;
           this.solved = false;
           this.reactionTimes = [];
@@ -641,9 +803,28 @@
           this.render();
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('לחצו על נקודת מספר וצעדו עד לנקודה התואמת.'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('גררו או לחצו מנקודה אל הנקודה התואמת שלה כדי לחבר את כל הצבעים ולמלא את הלוח.');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.isDragging = false;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
+
+        snapshot() {
+          const copy = {};
+          for (let p = 0; p < this.config.pairs; p++) copy[p] = this.paths[p].map(pt => pt.slice());
+          return { paths: copy, activePair: this.activePair };
+        },
 
         cellOwner(r, c) {
           for (let p = 0; p < this.config.pairs; p++) {
@@ -654,10 +835,25 @@
 
         isPairConnected(p) {
           const path = this.paths[p];
-          if (path.length < 2) return false;
+          if (!path || path.length < 2) return false;
           const first = path[0], last = path[path.length - 1];
           const k1 = first[0] + ',' + first[1], k2 = last[0] + ',' + last[1];
           return this.endpoints[k1] === p && this.endpoints[k2] === p && k1 !== k2;
+        },
+
+        renderPipes() {
+          const sz = this.config.size;
+          pipesSvg.setAttribute('viewBox', '0 0 ' + (sz * 100) + ' ' + (sz * 100));
+          let markup = '';
+          for (let p = 0; p < this.config.pairs; p++) {
+            const path = this.paths[p];
+            if (!path || path.length < 2) continue;
+            const style = PAIR_STYLES[p];
+            const pts = path.map(([r, c]) => ((c + 0.5) * 100).toFixed(1) + ',' + ((r + 0.5) * 100).toFixed(1)).join(' ');
+            markup += '<polyline points="' + pts + '" fill="none" stroke="' + style.bg + '" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>';
+            markup += '<polyline points="' + pts + '" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>';
+          }
+          pipesSvg.innerHTML = markup;
         },
 
         render() {
@@ -667,59 +863,121 @@
           const filled = Object.values(this.paths).reduce((s, arr) => s + arr.length, 0);
           setHud(['רמה: ' + this.level, 'זוגות מחוברים: ' + connected + ' / ' + this.config.pairs, 'משבצות: ' + filled + ' / ' + (sz * sz)]);
 
-          const px = sz >= 7 ? 56 : 62;
-          gridEl.style.maxWidth = (sz * (px + 4) + 16) + 'px';
+          const canAct = !this.solved && !this.isPaused;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+          btnHint.disabled = !canAct;
+          btnReset.disabled = !canAct || filled === 0;
+          btnNew.disabled = this.isPaused;
+
+          const activeTail = this.activePair >= 0 && this.paths[this.activePair].length > 0
+            ? this.paths[this.activePair][this.paths[this.activePair].length - 1]
+            : null;
+
           gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            const k = r + ',' + c;
-            const ep = this.endpoints[k];
-            const owner = this.cellOwner(r, c);
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'cc-cell' + (ep !== undefined ? ' endpoint' : '');
-            if (ep !== undefined) {
-              b.style.background = PAIR_STYLES[ep].bg;
-              b.textContent = PAIR_STYLES[ep].label;
-            } else if (owner >= 0) {
-              b.style.background = PAIR_STYLES[owner].bg;
-              b.textContent = '•';
+
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const k = r + ',' + c;
+              const ep = this.endpoints[k];
+              const owner = this.cellOwner(r, c);
+              const isTail = activeTail && activeTail[0] === r && activeTail[1] === c;
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.dataset.r = String(r);
+              b.dataset.c = String(c);
+              b.className = 'cc-cell'
+                + (ep !== undefined ? ' endpoint' : '')
+                + (isTail ? ' active-tail' : '')
+                + (ep !== undefined && this.isPairConnected(ep) ? ' pair-done' : '');
+
+              if (owner >= 0) {
+                b.style.background = PAIR_STYLES[owner].soft;
+              }
+              if (ep !== undefined) {
+                const st = PAIR_STYLES[ep];
+                b.innerHTML = '<span class="cc-dot" style="background:' + st.bg + ';">' + st.label + '</span>';
+                b.setAttribute('aria-label', 'נקודה ' + st.label + ' (' + st.name + ') בשורה ' + (r + 1) + ' עמודה ' + (c + 1));
+              } else {
+                b.setAttribute('aria-label', 'משבצת שורה ' + (r + 1) + ' עמודה ' + (c + 1));
+              }
+
+              b.disabled = !canAct;
+              b.addEventListener('pointerdown', (ev) => {
+                if (!canAct) return;
+                ev.preventDefault();
+                this.isDragging = true;
+                this.onInput({ type: 'tap', r, c, fromDrag: false });
+              });
+              b.addEventListener('click', (ev) => {
+                // Support programmatic/keyboard clicks that don't fire pointerdown
+                if (ev.detail === 0 || !this.isDragging) {
+                  this.onInput({ type: 'tap', r, c, fromDrag: false });
+                }
+              });
+              gridEl.appendChild(b);
             }
-            b.disabled = this.solved || this.isPaused;
-            b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
-            gridEl.appendChild(b);
           }
+          this.renderPipes();
         },
 
-        onInput(event) {
-          if (!event || this.solved || this.isPaused) return;
-          if (event.type === 'reset') {
-            for (let p = 0; p < this.config.pairs; p++) this.paths[p] = [];
-            this.activePair = -1;
-            this.render();
-            return;
-          }
-          if (event.type !== 'tap') return;
-          const { r, c } = event;
+        stepIntoCell(r, c, fromDrag) {
+          if (this.solved || this.isPaused) return;
           const k = r + ',' + c;
           const ep = this.endpoints[k];
 
           if (ep !== undefined) {
-            // If clicking matching second endpoint right next to current tail -> finish path!
+            // Completing the active pair on its matching second endpoint!
             if (this.activePair === ep && this.paths[ep].length > 0) {
-              const tail = this.paths[ep][this.paths[ep].length - 1];
-              if (Math.abs(tail[0] - r) + Math.abs(tail[1] - c) === 1 && (tail[0] !== r || tail[1] !== c)) {
-                this.paths[ep].push([r, c]);
+              const path = this.paths[ep];
+              const tail = path[path.length - 1];
+              const isStart = path[0][0] === r && path[0][1] === c;
+              if (!isStart && Math.abs(tail[0] - r) + Math.abs(tail[1] - c) === 1) {
+                this.undoStack.push(this.snapshot());
+                path.push([r, c]);
                 this.activePair = -1;
+                this.isDragging = false;
+                this.moves += 1;
+                this.reactionTimes.push(Math.max(120, performance.now() - this.lastMoveAt));
+                this.lastMoveAt = performance.now();
+                setStatus('✓ זוג ' + PAIR_STYLES[ep].label + ' (' + PAIR_STYLES[ep].name + ') חובר!', 'ok');
                 this.checkWin();
                 this.render();
                 return;
               }
             }
-            // Start fresh path from this endpoint
-            this.paths[ep] = [[r, c]];
-            this.activePair = ep;
-            this.render();
+            if (!fromDrag) {
+              this.undoStack.push(this.snapshot());
+              this.paths[ep] = [[r, c]];
+              this.activePair = ep;
+              setStatus('מחברים את זוג ' + PAIR_STYLES[ep].label + ' (' + PAIR_STYLES[ep].name + ') — התקדמו לנקודה התואמת.');
+              this.render();
+            }
+            return;
+          }
+
+          // Clicking an existing cell of your own path backtracks to that cell cleanly!
+          const existing = this.cellOwner(r, c);
+          if (existing >= 0) {
+            if (this.activePair === existing) {
+              const path = this.paths[existing];
+              const idx = path.findIndex(([pr, pc]) => pr === r && pc === c);
+              if (idx >= 0 && idx < path.length - 1) {
+                this.undoStack.push(this.snapshot());
+                this.paths[existing] = path.slice(0, idx + 1);
+                this.render();
+              }
+            } else if (!fromDrag) {
+              // Resume editing that path from the clicked cell
+              const path = this.paths[existing];
+              const idx = path.findIndex(([pr, pc]) => pr === r && pc === c);
+              if (idx >= 0) {
+                this.undoStack.push(this.snapshot());
+                this.paths[existing] = path.slice(0, idx + 1);
+                this.activePair = existing;
+                this.render();
+              }
+            }
             return;
           }
 
@@ -729,10 +987,7 @@
           const tail = path[path.length - 1];
           if (Math.abs(tail[0] - r) + Math.abs(tail[1] - c) !== 1) return;
 
-          // Prevent crossing other paths or self
-          const existing = this.cellOwner(r, c);
-          if (existing >= 0) return;
-
+          this.undoStack.push(this.snapshot());
           path.push([r, c]);
           this.moves += 1;
           this.reactionTimes.push(Math.max(120, performance.now() - this.lastMoveAt));
@@ -741,16 +996,71 @@
           this.checkWin();
         },
 
+        onInput(event) {
+          if (!event || this.solved || this.isPaused) return;
+          if (event.type === 'reset') {
+            this.undoStack.push(this.snapshot());
+            for (let p = 0; p < this.config.pairs; p++) this.paths[p] = [];
+            this.activePair = -1;
+            setStatus('כל המסלולים נוקו — התחילו מחדש!');
+            this.render();
+            return;
+          }
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const snap = this.undoStack.pop();
+            this.paths = snap.paths;
+            this.activePair = snap.activePair;
+            setStatus('הצעד האחרון בוטל.');
+            this.render();
+            return;
+          }
+          if (event.type === 'hint') {
+            // Find an incomplete pair (or a pair whose path diverges from solution) and draw its solution cleanly
+            let targetPair = -1;
+            for (let p = 0; p < this.config.pairs; p++) {
+              if (!this.isPairConnected(p)) { targetPair = p; break; }
+            }
+            if (targetPair === -1) {
+              for (let p = 0; p < this.config.pairs; p++) {
+                if (this.paths[p].length !== this.solutionPaths[p].length) { targetPair = p; break; }
+              }
+            }
+            if (targetPair >= 0) {
+              this.undoStack.push(this.snapshot());
+              const sol = this.solutionPaths[targetPair];
+              const solKeys = new Set(sol.map(([r, c]) => r + ',' + c));
+              // Clear any colliding other paths cleanly
+              for (let p = 0; p < this.config.pairs; p++) {
+                if (p === targetPair) continue;
+                if (this.paths[p].some(([r, c]) => solKeys.has(r + ',' + c))) this.paths[p] = [];
+              }
+              this.paths[targetPair] = sol.map(pt => pt.slice());
+              this.activePair = -1;
+              setStatus('רמז: זוג ' + PAIR_STYLES[targetPair].label + ' (' + PAIR_STYLES[targetPair].name + ') חובר בנתיב הנכון!', 'ok');
+              this.render();
+              this.checkWin();
+            }
+            return;
+          }
+          if (event.type !== 'tap') return;
+          this.stepIntoCell(event.r, event.c, Boolean(event.fromDrag));
+        },
+
         checkWin() {
           const allPairs = Array.from({ length: this.config.pairs }, (_, p) => this.isPairConnected(p)).every(Boolean);
           const totalCells = this.config.size * this.config.size;
           const filled = Object.values(this.paths).reduce((s, arr) => s + arr.length, 0);
           if (allPairs && filled === totalCells) {
             this.solved = true;
-            setStatus('✓ כל הכבוד! חיברתם את כל הזוגות ומילאתם את הלוח!', 'ok');
-            setTimeout(() => completeSession(this), 850);
+            this.isDragging = false;
+            setStatus('✓ כל הכבוד! חיברתם את כל הזוגות ומילאתם את כל הלוח!', 'ok');
+            this.render();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'כל ' + this.config.pairs + ' הזוגות חוברו וכל הלוח מולא');
+            }, 900);
           } else if (allPairs) {
-            setStatus('כל הזוגות חוברו — מלאו גם את המשבצות הריקות כדי להשלים!');
+            setStatus('כל הזוגות חוברו — מלאו גם את המשבצות הריקות כדי להשלים (או לחצו רמז)!', 'warn');
           }
         },
 
@@ -764,7 +1074,26 @@
         }
       };
 
+      window.addEventListener('pointermove', (ev) => {
+        if (!game.isDragging || game.isPaused || game.solved) return;
+        const el = document.elementFromPoint(ev.clientX, ev.clientY);
+        const cell = el ? el.closest('.cc-cell') : null;
+        if (cell && cell.dataset.r !== undefined) {
+          const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+          const path = game.activePair >= 0 ? game.paths[game.activePair] : null;
+          const tail = path && path.length > 0 ? path[path.length - 1] : null;
+          if (!tail || tail[0] !== r || tail[1] !== c) {
+            game.onInput({ type: 'tap', r, c, fromDrag: true });
+          }
+        }
+      });
+      window.addEventListener('pointerup', () => { game.isDragging = false; });
+      window.addEventListener('pointercancel', () => { game.isDragging = false; });
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
       btnReset.addEventListener('click', () => game.onInput({ type: 'reset' }));
+      btnNew.addEventListener('click', () => { game.init(game.level); game.start(); });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 
