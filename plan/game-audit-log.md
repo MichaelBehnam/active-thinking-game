@@ -71,3 +71,16 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Designed 5 high-contrast, cheerful animal illustrations rotating across levels (Forest Owl, Ginger Cat, Happy Puppy, Baby Elephant, Colorful Butterfly).
   - Upgraded to warm wooden frame, visible toggleable Reference Preview card, `↻` badge on rotated pieces, Drag-and-Drop + Tap-to-Swap, Step Hint, Undo, and seamless borderless completion.
 - **Test**: `tests/animal-jigsaw.spec.ts` (asserts `direction: ltr`, left-to-right bounding boxes, exact 1:1 square tiles on Level 7 `5×4`, rotate mode + undo on Level 6, preview toggle, step hint, full Level 1 solve & Play Again across desktop + mobile).
+
+### 1.4 Backgammon (`games/backgammon.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Illegal bearing-off overshoot: allowed bearing off from lower home points even when checkers remained on higher points.
+  - Missing official must-play-both-dice and larger-die enforcement when rolling non-doubles.
+  - Pause/Resume AI deadlock: pausing during the AI timer permanently froze the turn on `"תור המחשב..."`.
+  - Flat spreadsheet-style boxes (`●×5`, `◆×3`) instead of triangular points & stacked discs, and mobile scrambled the 24 points into 4 confusing rows.
+  - Missing turn Undo, Hint, New Game, Finish button, pip counter, and visual pip dice.
+- **Fixes Applied**:
+  - Implemented official Backgammon rules: strict bearing-off overshoot (highest occupied point only), must-use-both-dice and larger-die filter, bar re-entry priority, hitting blots, and pause-safe AI scheduling.
+  - Rebuilt UI into a warm wooden 24-point Backgammon board with triangular mahogany/sand points, 3D stacked discs (with count badge above 5), center bar badges, visual 3D pip dice (dimmed when used), glowing movable/destination markers, and clean responsive 2-half layout on both desktop and mobile.
+  - Added within-turn Undo, smart Hint, New Game, and Finish buttons.
+- **Test**: `tests/backgammon.spec.ts` (verifies 15v15 setup, LTR geometry, bearing-off overshoot rule, larger-die rule, bar re-entry, pip dice, hint, undo, bearing off 15th checker to victory & Play Again across desktop + mobile).
