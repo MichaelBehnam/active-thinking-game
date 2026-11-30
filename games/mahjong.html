@@ -1001,7 +1001,22 @@
               }
             });
 
-            const solvableMap = assignSolvableSymbols(rem, pairSyms);
+            let solvableMap = assignSolvableSymbols(rem, pairSyms);
+            if (!solvableMap) {
+              // Remaining geometry itself is deadlocked (e.g., 2 tiles stacked vertically):
+              // unstack and spread remaining tiles neatly on layer 0 so every pair is reachable.
+              const cols = Math.min(6, Math.max(2, Math.ceil(Math.sqrt(rem.length))));
+              const rows = Math.ceil(rem.length / cols);
+              const startX = Math.max(0, Math.floor((8 - cols) / 2));
+              const startY = Math.max(0, Math.floor((4 - rows) / 2));
+              rem.forEach((t, idx) => {
+                t.x = startX + (idx % cols);
+                t.y = startY + Math.floor(idx / cols);
+                t.z = 0;
+              });
+              this.undoStack = [];
+              solvableMap = assignSolvableSymbols(rem, pairSyms);
+            }
             if (solvableMap) {
               rem.forEach(t => { t.sym = solvableMap.get(t.id); });
             } else {
