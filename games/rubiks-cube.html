@@ -295,13 +295,57 @@
       .game-title { font-size: 24px; }
     }
 
-      .rc-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-      canvas.rc-canvas { width:100%; max-width:420px; aspect-ratio:420/320; height:auto; border:3px solid var(--border); border-radius:16px; background:#f8fafc; cursor:grab; touch-action:none; }
-      .rc-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px; width:100%; max-width:640px; }
+      .rc-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .rc-canvas-box {
+        position:relative;
+        width:100%;
+        max-width:480px;
+        background:radial-gradient(circle at 50% 42%, #f8fafc 0%, #dbe4f0 100%);
+        border:3px solid #7c6f5e;
+        border-radius:18px;
+        padding:8px;
+        box-shadow:0 8px 22px rgba(45,36,24,0.14);
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        gap:8px;
+      }
+      canvas.rc-canvas { width:100%; max-width:460px; aspect-ratio:460/340; height:auto; border-radius:12px; cursor:grab; touch-action:none; display:block; }
+      canvas.rc-canvas:active { cursor:grabbing; }
+      .rc-view-bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; }
+      .rc-view-btn { min-height:42px !important; padding:6px 12px !important; font-size:0.85em !important; }
+      .rc-btns { direction:ltr; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; width:100%; max-width:760px; }
+      .rc-move-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:6px;
+        direction:rtl;
+        min-height:54px !important;
+        padding:8px 10px !important;
+        font-size:0.9em !important;
+      }
+      .rc-move-btn.hinted {
+        border-color:#d97706 !important;
+        background:#fef0d6 !important;
+        box-shadow:0 0 0 4px rgba(245,158,11,0.4) !important;
+      }
+      .rc-swatch {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:24px;
+        height:24px;
+        border-radius:6px;
+        border:2px solid #1e293b;
+        font-size:13px;
+        font-weight:800;
+        flex-shrink:0;
+      }
+      .rc-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%; }
       @media (max-width:640px) {
-        canvas.rc-canvas { max-width:min(420px, 92vw); }
-        .rc-btns { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
-        .rc-btns .btn { min-height:44px !important; padding:6px 4px !important; font-size:0.8em !important; }
+        .rc-btns { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
+        .rc-move-btn { min-height:48px !important; padding:6px 6px !important; font-size:0.82em !important; }
       }
     
   </style>
@@ -367,11 +411,24 @@
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
         <div id="gameStage">
-      <div class="rc-wrap">
-        <canvas id="rcCanvas" class="rc-canvas" width="420" height="320" aria-label="קובייה הונגרית תלת-ממדית"></canvas>
-        <div id="rcBtns" class="rc-btns"></div>
-        <button id="btnRcScramble" class="btn btn-secondary" type="button">ערבב מחדש</button>
-      </div></div>
+          <div class="rc-wrap">
+            <div class="rc-canvas-box">
+              <canvas id="rcCanvas" class="rc-canvas" width="460" height="340" aria-label="קובייה הונגרית תלת-ממדית"></canvas>
+              <div class="rc-view-bar" aria-label="סיבוב זווית צפייה">
+                <button id="btnRcViewRight" class="btn btn-secondary rc-view-btn" type="button">סובב צפייה ימינה ↻</button>
+                <button id="btnRcViewLeft" class="btn btn-secondary rc-view-btn" type="button">סובב צפייה שמאלה ↺</button>
+                <button id="btnRcViewFlip" class="btn btn-secondary rc-view-btn" type="button">הצץ מלמטה/למעלה ⇅</button>
+                <button id="btnRcViewReset" class="btn btn-secondary rc-view-btn" type="button">אפס זווית</button>
+              </div>
+            </div>
+            <div id="rcBtns" class="rc-btns"></div>
+            <div class="rc-actions">
+              <button id="btnRcUndo" class="btn btn-secondary" type="button">↩ בטל מהלך</button>
+              <button id="btnRcHint" class="btn btn-secondary" type="button">💡 רמז לצעד הבא</button>
+              <button id="btnRcScramble" class="btn btn-secondary" type="button">🔀 ערבב מחדש</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -593,14 +650,14 @@
 
       /* Game-specific implementation */
 
-      // 3D cubie model: 27 cubies with (x,y,z) in {-1,0,1} and face colors {px,nx,py,ny,pz,nz}
+      // 3D cubie model: 27 cubies with (x,y,z) in {-1,0,1} and face sticker keys {px,nx,py,ny,pz,nz}
       const FACE_META = {
-        py: { color:'#ffffff', sym:'○' }, // Up
-        ny: { color:'#facc15', sym:'★' }, // Down
-        pz: { color:'#16a34a', sym:'▲' }, // Front
-        nz: { color:'#2563eb', sym:'◆' }, // Back
-        px: { color:'#dc2626', sym:'■' }, // Right
-        nx: { color:'#f97316', sym:'✚' }  // Left
+        py: { color:'#ffffff', dark:'#e2e8f0', sym:'○', text:'#0f172a', name:'לבן (למעלה)' },
+        ny: { color:'#facc15', dark:'#eab308', sym:'★', text:'#1e293b', name:'צהוב (למטה)' },
+        pz: { color:'#16a34a', dark:'#15803d', sym:'▲', text:'#ffffff', name:'ירוק (חזית)' },
+        nz: { color:'#2563eb', dark:'#1d4ed8', sym:'◆', text:'#ffffff', name:'כחול (אחור)' },
+        px: { color:'#dc2626', dark:'#b91c1c', sym:'■', text:'#ffffff', name:'אדום (ימין)' },
+        nx: { color:'#f97316', dark:'#ea580c', sym:'✚', text:'#ffffff', name:'כתום (שמאל)' }
       };
 
       function createSolvedCube() {
@@ -618,49 +675,62 @@
         return cubies;
       }
 
+      /**
+       * Exact rigid-body 90-degree SO(3) rotation of a 3x3 slice around axis ('x'|'y'|'z').
+       * Guarantees outer stickers always remain on outer faces (zero holes / zero interior leaks!).
+       */
       function rotateFaceCubies(cubies, axis, layer, dir) {
-        // Rotate 90 degrees around axis ('x'|'y'|'z') for cubies where c[axis] === layer
         cubies.forEach(c => {
           if (c[axis] !== layer) return;
           const f = c.faces;
           if (axis === 'y') {
+            // dir=1: (x,y,z) -> (z, y, -x) => +z->+x, +x->-z, -z->-x, -x->+z
             const nx = dir * c.z, nz = -dir * c.x;
             c.x = nx; c.z = nz;
             if (dir === 1) c.faces = { ...f, px:f.pz, nz:f.px, nx:f.nz, pz:f.nx };
-            else c.faces = { ...f, pz:f.px, px:f.nz, nz:f.nx, nx:f.pz };
+            else c.faces = { ...f, pz:f.px, nx:f.pz, nz:f.nx, px:f.nz };
           } else if (axis === 'x') {
+            // dir=1: (x,y,z) -> (x, -z, y) => +y->+z, +z->-y, -y->-z, -z->+y
             const ny = -dir * c.z, nz = dir * c.y;
             c.y = ny; c.z = nz;
-            if (dir === 1) c.faces = { ...f, py:f.nz, pz:f.py, ny:f.pz, nz:f.ny };
-            else c.faces = { ...f, nz:f.py, py:f.pz, pz:f.ny, ny:f.nz };
+            if (dir === 1) c.faces = { ...f, pz:f.py, ny:f.pz, nz:f.ny, py:f.nz };
+            else c.faces = { ...f, py:f.pz, nz:f.py, ny:f.nz, pz:f.ny };
           } else {
+            // dir=1: (x,y,z) -> (-y, x, z) => +x->+y, +y->-x, -x->-y, -y->+x
             const nx = -dir * c.y, ny = dir * c.x;
             c.x = nx; c.y = ny;
-            if (dir === 1) c.faces = { ...f, py:f.nx, px:f.py, ny:f.px, nx:f.ny };
-            else c.faces = { ...f, nx:f.py, py:f.px, px:f.ny, ny:f.nx };
+            if (dir === 1) c.faces = { ...f, py:f.px, nx:f.py, ny:f.nx, px:f.ny };
+            else c.faces = { ...f, px:f.py, ny:f.px, nx:f.ny, py:f.nx };
           }
         });
       }
 
+      // Standard WCA clockwise (CW) and counter-clockwise (CCW) face moves
       const MOVES_DEF = [
-        { id:'U',  label:'למעלה ↻',  axis:'y', layer:1,  dir:1 },
-        { id:"U'", label:'למעלה ↺',  axis:'y', layer:1,  dir:-1 },
-        { id:'D',  label:'למטה ↻',   axis:'y', layer:-1, dir:-1 },
-        { id:"D'", label:'למטה ↺',   axis:'y', layer:-1, dir:1 },
-        { id:'R',  label:'ימין ↻',   axis:'x', layer:1,  dir:1 },
-        { id:"R'", label:'ימין ↺',   axis:'x', layer:1,  dir:-1 },
-        { id:'L',  label:'שמאל ↻',   axis:'x', layer:-1, dir:-1 },
-        { id:"L'", label:'שמאל ↺',   axis:'x', layer:-1, dir:1 },
-        { id:'F',  label:'חזית ↻',   axis:'z', layer:1,  dir:1 },
-        { id:"F'", label:'חזית ↺',   axis:'z', layer:1,  dir:-1 },
-        { id:'B',  label:'אחור ↻',   axis:'z', layer:-1, dir:-1 },
-        { id:"B'", label:'אחור ↺',   axis:'z', layer:-1, dir:1 }
+        { id:'U',  inv:"U'", face:'py', label:'למעלה ↻', axis:'y', layer:1,  dir:-1 },
+        { id:"U'", inv:'U',  face:'py', label:'למעלה ↺', axis:'y', layer:1,  dir:1  },
+        { id:'D',  inv:"D'", face:'ny', label:'למטה ↻',  axis:'y', layer:-1, dir:1  },
+        { id:"D'", inv:'D',  face:'ny', label:'למטה ↺',  axis:'y', layer:-1, dir:-1 },
+        { id:'F',  inv:"F'", face:'pz', label:'חזית ↻',  axis:'z', layer:1,  dir:-1 },
+        { id:"F'", inv:'F',  face:'pz', label:'חזית ↺',  axis:'z', layer:1,  dir:1  },
+        { id:'B',  inv:"B'", face:'nz', label:'אחור ↻',  axis:'z', layer:-1, dir:1  },
+        { id:"B'", inv:'B',  face:'nz', label:'אחור ↺',  axis:'z', layer:-1, dir:-1 },
+        { id:'R',  inv:"R'", face:'px', label:'ימין ↻',  axis:'x', layer:1,  dir:-1 },
+        { id:"R'", inv:'R',  face:'px', label:'ימין ↺',  axis:'x', layer:1,  dir:1  },
+        { id:'L',  inv:"L'", face:'nx', label:'שמאל ↻',  axis:'x', layer:-1, dir:1  },
+        { id:"L'", inv:'L',  face:'nx', label:'שמאל ↺',  axis:'x', layer:-1, dir:-1 }
       ];
 
       const canvas = document.getElementById('rcCanvas');
       const ctx = canvas.getContext('2d');
       const btnsEl = document.getElementById('rcBtns');
+      const btnUndo = document.getElementById('btnRcUndo');
+      const btnHint = document.getElementById('btnRcHint');
       const btnScramble = document.getElementById('btnRcScramble');
+      const btnViewRight = document.getElementById('btnRcViewRight');
+      const btnViewLeft = document.getElementById('btnRcViewLeft');
+      const btnViewFlip = document.getElementById('btnRcViewFlip');
+      const btnViewReset = document.getElementById('btnRcViewReset');
 
       const game = {
         id: GAME_ID,
@@ -668,24 +738,68 @@
         level: 1,
         config: LEVEL_CONFIGS[1],
         cubies: [],
-        yaw: -0.65,
-        pitch: 0.5,
+        solveStack: [], // Stack of move IDs that undo all moves back to solved state (for Hint!)
+        undoStack: [],  // User move IDs for Undo
+        hintMoveId: null,
+        yaw: -0.62,
+        pitch: 0.46,
         moves: 0,
         solved: false,
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
+
+        validateOuterStickers() {
+          // Every exterior face must have exactly 9 non-null stickers, and interior faces must have 0
+          const dirs = [
+            { k:'px', axis:'x', val:1 }, { k:'nx', axis:'x', val:-1 },
+            { k:'py', axis:'y', val:1 }, { k:'ny', axis:'y', val:-1 },
+            { k:'pz', axis:'z', val:1 }, { k:'nz', axis:'z', val:-1 }
+          ];
+          return dirs.every(d => {
+            const outerOk = this.cubies.filter(c => c[d.axis] === d.val).every(c => Boolean(c.faces[d.k]));
+            const innerOk = this.cubies.filter(c => c[d.axis] !== d.val).every(c => c.faces[d.k] === null);
+            return outerOk && innerOk;
+          });
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
           this.cubies = createSolvedCube();
+          this.solveStack = [];
+          this.undoStack = [];
+          this.hintMoveId = null;
+
+          // Non-cancelling scramble so Level 1 is NEVER accidentally already solved
+          let lastFace = null;
           for (let i = 0; i < this.config.scrambleMoves; i++) {
-            const m = MOVES_DEF[randomInt(0, MOVES_DEF.length - 1)];
+            const candidates = MOVES_DEF.filter(m => m.face !== lastFace);
+            const m = candidates[randomInt(0, candidates.length - 1)];
             rotateFaceCubies(this.cubies, m.axis, m.layer, m.dir);
+            this.solveStack.push(m.inv);
+            lastFace = m.face;
           }
+          if (this.isSolved()) {
+            const fallback = MOVES_DEF[0];
+            rotateFaceCubies(this.cubies, fallback.axis, fallback.layer, fallback.dir);
+            this.solveStack.push(fallback.inv);
+          }
+
+          this.yaw = -0.62;
+          this.pitch = 0.46;
           this.moves = 0;
-          this.solved = this.isSolved();
+          this.solved = false;
           this.reactionTimes = [];
           this.isPaused = false;
           this.renderButtons();
@@ -701,106 +815,223 @@
           });
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('סובבו את הפאות עד שכל פאה בצבע אחיד!'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        solvedFacesCount() {
+          const dirs = ['px','nx','py','ny','pz','nz'];
+          return dirs.filter(d => {
+            const vals = this.cubies.map(c => c.faces[d]).filter(Boolean);
+            return vals.length === 9 && vals.every(v => v === vals[0]);
+          }).length;
+        },
+
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('סובבו את הפאות עד שכל 6 הפאות בצבע אחיד! ניתן לגרור את הקובייה כדי לראות מכל צד.');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.renderButtons();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.renderButtons();
+        },
 
         updateHud() {
-          setHud(['רמה: ' + this.level, 'מהלכים: ' + this.moves, 'מצב: ' + (this.solved ? 'נפתרה ✓' : 'בתהליך')]);
+          setHud([
+            'רמה: ' + this.level,
+            'פאות שלמות: ' + this.solvedFacesCount() + ' / 6',
+            'מהלכים: ' + this.moves
+          ]);
+          const canAct = !this.solved && !this.isPaused;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+          btnHint.disabled = !canAct || this.solveStack.length === 0;
+          btnScramble.disabled = this.isPaused;
         },
 
         renderButtons() {
           btnsEl.innerHTML = '';
+          const canAct = !this.solved && !this.isPaused;
           MOVES_DEF.forEach(m => {
+            const fm = FACE_META[m.face];
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'btn btn-secondary';
-            b.textContent = m.label;
+            b.dataset.move = m.id;
+            b.className = 'btn btn-secondary rc-move-btn' + (this.hintMoveId === m.id ? ' hinted' : '');
+            b.innerHTML = '<span class="rc-swatch" style="background:' + fm.color + ';color:' + fm.text + ';">' + fm.sym + '</span><span>' + m.label + '</span>';
+            b.setAttribute('aria-label', fm.name + ' ' + m.label);
+            b.disabled = !canAct;
             b.addEventListener('click', () => this.onInput({ type: 'move', moveId: m.id }));
             btnsEl.appendChild(b);
           });
+          this.updateHud();
         },
 
-        project(vx, vy, vz) {
+        transformPoint(vx, vy, vz) {
           const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
           const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
           const x1 = vx * cy - vz * sy;
           const z1 = vx * sy + vz * cy;
           const y2 = vy * cp - z1 * sp;
           const z2 = vy * sp + z1 * cp;
-          const scale = 280 / (5.5 - z2);
-          return { x: 210 + x1 * scale, y: 160 - y2 * scale, z: z2 };
+          return { x: x1, y: y2, z: z2 };
+        },
+
+        projectPoint(pt) {
+          const camZ = 7.2;
+          const scale = 395 / (camZ - pt.z);
+          return { x: canvas.width / 2 + pt.x * scale, y: canvas.height / 2 - pt.y * scale, z: pt.z };
         },
 
         draw() {
-          ctx.clearRect(0, 0, 420, 320);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.fillRect(0, 0, 420, 320);
+          const W = canvas.width, H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
 
-          const quads = [];
-          const h = 0.48;
-          const s = 0.50;
+          // Soft ambient shadow under cube
+          const shadow = ctx.createRadialGradient(W / 2, H * 0.85, 16, W / 2, H * 0.85, 130);
+          shadow.addColorStop(0, 'rgba(30, 41, 59, 0.24)');
+          shadow.addColorStop(1, 'rgba(30, 41, 59, 0)');
+          ctx.fillStyle = shadow;
+          ctx.beginPath();
+          ctx.ellipse(W / 2, H * 0.85, 130, 26, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const camZ = 7.2;
+          const bHalf = 0.495; // Dark plastic cubie half-size
+          const sHalf = 0.415; // Colored sticker half-size
+          const sOff = 0.502;  // Slightly proud of body face
+
           const faceDefs = [
-            { k:'px', n:[1,0,0],  pts:[[s,-h,-h],[s,h,-h],[s,h,h],[s,-h,h]] },
-            { k:'nx', n:[-1,0,0], pts:[[-s,-h,h],[-s,h,h],[-s,h,-h],[-s,-h,-h]] },
-            { k:'py', n:[0,1,0],  pts:[[-h,s,-h],[-h,s,h],[h,s,h],[h,s,-h]] },
-            { k:'ny', n:[0,-1,0], pts:[[-h,-s,h],[-h,-s,-h],[h,-s,-h],[h,-s,h]] },
-            { k:'pz', n:[0,0,1],  pts:[[-h,-h,s],[h,-h,s],[h,h,s],[-h,h,s]] },
-            { k:'nz', n:[0,0,-1], pts:[[h,-h,-s],[-h,-h,-s],[-h,h,-s],[h,h,-s]] }
+            { k:'px', n:[1,0,0],  body:[[bHalf,-bHalf,-bHalf],[bHalf,bHalf,-bHalf],[bHalf,bHalf,bHalf],[bHalf,-bHalf,bHalf]],   stk:[[sOff,-sHalf,-sHalf],[sOff,sHalf,-sHalf],[sOff,sHalf,sHalf],[sOff,-sHalf,sHalf]] },
+            { k:'nx', n:[-1,0,0], body:[[-bHalf,-bHalf,bHalf],[-bHalf,bHalf,bHalf],[-bHalf,bHalf,-bHalf],[-bHalf,-bHalf,-bHalf]], stk:[[-sOff,-sHalf,sHalf],[-sOff,sHalf,sHalf],[-sOff,sHalf,-sHalf],[-sOff,-sHalf,-sHalf]] },
+            { k:'py', n:[0,1,0],  body:[[-bHalf,bHalf,-bHalf],[-bHalf,bHalf,bHalf],[bHalf,bHalf,bHalf],[bHalf,bHalf,-bHalf]],     stk:[[-sHalf,sOff,-sHalf],[-sHalf,sOff,sHalf],[sHalf,sOff,sHalf],[sHalf,sOff,-sHalf]] },
+            { k:'ny', n:[0,-1,0], body:[[-bHalf,-bHalf,bHalf],[-bHalf,-bHalf,-bHalf],[bHalf,-bHalf,-bHalf],[bHalf,-bHalf,bHalf]], stk:[[-sHalf,-sOff,sHalf],[-sHalf,-sOff,-sHalf],[sHalf,-sOff,-sHalf],[sHalf,-sOff,sHalf]] },
+            { k:'pz', n:[0,0,1],  body:[[-bHalf,-bHalf,bHalf],[bHalf,-bHalf,bHalf],[bHalf,bHalf,bHalf],[-bHalf,bHalf,bHalf]],     stk:[[-sHalf,-sHalf,sOff],[sHalf,-sHalf,sOff],[sHalf,sHalf,sOff],[-sHalf,sHalf,sOff]] },
+            { k:'nz', n:[0,0,-1], body:[[bHalf,-bHalf,-bHalf],[-bHalf,-bHalf,-bHalf],[-bHalf,bHalf,-bHalf],[bHalf,bHalf,-bHalf]], stk:[[sHalf,-sHalf,-sOff],[-sHalf,-sHalf,-sOff],[-sHalf,sHalf,-sOff],[sHalf,sHalf,-sOff]] }
           ];
 
-          this.cubies.forEach(c => {
-            faceDefs.forEach(fd => {
-              const colorKey = c.faces[fd.k];
-              if (!colorKey) return;
-              const centerProj = this.project(c.x + fd.n[0] * 0.5, c.y + fd.n[1] * 0.5, c.z + fd.n[2] * 0.5);
-              const baseProj = this.project(c.x, c.y, c.z);
-              if (centerProj.z <= baseProj.z + 0.02) return;
-
-              const projected = fd.pts.map(([px, py, pz]) => this.project(c.x + px, c.y + py, c.z + pz));
-              quads.push({ projected, avgZ: centerProj.z, meta: FACE_META[colorKey] });
-            });
+          // Sort cubies back-to-front by their 3D transformed center Z, then draw visible faces per cubie!
+          // Painter's algorithm over convex unit cubies on a regular 3x3x3 grid is strictly overlap-free.
+          const cubieList = this.cubies.map(c => {
+            const center = this.transformPoint(c.x, c.y, c.z);
+            return { c, center, distSq: center.x * center.x + center.y * center.y + (camZ - center.z) * (camZ - center.z) };
           });
+          cubieList.sort((a, b) => b.distSq - a.distSq);
 
-          quads.sort((a, b) => a.avgZ - b.avgZ);
-          quads.forEach(q => {
-            ctx.beginPath();
-            q.projected.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-            ctx.closePath();
-            ctx.fillStyle = q.meta.color;
-            ctx.fill();
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
+          cubieList.forEach(({ c }) => {
+            const facesToDraw = [];
+            faceDefs.forEach(fd => {
+              const fc = this.transformPoint(c.x + fd.n[0] * 0.5, c.y + fd.n[1] * 0.5, c.z + fd.n[2] * 0.5);
+              const fn = this.transformPoint(fd.n[0], fd.n[1], fd.n[2]);
+              // Vector from face center to camera at (0, 0, camZ)
+              const dot = fn.x * (-fc.x) + fn.y * (-fc.y) + fn.z * (camZ - fc.z);
+              if (dot <= 0) return; // True perspective backface culling!
+              facesToDraw.push({ fd, fc, colorKey: c.faces[fd.k] });
+            });
 
-            const cx = q.projected.reduce((s, p) => s + p.x, 0) / 4;
-            const cy = q.projected.reduce((s, p) => s + p.y, 0) / 4;
-            ctx.fillStyle = '#111827';
-            ctx.font = 'bold 13px Arial';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(q.meta.sym, cx, cy);
+            facesToDraw.sort((a, b) => a.fc.z - b.fc.z);
+            facesToDraw.forEach(({ fd, colorKey }) => {
+              // 1. Solid dark plastic cubie body face
+              const bodyPts = fd.body.map(([px, py, pz]) => this.projectPoint(this.transformPoint(c.x + px, c.y + py, c.z + pz)));
+              ctx.beginPath();
+              bodyPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+              ctx.closePath();
+              ctx.fillStyle = '#1e293b';
+              ctx.fill();
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+
+              // 2. Crisp colored sticker with distinct symbol
+              if (colorKey && FACE_META[colorKey]) {
+                const meta = FACE_META[colorKey];
+                const stkPts = fd.stk.map(([px, py, pz]) => this.projectPoint(this.transformPoint(c.x + px, c.y + py, c.z + pz)));
+                ctx.beginPath();
+                stkPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                ctx.closePath();
+                ctx.fillStyle = meta.color;
+                ctx.fill();
+                ctx.strokeStyle = meta.dark;
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                const sx = stkPts.reduce((acc, p) => acc + p.x, 0) / 4;
+                const sy = stkPts.reduce((acc, p) => acc + p.y, 0) / 4;
+                ctx.fillStyle = meta.text;
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(meta.sym, sx, sy);
+              }
+            });
           });
         },
 
         onInput(event) {
           if (!event || this.isPaused) return;
           if (event.type === 'scramble') { this.init(this.level); this.start(); return; }
-          if (event.type === 'move' && !this.solved) {
+          if (this.solved) return;
+
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const lastId = this.undoStack.pop();
+            const lastDef = MOVES_DEF.find(x => x.id === lastId);
+            if (lastDef) {
+              const invDef = MOVES_DEF.find(x => x.id === lastDef.inv);
+              rotateFaceCubies(this.cubies, invDef.axis, invDef.layer, invDef.dir);
+              if (this.solveStack.length > 0 && this.solveStack[this.solveStack.length - 1] === lastDef.inv) {
+                this.solveStack.pop();
+              } else {
+                this.solveStack.push(lastDef.id);
+              }
+              this.moves = Math.max(0, this.moves - 1);
+              this.hintMoveId = null;
+              setStatus('הסיבוב האחרון בוטל.');
+              this.draw();
+              this.renderButtons();
+            }
+            return;
+          }
+
+          if (event.type === 'hint' && this.solveStack.length > 0) {
+            const nextId = this.solveStack[this.solveStack.length - 1];
+            const def = MOVES_DEF.find(x => x.id === nextId);
+            this.hintMoveId = nextId;
+            if (def) {
+              setStatus('רמז: לחצו על "' + def.label + '" (' + FACE_META[def.face].name + ') המסומן בכתום.', 'ok');
+            }
+            this.renderButtons();
+            return;
+          }
+
+          if (event.type === 'move') {
             const m = MOVES_DEF.find(x => x.id === event.moveId);
             if (!m) return;
             rotateFaceCubies(this.cubies, m.axis, m.layer, m.dir);
+            this.undoStack.push(m.id);
+            if (this.solveStack.length > 0 && this.solveStack[this.solveStack.length - 1] === m.id) {
+              this.solveStack.pop();
+            } else {
+              this.solveStack.push(m.inv);
+            }
+            this.hintMoveId = null;
             this.moves += 1;
             this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
             this.lastMoveAt = performance.now();
             this.draw();
+
             if (this.isSolved()) {
               this.solved = true;
-              setStatus('✓ כל הכבוד! פתרתם את הקובייה ההונגרית!', 'ok');
-              this.updateHud();
-              setTimeout(() => completeSession(this), 950);
+              setStatus('✓ כל הכבוד! פתרתם את הקובייה ההונגרית ב-' + this.moves + ' מהלכים!', 'ok');
+              this.renderButtons();
+              this.endTimer = setTimeout(() => {
+                this.endTimer = null;
+                completeSession(this, 'הקובייה נפתרה ב-' + this.moves + ' מהלכים');
+              }, 950);
             } else {
-              this.updateHud();
+              setStatus('בוצע: ' + m.label + ' (' + FACE_META[m.face].name + ').');
+              this.renderButtons();
             }
           }
         },
@@ -818,19 +1049,27 @@
 
       let dragging = false, lastX = 0, lastY = 0;
       canvas.addEventListener('pointerdown', e => {
+        if (game.isPaused) return;
         dragging = true; lastX = e.clientX; lastY = e.clientY;
         if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
       });
       window.addEventListener('pointerup', () => { dragging = false; });
       window.addEventListener('pointercancel', () => { dragging = false; });
       window.addEventListener('pointermove', e => {
-        if (!dragging) return;
+        if (!dragging || game.isPaused) return;
         game.yaw += (e.clientX - lastX) * 0.01;
-        game.pitch = Math.max(-1.1, Math.min(1.1, game.pitch + (e.clientY - lastY) * 0.01));
+        game.pitch = Math.max(-1.15, Math.min(1.15, game.pitch + (e.clientY - lastY) * 0.01));
         lastX = e.clientX; lastY = e.clientY;
         game.draw();
       });
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
       btnScramble.addEventListener('click', () => game.onInput({ type: 'scramble' }));
+      btnViewRight.addEventListener('click', () => { game.yaw += Math.PI / 4; game.draw(); });
+      btnViewLeft.addEventListener('click', () => { game.yaw -= Math.PI / 4; game.draw(); });
+      btnViewFlip.addEventListener('click', () => { game.pitch = game.pitch > 0 ? -0.46 : 0.46; game.draw(); });
+      btnViewReset.addEventListener('click', () => { game.yaw = -0.62; game.pitch = 0.46; game.draw(); });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

@@ -84,3 +84,15 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Rebuilt UI into a warm wooden 24-point Backgammon board with triangular mahogany/sand points, 3D stacked discs (with count badge above 5), center bar badges, visual 3D pip dice (dimmed when used), glowing movable/destination markers, and clean responsive 2-half layout on both desktop and mobile.
   - Added within-turn Undo, smart Hint, New Game, and Finish buttons.
 - **Test**: `tests/backgammon.spec.ts` (verifies 15v15 setup, LTR geometry, bearing-off overshoot rule, larger-die rule, bar re-entry, pip dice, hint, undo, bearing off 15th checker to victory & Play Again across desktop + mobile).
+
+### 1.5 Rubik's Cube (`games/rubiks-cube.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Critical 3D rotation math bug on the `Z` axis (`F`/`B` moves): sticker normal mapping was inverted relative to coordinate rotation, pushing exterior stickers onto interior faces and leaving giant holes and floating colored panels inside the cube!
+  - Flat paper-thin stickers without cubie chassis and broken backface test (`centerProj.z <= baseProj.z + 0.02`) caused faces to clip through each other.
+  - Scramble could cancel itself out on Level 1 (`scrambleMoves: 2`), starting the cube already solved.
+  - Plain text-only move buttons made it hard to tell which color face corresponds to Front/Right/Up, and there were no camera-angle buttons, Undo, or Hint.
+- **Fixes Applied**:
+  - Corrected exact SO(3) rigid-body 90° rotation mappings for all 3 axes (`x`, `y`, `z`) and verified standard WCA clockwise/counter-clockwise directions; added runtime outer-sticker integrity check.
+  - Rebuilt 3D Canvas renderer with solid dark-plastic cubie bodies, crisp color+symbol stickers, true perspective camera-vector backface culling, and overlap-free back-to-front cubie painter's sorting.
+  - Guaranteed non-cancelling scrambles, added color+symbol swatches to all 12 move buttons, added view-angle rotation buttons (Left/Right/Flip/Reset), Undo, and exact-path Hint.
+- **Test**: `tests/rubiks-cube.spec.ts` (asserts outer-sticker integrity after every one of the 12 rotations and Level 10 full scramble, non-solved start, camera buttons, undo, hint-guided solve to results & Play Again across desktop + mobile).
