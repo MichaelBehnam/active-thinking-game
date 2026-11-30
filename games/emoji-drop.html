@@ -295,10 +295,65 @@
       .game-title { font-size: 24px; }
     }
 
-      .ed-grid { display:grid; gap:6px; margin:0 auto; width:100%; padding:10px; background:#e2e8f0; border:3px solid #475569; border-radius:14px; }
-      .ed-cell { width:100%; aspect-ratio:1/1; border-radius:10px; border:2px solid #94a3b8; background:#ffffff; font-size:clamp(18px, 6vw, 30px); padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
-      .ed-cell.sel { border-color:#f59e0b; border-width:3px; background:#fef3c7; }
-      @media (max-width:640px) { .ed-grid { gap:4px; padding:6px; border-radius:12px; } .ed-cell { border-radius:8px; } }
+      .ed-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .ed-progress-wrap { width:100%; max-width:460px; background:#e7dfd1; border:2px solid #c9bca6; border-radius:999px; height:22px; overflow:hidden; position:relative; }
+      .ed-progress-fill { height:100%; width:0%; background:linear-gradient(90deg, #0f766e, #14b8a6); border-radius:999px; transition:width 0.3s ease; }
+      .ed-frame {
+        background:linear-gradient(145deg, #2b3a55, #1b2538);
+        padding:12px;
+        border-radius:18px;
+        border:4px solid #0f172a;
+        box-shadow:0 10px 26px rgba(15,23,42,0.22);
+        width:100%;
+        max-width:480px;
+      }
+      .ed-grid {
+        direction:ltr;
+        display:grid;
+        gap:6px;
+        margin:0 auto;
+        width:100%;
+      }
+      .ed-cell {
+        width:100%;
+        aspect-ratio:1/1;
+        border-radius:12px;
+        border:2px solid rgba(15,23,42,0.16);
+        background:linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+        font-size:clamp(22px, 6vw, 34px);
+        padding:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        line-height:1;
+        box-shadow:0 3px 0 rgba(15,23,42,0.25);
+        cursor:pointer;
+        transition:transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .ed-cell:hover:not(:disabled) { transform:translateY(-2px); }
+      .ed-cell.sel {
+        border-color:#d97706 !important;
+        border-width:3px;
+        background:#fef3c7 !important;
+        transform:scale(1.06);
+        box-shadow:0 0 0 4px rgba(245,158,11,0.4);
+        z-index:3;
+      }
+      .ed-cell.hinted {
+        border-color:#0284c7 !important;
+        border-width:3px;
+        background:#e0f2fe !important;
+        box-shadow:0 0 0 4px rgba(56,189,248,0.5);
+        animation:edPulse 0.9s ease-in-out 3;
+        z-index:2;
+      }
+      @keyframes edPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.07); } }
+      .ed-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      @media (max-width:640px) {
+        .ed-frame { padding:8px; border-radius:14px; }
+        .ed-grid { gap:4px; }
+        .ed-cell { border-radius:8px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -362,7 +417,20 @@
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
-        <div id="gameStage"><div id="edGrid" class="ed-grid"></div></div>
+        <div id="gameStage">
+          <div class="ed-wrap">
+            <div class="ed-progress-wrap" aria-label="התקדמות לניקוד היעד">
+              <div id="edProgressFill" class="ed-progress-fill"></div>
+            </div>
+            <div class="ed-frame">
+              <div id="edGrid" class="ed-grid" dir="ltr" role="grid" aria-label="לוח אמוג׳י דרופ"></div>
+            </div>
+            <div class="ed-controls">
+              <button id="btnEdHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnEdShuffle" class="btn btn-secondary" type="button">🔀 ערבב לוח</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -584,8 +652,18 @@
 
       /* Game-specific implementation */
 
-      const ED_EMOJIS = ['🍎','⭐','🌸','🚗','🐟','🔔'];
+      const ED_EMOJIS = [
+        { g:'🍎', bg:'#fee2e2', name:'תפוח' },
+        { g:'⭐', bg:'#fef9c3', name:'כוכב' },
+        { g:'🌸', bg:'#fce7f3', name:'פרח' },
+        { g:'🚗', bg:'#dbeafe', name:'מכונית' },
+        { g:'🐟', bg:'#ccfbf1', name:'דג' },
+        { g:'🔔', bg:'#ede9fe', name:'פעמון' }
+      ];
       const gridEl = document.getElementById('edGrid');
+      const progressFill = document.getElementById('edProgressFill');
+      const btnHint = document.getElementById('btnEdHint');
+      const btnShuffle = document.getElementById('btnEdShuffle');
 
       const game = {
         id: GAME_ID,
@@ -594,29 +672,57 @@
         config: LEVEL_CONFIGS[1],
         board: [],
         selected: null,
+        hintPair: [],
         points: 0,
         moves: 0,
         validSwaps: 0,
+        ended: false,
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
-          const sz = this.config.size;
-          this.board = Array.from({ length: sz }, () =>
-            Array.from({ length: sz }, () => randomInt(0, this.config.types - 1))
-          );
-          this.clearMatchesSilent();
-          this.ensurePlayableMove();
+          this.buildPlayableBoard();
           this.selected = null;
+          this.hintPair = [];
           this.points = 0;
           this.moves = 0;
           this.validSwaps = 0;
+          this.ended = false;
           this.reactionTimes = [];
           this.isPaused = false;
           this.render();
+        },
+
+        buildPlayableBoard() {
+          const sz = this.config.size;
+          const types = this.config.types;
+          for (let attempt = 0; attempt < 25; attempt++) {
+            this.board = Array.from({ length: sz }, () =>
+              Array.from({ length: sz }, () => randomInt(0, types - 1))
+            );
+            this.clearMatchesSilent();
+            if (this.findAllValidSwaps().length > 0) return;
+          }
+          // Deterministic non-pre-matched 4-swap plant if random retries ever miss
+          this.clearMatchesSilent();
+          const t = 0, alt1 = 1, alt2 = Math.min(2, types - 1);
+          this.board[0][0] = t; this.board[0][1] = t; this.board[0][2] = t; this.board[0][3] = alt1;
+          this.board[1][0] = alt2; this.board[1][1] = alt1; this.board[1][2] = alt2; this.board[1][3] = t;
+          if (sz > 4) this.board[0][4] = alt2;
+          if (sz > 2) this.board[2][3] = alt1;
         },
 
         findMatches4() {
@@ -645,26 +751,45 @@
           return matched;
         },
 
-        clearMatchesSilent() {
+        findAllValidSwaps() {
           const sz = this.config.size;
+          const swaps = [];
+          const trySwap = (r1, c1, r2, c2) => {
+            if (this.board[r1][c1] === this.board[r2][c2]) return;
+            const tmp = this.board[r1][c1];
+            this.board[r1][c1] = this.board[r2][c2];
+            this.board[r2][c2] = tmp;
+            const ok = this.findMatches4().size > 0;
+            this.board[r2][c2] = this.board[r1][c1];
+            this.board[r1][c1] = tmp;
+            if (ok) swaps.push([[r1, c1], [r2, c2]]);
+          };
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              if (c + 1 < sz) trySwap(r, c, r, c + 1);
+              if (r + 1 < sz) trySwap(r, c, r + 1, c);
+            }
+          }
+          return swaps;
+        },
+
+        clearMatchesSilent() {
           let m = this.findMatches4();
           let guard = 0;
-          while (m.size > 0 && guard < 20) {
+          while (m.size > 0 && guard < 35) {
             guard++;
             m.forEach(k => {
               const [r, c] = k.split(',').map(Number);
-              this.board[r][c] = randomInt(0, this.config.types - 1);
+              this.board[r][c] = (this.board[r][c] + randomInt(1, this.config.types - 1)) % this.config.types;
             });
             m = this.findMatches4();
           }
         },
 
         ensurePlayableMove() {
-          // Ensure at least one horizontal 4-match swap exists (place 3 in a row + 1 adjacent)
-          const sz = this.config.size;
-          const t = 0;
-          this.board[0][0] = t; this.board[0][1] = t; this.board[0][2] = t;
-          this.board[1][3] = t;
+          if (this.findAllValidSwaps().length > 0) return false;
+          this.buildPlayableBoard();
+          return true;
         },
 
         dropAndRefill(matched) {
@@ -688,38 +813,100 @@
           }
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('החליפו שני סמלים סמוכים ליצירת רצף של 4!'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('החליפו שני סמלים סמוכים כדי ליצור רצף של 4 סמלים זהים!');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
 
         render() {
           const sz = this.config.size;
+          const pct = Math.min(100, Math.round((this.points / this.config.targetScore) * 100));
+          progressFill.style.width = pct + '%';
           setHud(['רמה: ' + this.level, 'ניקוד: ' + this.points + ' / ' + this.config.targetScore, 'מהלכים: ' + this.moves]);
-          gridEl.style.maxWidth = (sz * 64 + 20) + 'px';
+
+          const canAct = !this.ended && !this.isPaused;
+          btnHint.disabled = !canAct;
+          btnShuffle.disabled = !canAct;
+
           gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            const b = document.createElement('button');
-            b.type = 'button';
-            const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
-            b.className = 'ed-cell' + (isSel ? ' sel' : '');
-            b.textContent = ED_EMOJIS[this.board[r][c]];
-            b.disabled = this.isPaused;
-            b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
-            gridEl.appendChild(b);
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const item = ED_EMOJIS[this.board[r][c]];
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.dataset.r = String(r);
+              b.dataset.c = String(c);
+              b.dataset.type = String(this.board[r][c]);
+              const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
+              const isHint = this.hintPair.some(([hr, hc]) => hr === r && hc === c);
+              b.className = 'ed-cell' + (isSel ? ' sel' : '') + (isHint ? ' hinted' : '');
+              b.style.background = item.bg;
+              b.textContent = item.g;
+              b.setAttribute('aria-label', item.name + ' בשורה ' + (r + 1) + ' עמודה ' + (c + 1));
+              b.disabled = !canAct;
+              b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
+              gridEl.appendChild(b);
+            }
           }
         },
 
         onInput(event) {
-          if (!event || event.type !== 'tap' || this.isPaused) return;
-          if (!this.selected) { this.selected = [event.r, event.c]; this.render(); return; }
-          const [sr, sc] = this.selected;
-          if (sr === event.r && sc === event.c) { this.selected = null; this.render(); return; }
-          if (Math.abs(sr - event.r) + Math.abs(sc - event.c) !== 1) {
-            this.selected = [event.r, event.c]; this.render(); return;
+          if (!event || this.ended || this.isPaused) return;
+
+          if (event.type === 'shuffle') {
+            this.buildPlayableBoard();
+            this.selected = null;
+            this.hintPair = [];
+            setStatus('הלוח עורבב מחדש — יש מהלכים זמינים!');
+            this.render();
+            return;
           }
 
-          // Try swap
+          if (event.type === 'hint') {
+            const swaps = this.findAllValidSwaps();
+            if (swaps.length > 0) {
+              this.hintPair = swaps[0];
+              this.selected = null;
+              setStatus('רמז: החליפו בין שני הסמלים המסומנים בכחול ליצירת רצף של 4!', 'ok');
+            } else {
+              this.buildPlayableBoard();
+              setStatus('הלוח עורבב אוטומטית כדי שיהיו רצפים זמינים.');
+            }
+            this.render();
+            return;
+          }
+
+          if (event.type !== 'tap') return;
+          this.hintPair = [];
+          if (!this.selected) {
+            this.selected = [event.r, event.c];
+            this.render();
+            return;
+          }
+          const [sr, sc] = this.selected;
+          if (sr === event.r && sc === event.c) {
+            this.selected = null;
+            this.render();
+            return;
+          }
+          if (Math.abs(sr - event.r) + Math.abs(sc - event.c) !== 1) {
+            this.selected = [event.r, event.c];
+            this.render();
+            return;
+          }
+
           const tmp = this.board[sr][sc];
           this.board[sr][sc] = this.board[event.r][event.c];
           this.board[event.r][event.c] = tmp;
@@ -728,10 +915,9 @@
 
           let m = this.findMatches4();
           if (m.size === 0) {
-            // Revert invalid swap
             this.board[event.r][event.c] = this.board[sr][sc];
             this.board[sr][sc] = tmp;
-            setStatus('ההחלפה הזו לא יצרה רצף של 4 — נסו זוג אחר.', 'warn');
+            setStatus('ההחלפה הזו לא יצרה רצף של 4 — נסו זוג אחר או לחצו על "רמז".', 'warn');
             this.render();
             return;
           }
@@ -740,17 +926,33 @@
           this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
           this.lastMoveAt = performance.now();
           let chain = 0;
+          let clearedTotal = 0;
           while (m.size > 0 && chain < 10) {
             chain++;
+            clearedTotal += m.size;
             this.points += m.size * 10 * chain;
             this.dropAndRefill(m);
             m = this.findMatches4();
           }
-          setStatus(chain > 1 ? '✓ שרשרת של ' + chain + ' פיצוצים!' : '✓ רצף של 4 נמחק!', 'ok');
-          this.render();
+
           if (this.points >= this.config.targetScore) {
-            setTimeout(() => completeSession(this), 850);
+            this.ended = true;
+            setStatus('✓ כל הכבוד! הגעתם לניקוד היעד (' + this.points + ')!', 'ok');
+            this.render();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'נצבר ניקוד של ' + this.points + ' נקודות');
+            }, 850);
+            return;
           }
+
+          const reshuffled = this.ensurePlayableMove();
+          if (reshuffled) {
+            setStatus('✓ נמחקו ' + clearedTotal + ' סמלים — והלוח עורבב אוטומטית למהלך הבא!', 'ok');
+          } else {
+            setStatus(chain > 1 ? '✓ שרשרת נהדרת של ' + chain + ' פיצוצים! (+' + clearedTotal + ' סמלים)' : '✓ יופי! רצף של ' + clearedTotal + ' נמחק!', 'ok');
+          }
+          this.render();
         },
 
         getResult() {
@@ -762,6 +964,9 @@
           return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
         }
       };
+
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
+      btnShuffle.addEventListener('click', () => game.onInput({ type: 'shuffle' }));
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

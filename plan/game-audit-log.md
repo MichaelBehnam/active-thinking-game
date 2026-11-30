@@ -128,3 +128,14 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Added a continuous glowing SVG laser beam overlay and crisp angled cyan-silver SVG mirrors, visited-state infinite-loop protection, and verified guaranteed-solvable puzzle generation.
   - Added Undo, exact misaligned-mirror Hint, New Puzzle button, and cleaned up Hebrew instruction text.
 - **Test**: `tests/light-beam-puzzle.spec.ts` (asserts `direction: ltr`, `(0,0)` flashlight on left, SVG beam rendering, closed-loop termination guard, undo, hint-guided solve to results & Play Again across desktop + mobile).
+
+### 1.9 Emoji Drop (`games/emoji-drop.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Board frequently deadlocked with zero valid 4-in-a-row swaps after refills (no deadlock detection or reshuffle after init).
+  - Original `ensurePlayableMove()` blindly overwrote 4 cells, sometimes creating pre-matched 4-in-a-row lines at start.
+  - Missing `ended` lock allowed double-completing the session during the 850ms transition delay.
+  - `#edGrid` inherited `dir="rtl"`, plain white tiles, no progress bar, no Hint, and no Reshuffle button.
+- **Fixes Applied**:
+  - Implemented `findAllValidSwaps()` and `buildPlayableBoard()` to guarantee zero pre-existing matches and ≥1 valid 4-match swap at init AND automatically after every cascade.
+  - Added `ended` lock + `endTimer` cleanup, forced `dir="ltr"` on `#edGrid`, added pastel color-tinted tiles paired with clear emojis, visual progress bar, Hint (highlighting a real 4-match swap), and Reshuffle button.
+- **Test**: `tests/emoji-drop.spec.ts` (asserts LTR grid, zero pre-matches, valid swap availability on Level 1 & Level 10, reshuffle safety, hint-guided valid swaps reaching target score to results & Play Again across desktop + mobile).
