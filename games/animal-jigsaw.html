@@ -295,11 +295,102 @@
       .game-title { font-size: 24px; }
     }
 
-      .aj-grid { display:grid; gap:3px; margin:0 auto 14px; width:fit-content; padding:6px; background:#334155; border-radius:12px; }
-      .aj-tile { padding:0; border:2px solid rgba(255,255,255,0.4); background:#ffffff; overflow:hidden; display:block; }
-      .aj-tile.selected { outline:4px solid #f59e0b; z-index:2; }
+      .aj-stage { display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+      .aj-layout { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:center; gap:20px; width:100%; }
+      .aj-frame {
+        background:linear-gradient(145deg, #6b4423, #4a2e16);
+        padding:12px;
+        border-radius:18px;
+        border:4px solid #3b2310;
+        box-shadow:0 10px 26px rgba(45,36,24,0.22), inset 0 2px 8px rgba(0,0,0,0.45);
+        max-width:100%;
+      }
+      .aj-grid {
+        direction:ltr;
+        display:grid;
+        gap:3px;
+        margin:0 auto;
+        width:fit-content;
+        background:#2c1b0e;
+        border-radius:8px;
+        overflow:hidden;
+        transition:gap 0.35s ease;
+      }
+      .aj-grid.solved { gap:0; }
+      .aj-tile {
+        padding:0;
+        border:2px solid rgba(255,255,255,0.45);
+        background:#1e293b;
+        overflow:hidden;
+        display:block;
+        position:relative;
+        cursor:pointer;
+        transition:transform 0.12s ease, border-color 0.2s ease;
+      }
+      .aj-grid.solved .aj-tile { border-width:0; }
+      .aj-tile img { width:100%; height:100%; display:block; pointer-events:none; user-select:none; transition:transform 0.2s ease; }
+      .aj-tile.selected { outline:4px solid #f59e0b; outline-offset:-3px; z-index:4; transform:scale(0.96); }
+      .aj-tile.hinted { outline:4px solid #38bdf8; outline-offset:-3px; z-index:3; animation:ajPulse 0.9s ease-in-out 3; }
+      @keyframes ajPulse { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.22); } }
       .aj-tile.correct-pos { border-color:#14b8a6; }
-      .aj-controls { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+      .aj-tile.correct-pos::after {
+        content:'✓';
+        position:absolute;
+        top:4px;
+        right:5px;
+        width:20px;
+        height:20px;
+        border-radius:999px;
+        background:rgba(15, 118, 110, 0.92);
+        color:#ffffff;
+        font-size:12px;
+        font-weight:800;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        pointer-events:none;
+      }
+      .aj-tile.needs-rot::before {
+        content:'↻';
+        position:absolute;
+        bottom:4px;
+        left:5px;
+        width:22px;
+        height:22px;
+        border-radius:999px;
+        background:rgba(217, 119, 6, 0.9);
+        color:#ffffff;
+        font-size:14px;
+        font-weight:800;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        pointer-events:none;
+        z-index:2;
+      }
+      .aj-grid.solved .aj-tile.correct-pos::after,
+      .aj-grid.solved .aj-tile.needs-rot::before { display:none; }
+      .aj-preview-card {
+        background:#fffdf9;
+        border:2px solid #d5cbb8;
+        border-radius:16px;
+        padding:12px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        gap:8px;
+        box-shadow:0 4px 12px rgba(45,36,24,0.08);
+      }
+      .aj-preview-card.hidden { display:none; }
+      .aj-preview-title { font-size:17px; font-weight:800; color:#4a4035; margin:0; }
+      .aj-preview-img { width:195px; max-width:100%; height:auto; border-radius:10px; border:2px solid #7c6f5e; display:block; }
+      .aj-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      .btn-rot-active { background:#fef0d6 !important; border-color:#d97706 !important; color:#7c3500 !important; }
+      @media (max-width:640px) {
+        .aj-frame { padding:8px; border-radius:14px; }
+        .aj-preview-img { width:155px; }
+        .aj-tile.correct-pos::after, .aj-tile.needs-rot::before { width:16px; height:16px; font-size:10px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -364,12 +455,24 @@
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
         <div id="gameStage">
-      <div id="ajGrid" class="aj-grid"></div>
-      <div id="ajHintBox" style="display:none;text-align:center;margin-bottom:12px;"></div>
-      <div class="aj-controls">
-        <button id="btnAjMode" class="btn btn-secondary" type="button" style="display:none;">מצב: החלפת חלקים</button>
-        <button id="btnAjHint" class="btn btn-secondary" type="button">הצג רמז תמונה</button>
-      </div></div>
+          <div class="aj-stage">
+            <div class="aj-layout">
+              <div class="aj-frame">
+                <div id="ajGrid" class="aj-grid" dir="ltr" role="grid" aria-label="לוח פאזל החיות"></div>
+              </div>
+              <aside id="ajHintBox" class="aj-preview-card" aria-label="תמונת יעד להמחשה">
+                <p id="ajPreviewTitle" class="aj-preview-title">תמונת היעד</p>
+                <img id="ajPreviewImg" class="aj-preview-img" src="" alt="תמונת יעד של החיה" />
+              </aside>
+            </div>
+            <div class="aj-controls">
+              <button id="btnAjMode" class="btn btn-secondary" type="button" style="display:none;">מצב: החלפת חלקים</button>
+              <button id="btnAjHint" class="btn btn-secondary" type="button">👁 הסתר תמונת יעד</button>
+              <button id="btnAjStepHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnAjUndo" class="btn btn-secondary" type="button">↩ בטל מהלך</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -591,99 +694,257 @@
 
       /* Game-specific implementation */
 
-      function drawAnimalPicture(kind) {
-        const c = document.createElement('canvas');
-        c.width = 360; c.height = 360;
-        const ctx = c.getContext('2d');
-        // Sky & grass background
-        const g = ctx.createLinearGradient(0, 0, 0, 360);
-        g.addColorStop(0, '#bae6fd');
-        g.addColorStop(0.7, '#e0f2fe');
-        g.addColorStop(0.71, '#86efac');
-        g.addColorStop(1, '#22c55e');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 360, 360);
-
-        // Sun
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.arc(58, 58, 30, 0, Math.PI * 2); ctx.fill();
-
-        if (kind % 2 === 0) {
-          // Friendly Cat
-          ctx.fillStyle = '#f97316';
-          ctx.strokeStyle = '#7c2d12';
-          ctx.lineWidth = 4;
-          // Body
-          ctx.beginPath(); ctx.ellipse(180, 260, 75, 65, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Ears
-          ctx.beginPath(); ctx.moveTo(115, 130); ctx.lineTo(135, 75); ctx.lineTo(165, 115); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(245, 130); ctx.lineTo(225, 75); ctx.lineTo(195, 115); ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Head
-          ctx.beginPath(); ctx.arc(180, 155, 65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Eyes & Nose
-          ctx.fillStyle = '#111827';
-          ctx.beginPath(); ctx.arc(158, 145, 7, 0, Math.PI * 2); ctx.arc(202, 145, 7, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fb7185';
-          ctx.beginPath(); ctx.moveTo(172, 165); ctx.lineTo(188, 165); ctx.lineTo(180, 176); ctx.closePath(); ctx.fill();
-        } else {
-          // Friendly Owl
-          ctx.fillStyle = '#8b5cf6';
-          ctx.strokeStyle = '#4c1d95';
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.ellipse(180, 200, 88, 105, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#ede9fe';
-          ctx.beginPath(); ctx.ellipse(180, 235, 52, 60, 0, 0, Math.PI * 2); ctx.fill();
-          // Big eyes
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(148, 145, 26, 0, Math.PI * 2); ctx.arc(212, 145, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#111827';
-          ctx.beginPath(); ctx.arc(148, 145, 10, 0, Math.PI * 2); ctx.arc(212, 145, 10, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath(); ctx.moveTo(168, 168); ctx.lineTo(192, 168); ctx.lineTo(180, 190); ctx.closePath(); ctx.fill();
+      const ANIMALS = [
+        {
+          title: 'ינשוף ביער',
+          draw(ctx, W, H) {
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#bae6fd'); bg.addColorStop(0.68, '#e0f2fe'); bg.addColorStop(0.69, '#86efac'); bg.addColorStop(1, '#16a34a');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.16, H * 0.16, Math.min(W, H) * 0.085, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.beginPath(); ctx.arc(W * 0.78, H * 0.16, W * 0.07, 0, Math.PI * 2); ctx.arc(W * 0.85, H * 0.15, W * 0.055, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(0, H * 0.74, W, H * 0.065);
+            ctx.fillStyle = '#15803d';
+            [[0.12, 0.72], [0.88, 0.72], [0.92, 0.82]].forEach(([rx, ry]) => {
+              ctx.beginPath(); ctx.ellipse(W * rx, H * ry, W * 0.06, H * 0.03, -0.3, 0, Math.PI * 2); ctx.fill();
+            });
+            const S = Math.min(W, H), cx = W / 2, cy = H * 0.49;
+            ctx.fillStyle = '#6d28d9';
+            ctx.beginPath(); ctx.moveTo(cx - S * 0.2, cy - S * 0.22); ctx.lineTo(cx - S * 0.27, cy - S * 0.36); ctx.lineTo(cx - S * 0.08, cy - S * 0.27); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(cx + S * 0.2, cy - S * 0.22); ctx.lineTo(cx + S * 0.27, cy - S * 0.36); ctx.lineTo(cx + S * 0.08, cy - S * 0.27); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#5b21b6';
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.23, cy + S * 0.06, S * 0.1, S * 0.2, 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.23, cy + S * 0.06, S * 0.1, S * 0.2, -0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = Math.max(4, S * 0.012);
+            ctx.beginPath(); ctx.ellipse(cx, cy, S * 0.25, S * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ede9fe';
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.09, S * 0.15, S * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = Math.max(3, S * 0.008);
+            for (let r = 0; r < 2; r++) for (let c = -1; c <= 1; c++) {
+              ctx.beginPath(); ctx.arc(cx + c * S * 0.065, cy + S * (0.07 + r * 0.075), S * 0.028, 0.15, Math.PI - 0.15); ctx.stroke();
+            }
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = Math.max(4, S * 0.01);
+            ctx.beginPath(); ctx.arc(cx - S * 0.1, cy - S * 0.11, S * 0.082, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + S * 0.1, cy - S * 0.11, S * 0.082, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#111827';
+            ctx.beginPath(); ctx.arc(cx - S * 0.095, cy - S * 0.11, S * 0.036, 0, Math.PI * 2); ctx.arc(cx + S * 0.095, cy - S * 0.11, S * 0.036, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(cx - S * 0.108, cy - S * 0.125, S * 0.014, 0, Math.PI * 2); ctx.arc(cx + S * 0.082, cy - S * 0.125, S * 0.014, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.moveTo(cx - S * 0.042, cy - S * 0.04); ctx.lineTo(cx + S * 0.042, cy - S * 0.04); ctx.lineTo(cx, cy + S * 0.035); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.08, cy + S * 0.27, S * 0.045, S * 0.022, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.08, cy + S * 0.27, S * 0.045, S * 0.022, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        {
+          title: 'חתול ג׳ינג׳י בגינה',
+          draw(ctx, W, H) {
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#7dd3fc'); bg.addColorStop(0.65, '#fef9c3'); bg.addColorStop(0.66, '#4ade80'); bg.addColorStop(1, '#15803d');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.84, H * 0.16, Math.min(W, H) * 0.085, 0, Math.PI * 2); ctx.fill();
+            const S = Math.min(W, H), cx = W / 2, cy = H * 0.56;
+            ctx.strokeStyle = '#ea580c'; ctx.lineWidth = S * 0.055; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(cx + S * 0.16, cy + S * 0.2); ctx.quadraticCurveTo(cx + S * 0.36, cy + S * 0.14, cx + S * 0.3, cy - S * 0.04); ctx.stroke();
+            ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = Math.max(4, S * 0.011);
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.14, S * 0.22, S * 0.19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffedd5';
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.17, S * 0.12, S * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(cx - S * 0.19, cy - S * 0.14); ctx.lineTo(cx - S * 0.14, cy - S * 0.34); ctx.lineTo(cx - S * 0.04, cy - S * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + S * 0.19, cy - S * 0.14); ctx.lineTo(cx + S * 0.14, cy - S * 0.34); ctx.lineTo(cx + S * 0.04, cy - S * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fda4af';
+            ctx.beginPath(); ctx.moveTo(cx - S * 0.15, cy - S * 0.17); ctx.lineTo(cx - S * 0.13, cy - S * 0.29); ctx.lineTo(cx - S * 0.07, cy - S * 0.21); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(cx + S * 0.15, cy - S * 0.17); ctx.lineTo(cx + S * 0.13, cy - S * 0.29); ctx.lineTo(cx + S * 0.07, cy - S * 0.21); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.arc(cx, cy - S * 0.1, S * 0.19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#c2410c';
+            ctx.fillRect(cx - S * 0.015, cy - S * 0.27, S * 0.03, S * 0.07);
+            ctx.fillRect(cx - S * 0.065, cy - S * 0.25, S * 0.025, S * 0.055);
+            ctx.fillRect(cx + S * 0.04, cy - S * 0.25, S * 0.025, S * 0.055);
+            ctx.fillStyle = '#111827';
+            ctx.beginPath(); ctx.arc(cx - S * 0.07, cy - S * 0.12, S * 0.026, 0, Math.PI * 2); ctx.arc(cx + S * 0.07, cy - S * 0.12, S * 0.026, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(cx - S * 0.078, cy - S * 0.128, S * 0.009, 0, Math.PI * 2); ctx.arc(cx + S * 0.062, cy - S * 0.128, S * 0.009, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath(); ctx.moveTo(cx - S * 0.028, cy - S * 0.07); ctx.lineTo(cx + S * 0.028, cy - S * 0.07); ctx.lineTo(cx, cy - S * 0.035); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = Math.max(3, S * 0.008);
+            ctx.beginPath(); ctx.arc(cx - S * 0.028, cy - S * 0.03, S * 0.028, 0, Math.PI * 0.85); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + S * 0.028, cy - S * 0.03, S * 0.028, Math.PI * 0.15, Math.PI); ctx.stroke();
+            [-1, 1].forEach(dir => {
+              [-0.08, -0.05, -0.02].forEach((dy, idx) => {
+                ctx.beginPath(); ctx.moveTo(cx + dir * S * 0.11, cy + S * dy); ctx.lineTo(cx + dir * S * 0.25, cy + S * (dy + (idx - 1) * 0.02)); ctx.stroke();
+              });
+            });
+            [[0.16, 0.82, '#f43f5e'], [0.82, 0.86, '#a855f7'], [0.24, 0.9, '#facc15']].forEach(([rx, ry, col]) => {
+              ctx.fillStyle = col; ctx.beginPath(); ctx.arc(W * rx, H * ry, S * 0.028, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(W * rx, H * ry, S * 0.011, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+        },
+        {
+          title: 'כלבלב שמח בפארק',
+          draw(ctx, W, H) {
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#93c5fd'); bg.addColorStop(0.62, '#dbeafe'); bg.addColorStop(0.63, '#86efac'); bg.addColorStop(1, '#22c55e');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+            const S = Math.min(W, H), cx = W / 2, cy = H * 0.54;
+            ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(4, S * 0.011);
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.16, S * 0.23, S * 0.19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - S * 0.14, cy + S * 0.02, S * 0.28, S * 0.045);
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cx, cy + S * 0.075, S * 0.028, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.21, cy - S * 0.07, S * 0.075, S * 0.15, 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.21, cy - S * 0.07, S * 0.075, S * 0.15, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.arc(cx, cy - S * 0.12, S * 0.19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath(); ctx.ellipse(cx, cy - S * 0.05, S * 0.1, S * 0.075, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.008, S * 0.032, S * 0.042, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#111827';
+            ctx.beginPath(); ctx.arc(cx - S * 0.075, cy - S * 0.15, S * 0.027, 0, Math.PI * 2); ctx.arc(cx + S * 0.075, cy - S * 0.15, S * 0.027, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx, cy - S * 0.08, S * 0.04, S * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(W * 0.2, H * 0.83, S * 0.065, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.2, H * 0.83, S * 0.025, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        {
+          title: 'פילון בסוואנה',
+          draw(ctx, W, H) {
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#fed7aa'); bg.addColorStop(0.62, '#fef08a'); bg.addColorStop(0.63, '#a3e635'); bg.addColorStop(1, '#65a30d');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(W * 0.82, H * 0.18, Math.min(W, H) * 0.095, 0, Math.PI * 2); ctx.fill();
+            const S = Math.min(W, H), cx = W / 2, cy = H * 0.54;
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(4, S * 0.011);
+            ctx.fillStyle = '#60a5fa';
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.24, cy - S * 0.09, S * 0.14, S * 0.19, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.24, cy - S * 0.09, S * 0.14, S * 0.19, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f9a8d4';
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.24, cy - S * 0.09, S * 0.085, S * 0.125, -0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.24, cy - S * 0.09, S * 0.085, S * 0.125, 0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.15, S * 0.23, S * 0.18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillRect(cx - S * 0.16, cy + S * 0.22, S * 0.095, S * 0.14); ctx.strokeRect(cx - S * 0.16, cy + S * 0.22, S * 0.095, S * 0.14);
+            ctx.fillRect(cx + S * 0.065, cy + S * 0.22, S * 0.095, S * 0.14); ctx.strokeRect(cx + S * 0.065, cy + S * 0.22, S * 0.095, S * 0.14);
+            ctx.fillStyle = '#60a5fa';
+            ctx.beginPath(); ctx.arc(cx, cy - S * 0.09, S * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = S * 0.075; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(cx, cy - S * 0.03); ctx.quadraticCurveTo(cx, cy + S * 0.14, cx + S * 0.11, cy + S * 0.11); ctx.stroke();
+            ctx.fillStyle = '#111827';
+            ctx.beginPath(); ctx.arc(cx - S * 0.075, cy - S * 0.13, S * 0.025, 0, Math.PI * 2); ctx.arc(cx + S * 0.075, cy - S * 0.13, S * 0.025, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(cx - S * 0.082, cy - S * 0.138, S * 0.009, 0, Math.PI * 2); ctx.arc(cx + S * 0.068, cy - S * 0.138, S * 0.009, 0, Math.PI * 2); ctx.fill();
+          }
+        },
+        {
+          title: 'פרפר צבעוני על פרח',
+          draw(ctx, W, H) {
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#a5f3fc'); bg.addColorStop(0.7, '#ecfeff'); bg.addColorStop(1, '#bbf7d0');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+            const S = Math.min(W, H), cx = W / 2, cy = H * 0.44;
+            ctx.strokeStyle = '#15803d'; ctx.lineWidth = S * 0.03;
+            ctx.beginPath(); ctx.moveTo(cx, H * 0.72); ctx.lineTo(cx, H); ctx.stroke();
+            ctx.fillStyle = '#f472b6';
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * S * 0.12, H * 0.76 + Math.sin(a) * S * 0.08, S * 0.075, S * 0.05, a, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cx, H * 0.76, S * 0.065, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(4, S * 0.011);
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.2, cy - S * 0.07, S * 0.19, S * 0.14, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.2, cy - S * 0.07, S * 0.19, S * 0.14, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.ellipse(cx - S * 0.15, cy + S * 0.12, S * 0.13, S * 0.11, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(cx + S * 0.15, cy + S * 0.12, S * 0.13, S * 0.11, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(cx - S * 0.22, cy - S * 0.08, S * 0.055, 0, Math.PI * 2); ctx.arc(cx + S * 0.22, cy - S * 0.08, S * 0.055, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ec4899';
+            ctx.beginPath(); ctx.arc(cx - S * 0.15, cy + S * 0.12, S * 0.04, 0, Math.PI * 2); ctx.arc(cx + S * 0.15, cy + S * 0.12, S * 0.04, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.03, S * 0.038, S * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy - S * 0.15, S * 0.048, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(3, S * 0.008);
+            ctx.beginPath(); ctx.moveTo(cx - S * 0.02, cy - S * 0.19); ctx.quadraticCurveTo(cx - S * 0.09, cy - S * 0.3, cx - S * 0.12, cy - S * 0.27); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + S * 0.02, cy - S * 0.19); ctx.quadraticCurveTo(cx + S * 0.09, cy - S * 0.3, cx + S * 0.12, cy - S * 0.27); ctx.stroke();
+          }
         }
-        return c;
+      ];
+
+      function drawAnimalPicture(level, cols, rows) {
+        const tileSrcPx = 150;
+        const c = document.createElement('canvas');
+        c.width = cols * tileSrcPx;
+        c.height = rows * tileSrcPx;
+        const animal = ANIMALS[(level - 1) % ANIMALS.length];
+        animal.draw(c.getContext('2d'), c.width, c.height);
+        return { canvas: c, tileSrcPx, title: animal.title };
       }
 
       const gridEl = document.getElementById('ajGrid');
       const hintBox = document.getElementById('ajHintBox');
+      const previewTitle = document.getElementById('ajPreviewTitle');
+      const previewImg = document.getElementById('ajPreviewImg');
       const btnMode = document.getElementById('btnAjMode');
       const btnHint = document.getElementById('btnAjHint');
+      const btnStepHint = document.getElementById('btnAjStepHint');
+      const btnUndo = document.getElementById('btnAjUndo');
 
       const game = {
         id: GAME_ID,
         skills: GAME_SKILLS,
         level: 1,
         config: LEVEL_CONFIGS[1],
-        pieces: [], // { correctIdx, dataUrl, rot }
+        pieces: [],
+        undoStack: [],
         selectedSlot: -1,
+        hintSlots: [],
         rotateMode: false,
+        showPreview: true,
+        animalTitle: '',
         moves: 0,
         solved: false,
         fullDataUrl: '',
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
-          const src = drawAnimalPicture(this.level);
-          this.fullDataUrl = src.toDataURL();
           const { cols, rows, rotate } = this.config;
-          const pw = Math.floor(360 / cols);
-          const ph = Math.floor(360 / rows);
+          const { canvas: src, tileSrcPx, title } = drawAnimalPicture(this.level, cols, rows);
+          this.animalTitle = title;
+          this.fullDataUrl = src.toDataURL('image/png');
+          previewImg.src = this.fullDataUrl;
+          previewTitle.textContent = 'תמונת היעד: ' + title;
 
           const ordered = [];
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const tileCanvas = document.createElement('canvas');
-              tileCanvas.width = pw; tileCanvas.height = ph;
-              tileCanvas.getContext('2d').drawImage(src, c * pw, r * ph, pw, ph, 0, 0, pw, ph);
+              tileCanvas.width = tileSrcPx;
+              tileCanvas.height = tileSrcPx;
+              tileCanvas.getContext('2d').drawImage(src, c * tileSrcPx, r * tileSrcPx, tileSrcPx, tileSrcPx, 0, 0, tileSrcPx, tileSrcPx);
               ordered.push({
                 correctIdx: r * cols + c,
-                dataUrl: tileCanvas.toDataURL(),
-                rot: rotate ? [0, 90, 180, 270][randomInt(0, 3)] : 0,
-                w: pw, h: ph
+                dataUrl: tileCanvas.toDataURL('image/png'),
+                rot: rotate ? [0, 90, 180, 270][randomInt(0, 3)] : 0
               });
             }
           }
@@ -691,94 +952,203 @@
           if (this.pieces.every((p, i) => p.correctIdx === i && p.rot === 0)) {
             const tmp = this.pieces[0]; this.pieces[0] = this.pieces[1]; this.pieces[1] = tmp;
           }
+          this.undoStack = [];
           this.selectedSlot = -1;
+          this.hintSlots = [];
           this.rotateMode = false;
+          this.showPreview = true;
           this.moves = 0;
           this.solved = false;
           this.reactionTimes = [];
           this.isPaused = false;
-          hintBox.style.display = 'none';
-          hintBox.innerHTML = '<img src="' + this.fullDataUrl + '" alt="תמונת יעד" style="width:160px;border:2px solid #475569;border-radius:10px;" />';
           this.render();
         },
 
         start() {
           this.lastMoveAt = performance.now();
-          setStatus('החליפו בין חלקים כדי להרכיב את תמונת החיה!');
+          setStatus('החליפו בין חלקים (בלחיצה או בגרירה) כדי להרכיב את "' + this.animalTitle + '".');
         },
 
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
+
+        checkSolved() {
+          if (this.pieces.every((p, i) => p.correctIdx === i && p.rot === 0)) {
+            this.solved = true;
+            setStatus('✓ כל הכבוד! הרכבתם את "' + this.animalTitle + '" במלואה ב-' + this.moves + ' מהלכים!', 'ok');
+            this.render();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'הפאזל "' + this.animalTitle + '" הושלם ב-' + this.moves + ' מהלכים');
+            }, 950);
+          }
+        },
+
+        swapSlots(idxA, idxB) {
+          if (idxA === idxB || idxA < 0 || idxB < 0 || idxA >= this.pieces.length || idxB >= this.pieces.length) return;
+          this.undoStack.push({ type: 'swap', a: idxA, b: idxB });
+          const tmp = this.pieces[idxA];
+          this.pieces[idxA] = this.pieces[idxB];
+          this.pieces[idxB] = tmp;
+          this.moves += 1;
+          this.selectedSlot = -1;
+          this.hintSlots = [];
+          this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
+          this.lastMoveAt = performance.now();
+          this.render();
+          this.checkSolved();
+        },
 
         render() {
           const rightCount = this.pieces.filter((p, i) => p.correctIdx === i && p.rot === 0).length;
           setHud(['רמה: ' + this.level, 'במקום הנכון: ' + rightCount + ' / ' + this.pieces.length, 'מהלכים: ' + this.moves]);
-          btnMode.style.display = this.config.rotate ? 'inline-flex' : 'none';
-          btnMode.textContent = this.rotateMode ? 'מצב: סיבוב חלק (90°)' : 'מצב: החלפת חלקים';
 
-          const availW = Math.max(220, (gridEl.parentElement ? gridEl.parentElement.clientWidth : 360) - 20);
-          const tilePx = Math.min(76, Math.max(36, Math.floor((Math.min(360, availW) - (this.config.cols - 1) * 3) / this.config.cols)));
+          const canAct = !this.solved && !this.isPaused;
+          hintBox.classList.toggle('hidden', !this.showPreview);
+          btnHint.textContent = this.showPreview ? '👁 הסתר תמונת יעד' : '👁 הצג תמונת יעד';
+          btnMode.style.display = this.config.rotate ? 'inline-flex' : 'none';
+          btnMode.textContent = this.rotateMode ? '🔄 מצב: סיבוב חלק (90°)' : '⇄ מצב: החלפת חלקים';
+          btnMode.classList.toggle('btn-rot-active', this.rotateMode);
+          btnMode.disabled = !canAct;
+          btnStepHint.disabled = !canAct;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+
+          const stageW = Math.max(260, (dom.gameStage ? dom.gameStage.clientWidth : 640));
+          const maxBoardW = stageW < 520 ? Math.min(340, stageW - 28) : Math.min(480, stageW - (this.showPreview ? 260 : 40));
+          const gapPx = this.solved ? 0 : 3;
+          const tilePx = Math.max(46, Math.floor((maxBoardW - (this.config.cols - 1) * gapPx) / this.config.cols));
+
+          gridEl.classList.toggle('solved', this.solved);
           gridEl.style.gridTemplateColumns = 'repeat(' + this.config.cols + ', ' + tilePx + 'px)';
           gridEl.innerHTML = '';
+
           this.pieces.forEach((p, idx) => {
+            const isExact = p.correctIdx === idx && p.rot === 0;
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'aj-tile' + (this.selectedSlot === idx ? ' selected' : '') + (p.correctIdx === idx && p.rot === 0 ? ' correct-pos' : '');
+            b.dataset.idx = String(idx);
+            b.dataset.correct = String(p.correctIdx);
+            b.dataset.rot = String(p.rot);
+            b.className = 'aj-tile'
+              + (this.selectedSlot === idx ? ' selected' : '')
+              + (this.hintSlots.includes(idx) ? ' hinted' : '')
+              + (isExact ? ' correct-pos' : '')
+              + (this.config.rotate && p.rot !== 0 ? ' needs-rot' : '');
             b.style.width = tilePx + 'px';
             b.style.height = tilePx + 'px';
-            b.innerHTML = '<img src="' + p.dataUrl + '" alt="חלק ' + (idx + 1) + '" style="width:100%;height:100%;display:block;transform:rotate(' + p.rot + 'deg);" />';
-            b.disabled = this.solved || this.isPaused;
+            b.draggable = canAct && !this.rotateMode;
+            b.innerHTML = '<img src="' + p.dataUrl + '" alt="חלק ' + (idx + 1) + '" style="transform:rotate(' + p.rot + 'deg);" />';
+            b.setAttribute('aria-label', 'משבצת ' + (idx + 1) + (isExact ? ' — במקום הנכון' : (p.rot !== 0 ? ' — מסובב ' + p.rot + ' מעלות' : '')));
+            b.disabled = !canAct;
             b.addEventListener('click', () => this.onInput({ type: 'tap_slot', idx }));
+            b.addEventListener('dragstart', (ev) => {
+              if (!canAct || this.rotateMode) return;
+              ev.dataTransfer.setData('text/plain', String(idx));
+              this.selectedSlot = idx;
+            });
+            b.addEventListener('dragover', (ev) => { if (canAct && !this.rotateMode) ev.preventDefault(); });
+            b.addEventListener('drop', (ev) => {
+              if (!canAct || this.rotateMode) return;
+              ev.preventDefault();
+              const fromIdx = Number(ev.dataTransfer.getData('text/plain'));
+              if (!Number.isNaN(fromIdx) && fromIdx !== idx) {
+                this.swapSlots(fromIdx, idx);
+              }
+            });
             gridEl.appendChild(b);
           });
         },
 
         onInput(event) {
-          if (!event || this.solved || this.isPaused) return;
-          if (event.type === 'toggle_mode' && this.config.rotate) {
-            this.rotateMode = !this.rotateMode;
-            this.selectedSlot = -1;
+          if (!event || this.isPaused) return;
+          if (event.type === 'toggle_hint') {
+            this.showPreview = !this.showPreview;
             this.render();
             return;
           }
-          if (event.type === 'toggle_hint') {
-            hintBox.style.display = hintBox.style.display === 'none' ? 'block' : 'none';
+          if (this.solved) return;
+
+          if (event.type === 'toggle_mode' && this.config.rotate) {
+            this.rotateMode = !this.rotateMode;
+            this.selectedSlot = -1;
+            this.hintSlots = [];
+            setStatus(this.rotateMode ? 'מצב סיבוב: לחצו על חלק כדי לסובב אותו ב-90 מעלות.' : 'מצב החלפה: לחצו על שני חלקים כדי להחליף ביניהם.');
+            this.render();
             return;
           }
-          if (event.type !== 'tap_slot') return;
 
-          const now = performance.now();
-          this.reactionTimes.push(Math.max(150, now - this.lastMoveAt));
-          this.lastMoveAt = now;
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const last = this.undoStack.pop();
+            if (last.type === 'swap') {
+              const tmp = this.pieces[last.a];
+              this.pieces[last.a] = this.pieces[last.b];
+              this.pieces[last.b] = tmp;
+            } else if (last.type === 'rot') {
+              this.pieces[last.idx].rot = (this.pieces[last.idx].rot + 270) % 360;
+            }
+            this.moves = Math.max(0, this.moves - 1);
+            this.selectedSlot = -1;
+            this.hintSlots = [];
+            setStatus('המהלך האחרון בוטל.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'step_hint') {
+            const wrongPos = this.pieces.findIndex((p, i) => p.correctIdx !== i);
+            if (wrongPos >= 0) {
+              this.hintSlots = [wrongPos, this.pieces[wrongPos].correctIdx];
+              this.selectedSlot = -1;
+              setStatus('רמז: החליפו בין שני החלקים המסומנים בכחול.', 'ok');
+            } else {
+              const wrongRot = this.pieces.findIndex(p => p.rot !== 0);
+              if (wrongRot >= 0) {
+                this.hintSlots = [wrongRot];
+                this.selectedSlot = -1;
+                setStatus('רמז: עברו למצב סיבוב וסובבו את החלק המסומן בכחול.', 'ok');
+              }
+            }
+            this.render();
+            return;
+          }
+
+          if (event.type !== 'tap_slot') return;
+          this.hintSlots = [];
 
           if (this.rotateMode) {
+            this.undoStack.push({ type: 'rot', idx: event.idx });
             this.pieces[event.idx].rot = (this.pieces[event.idx].rot + 90) % 360;
             this.moves += 1;
+            this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
+            this.lastMoveAt = performance.now();
+            this.render();
+            this.checkSolved();
           } else {
             if (this.selectedSlot === -1) {
               this.selectedSlot = event.idx;
+              setStatus('בחרתם חלק — כעת לחצו על חלק שני כדי להחליף ביניהם.');
               this.render();
               return;
             }
-            if (this.selectedSlot !== event.idx) {
-              const tmp = this.pieces[this.selectedSlot];
-              this.pieces[this.selectedSlot] = this.pieces[event.idx];
-              this.pieces[event.idx] = tmp;
-              this.moves += 1;
+            if (this.selectedSlot === event.idx) {
+              this.selectedSlot = -1;
+              this.render();
+              return;
             }
-            this.selectedSlot = -1;
-          }
-          this.render();
-
-          if (this.pieces.every((p, i) => p.correctIdx === i && p.rot === 0)) {
-            this.solved = true;
-            setStatus('✓ כל הכבוד! הרכבתם את הפאזל במלואו!', 'ok');
-            setTimeout(() => completeSession(this), 850);
+            this.swapSlots(this.selectedSlot, event.idx);
           }
         },
 
         getResult() {
-          const par = this.pieces.length;
+          const par = this.pieces.length + (this.config.rotate ? this.pieces.length : 0);
           const accuracy = this.solved ? Math.min(100, Math.max(60, Math.round((par / Math.max(par, this.moves)) * 100))) : 50;
           const avgReactionMs = this.reactionTimes.length > 0
             ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
@@ -790,6 +1160,9 @@
 
       btnMode.addEventListener('click', () => game.onInput({ type: 'toggle_mode' }));
       btnHint.addEventListener('click', () => game.onInput({ type: 'toggle_hint' }));
+      btnStepHint.addEventListener('click', () => game.onInput({ type: 'step_hint' }));
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      window.addEventListener('resize', () => { if (dom.screenPlay.classList.contains('active') && game.pieces.length) game.render(); });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

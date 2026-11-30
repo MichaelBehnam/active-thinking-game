@@ -295,16 +295,149 @@
       .game-title { font-size: 24px; }
     }
 
-      .tc-board { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:16px; }
-      .tc-sq { min-height:84px; min-width:0; border:2px solid #64748b; border-radius:12px; background:#ffffff; padding:8px; display:flex; flex-direction:column; justify-content:space-between; font-size:17px; font-weight:700; word-break:break-word; }
-      @media (max-width: 640px) {
-        .tc-board { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:12px; }
-        .tc-sq { min-height:70px; padding:7px; font-size:15px; }
+      .tc-stage { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .tc-board {
+        display:grid;
+        grid-template-columns:repeat(5, minmax(0, 1fr));
+        grid-template-rows:repeat(5, minmax(92px, auto));
+        gap:8px;
+        width:100%;
+        max-width:940px;
+        padding:12px;
+        background:linear-gradient(145deg, #d7e8dc, #c4decb);
+        border:4px solid #2b4a3c;
+        border-radius:18px;
+        box-shadow:0 10px 24px rgba(31,26,20,0.16);
+        direction:ltr;
       }
-      .tc-sq.here { border-color:#1d4ed8; border-width:4px; background:#dbeafe; }
-      .tc-sq.owned { border-color:#0f766e; background:#f0fdfa; }
-      .tc-challenge { border:3px solid #6d28d9; border-radius:14px; background:#ede9fe; padding:16px; margin-bottom:14px; display:none; flex-direction:column; gap:10px; }
+      .tc-sq {
+        position:relative;
+        min-height:92px;
+        min-width:0;
+        border:2px solid #7c6f5e;
+        border-radius:12px;
+        background:#fffdf9;
+        padding:0;
+        overflow:hidden;
+        display:flex;
+        flex-direction:column;
+        justify-content:space-between;
+        font-size:16px;
+        font-weight:700;
+        word-break:break-word;
+        direction:rtl;
+        text-align:center;
+        box-shadow:0 3px 6px rgba(0,0,0,0.08);
+        transition:transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .tc-sq-bar {
+        height:12px;
+        width:100%;
+        background:#94a3b8;
+        flex-shrink:0;
+      }
+      .tc-sq-body {
+        padding:6px 6px 8px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:space-between;
+        gap:4px;
+        flex:1;
+      }
+      .tc-sq-num {
+        position:absolute;
+        top:14px;
+        left:6px;
+        font-size:11px;
+        font-weight:800;
+        color:#64748b;
+      }
+      .tc-sq-name { font-size:16px; font-weight:800; color:#1f1a14; line-height:1.2; }
+      .tc-sq-sub { font-size:14px; font-weight:700; color:#4a4035; }
+      .tc-sq.here {
+        border-color:#1d4ed8;
+        border-width:4px;
+        background:#eff6ff;
+        box-shadow:0 0 0 4px rgba(29,78,216,0.28), 0 6px 14px rgba(29,78,216,0.22);
+        transform:scale(1.03);
+        z-index:4;
+      }
+      .tc-sq.owned { border-color:#0f766e; background:#ecfdf5; }
+      .tc-sq.owned .tc-sq-sub { color:#0f766e; }
+      .tc-car-badge {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        background:#1d4ed8;
+        color:#ffffff;
+        border-radius:999px;
+        padding:2px 8px;
+        font-size:14px;
+        font-weight:800;
+      }
+      .tc-center {
+        grid-column:2 / 5;
+        grid-row:2 / 5;
+        background:#fffdf9;
+        border:3px solid #2b4a3c;
+        border-radius:16px;
+        padding:16px;
+        direction:rtl;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:12px;
+        box-shadow:inset 0 2px 10px rgba(31,26,20,0.06);
+      }
+      .tc-center-title { margin:0; font-size:22px; font-weight:800; color:#1b4965; }
+      .tc-die-row { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+      .tc-die {
+        width:52px;
+        height:52px;
+        border-radius:12px;
+        background:linear-gradient(145deg, #ffffff, #f3ede1);
+        border:2px solid #78350f;
+        box-shadow:0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.16);
+        display:grid;
+        grid-template-columns:repeat(3, 1fr);
+        grid-template-rows:repeat(3, 1fr);
+        padding:6px;
+        gap:2px;
+        direction:ltr;
+      }
+      .tc-pip { width:8px; height:8px; border-radius:50%; background:#1f1a14; margin:auto; }
+      .tc-challenge {
+        width:100%;
+        border:3px solid #6d28d9;
+        border-radius:14px;
+        background:#f5f3ff;
+        padding:14px;
+        display:none;
+        flex-direction:column;
+        align-items:center;
+        gap:12px;
+        text-align:center;
+      }
       .tc-challenge.active { display:flex; }
+      .tc-q { font-size:21px; font-weight:800; color:#1f1a14; line-height:1.4; }
+      .ltr-math { direction:ltr; unicode-bidi:isolate; display:inline-block; font-weight:800; color:#1b4965; padding:0 4px; }
+      .tc-opts { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%; }
+      .tc-opts .btn { min-width:86px; }
+      .tc-controls { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%; }
+      @media (max-width: 720px) {
+        .tc-board {
+          display:grid;
+          grid-template-columns:repeat(2, minmax(0, 1fr));
+          grid-template-rows:auto;
+          gap:6px;
+          padding:8px;
+          direction:rtl;
+        }
+        .tc-sq { grid-column:auto !important; grid-row:auto !important; min-height:76px; }
+        .tc-center { grid-column:1 / -1 !important; grid-row:auto !important; order:-1; padding:12px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -369,14 +502,26 @@
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
         <div id="gameStage">
-      <div id="tcBoard" class="tc-board"></div>
-      <div id="tcChallenge" class="tc-challenge">
-        <div id="tcQ" style="font-size:22px;font-weight:800;"></div>
-        <div id="tcOpts" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
-      </div>
-      <div style="text-align:center;">
-        <button id="btnTcRoll" class="btn btn-primary" type="button">הטל קובייה 🎲</button>
-      </div></div>
+          <div class="tc-stage">
+            <div id="tcBoard" class="tc-board" aria-label="לוח עיר החשיבה">
+              <div class="tc-center">
+                <h3 class="tc-center-title">🏙️ מרכז עיר החשיבה</h3>
+                <div class="tc-die-row">
+                  <button id="btnTcRoll" class="btn btn-primary" type="button">🎲 הטל קובייה</button>
+                  <div id="tcDie" class="tc-die" aria-label="קובייה"></div>
+                </div>
+                <div id="tcChallenge" class="tc-challenge" role="region" aria-label="אתגר חשיבה">
+                  <div id="tcQ" class="tc-q"></div>
+                  <div id="tcOpts" class="tc-opts"></div>
+                </div>
+              </div>
+            </div>
+            <div class="tc-controls">
+              <button id="btnTcNew" class="btn btn-secondary" type="button">🔄 משחק חדש</button>
+              <button id="btnTcFinish" class="btn btn-warn" type="button">סיים משחק</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -598,49 +743,104 @@
 
       /* Game-specific implementation */
 
-      const STREETS = [
-        { name:'כיכר הזינוק', type:'start', price:0 },
-        { name:'רחוב האלון', type:'prop', price:60 },
-        { name:'שדרות המדע', type:'prop', price:70 },
-        { name:'תחנת בונוס', type:'bonus', price:0 },
-        { name:'סמטת הספר', type:'prop', price:75 },
-        { name:'גן הוורדים', type:'prop', price:80 },
-        { name:'אתגר מהיר', type:'bonus', price:0 },
-        { name:'כיכר השעון', type:'prop', price:90 },
-        { name:'רחוב התמר', type:'prop', price:85 },
-        { name:'שדרת הים', type:'prop', price:95 },
-        { name:'תחנת בונוס', type:'bonus', price:0 },
-        { name:'מגדל התצפית', type:'prop', price:100 },
-        { name:'רחוב הדקל', type:'prop', price:90 },
-        { name:'גשר האור', type:'prop', price:105 },
-        { name:'אתגר חשיבה', type:'bonus', price:0 },
-        { name:'פארק העיר', type:'prop', price:110 }
+      // 16 perimeter squares mapped clockwise on a 5x5 Monopoly board (gridRow, gridCol are 1-based)
+      const PERIMETER_COORDS = [
+        [1, 1], [1, 2], [1, 3], [1, 4], [1, 5],
+        [2, 5], [3, 5], [4, 5],
+        [5, 5], [5, 4], [5, 3], [5, 2], [5, 1],
+        [4, 1], [3, 1], [2, 1]
       ];
+
+      const STREETS = [
+        { name:'כיכר הזינוק', type:'start', price:0,   color:'#d97706' },
+        { name:'רחוב האלון',  type:'prop',  price:60,  color:'#2563eb' },
+        { name:'שדרות המדע',  type:'prop',  price:70,  color:'#2563eb' },
+        { name:'תחנת בונוס',  type:'bonus', price:0,   color:'#7c3aed' },
+        { name:'סמטת הספר',   type:'prop',  price:75,  color:'#0f766e' },
+        { name:'גן הוורדים',  type:'prop',  price:80,  color:'#0f766e' },
+        { name:'אתגר מהיר',   type:'bonus', price:0,   color:'#7c3aed' },
+        { name:'כיכר השעון',  type:'prop',  price:90,  color:'#c2410c' },
+        { name:'רחוב התמר',   type:'prop',  price:85,  color:'#c2410c' },
+        { name:'שדרת הים',    type:'prop',  price:95,  color:'#0284c7' },
+        { name:'תחנת בונוס',  type:'bonus', price:0,   color:'#7c3aed' },
+        { name:'מגדל התצפית', type:'prop',  price:100, color:'#0284c7' },
+        { name:'רחוב הדקל',   type:'prop',  price:90,  color:'#be123c' },
+        { name:'גשר האור',    type:'prop',  price:105, color:'#be123c' },
+        { name:'אתגר חשיבה',  type:'bonus', price:0,   color:'#7c3aed' },
+        { name:'פארק העיר',   type:'prop',  price:110, color:'#15803d' }
+      ];
+
+      const PIP_MAP = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+
+      function buildUniqueOptions(ans, deltas) {
+        const set = new Set([ans]);
+        for (const d of deltas) {
+          if (set.size >= 4) break;
+          const cand = ans + d;
+          if (cand > 0) set.add(cand);
+        }
+        let extra = 1;
+        while (set.size < 4) {
+          set.add(ans + extra);
+          extra++;
+        }
+        return shuffleArray([...set]).map(String);
+      }
 
       function makeMiniChallenge(diff) {
         if (diff === 1) {
           const a = randomInt(6, 18), b = randomInt(4, 15);
           const ans = a + b;
-          const opts = shuffleArray([ans, ans + 2, ans - 1, ans + 5]);
-          return { q: 'כמה הם ' + a + ' + ' + b + '?', opts: opts.map(String), ans: String(ans) };
+          return {
+            qHtml: 'כמה הם <span class="ltr-math">' + a + ' + ' + b + ' = ?</span>',
+            opts: buildUniqueOptions(ans, [2, -1, 5, -3, 4]),
+            ans: String(ans)
+          };
         } else if (diff === 2) {
           const start = randomInt(3, 9), step = randomInt(3, 6);
           const ans = start + step * 3;
-          const opts = shuffleArray([ans, ans + step, ans - 2, ans + 3]);
-          return { q: 'מה המספר הבא בסדרה: ' + start + ', ' + (start + step) + ', ' + (start + step * 2) + ', ?', opts: opts.map(String), ans: String(ans) };
+          return {
+            qHtml: 'מה המספר הבא בסדרה: <span class="ltr-math">' + start + ', ' + (start + step) + ', ' + (start + step * 2) + ', ?</span>',
+            opts: buildUniqueOptions(ans, [step, -2, 4, -step, 2]),
+            ans: String(ans)
+          };
         } else {
           const a = randomInt(4, 9), b = randomInt(5, 9), c = randomInt(3, 12);
           const ans = a * b + c;
-          const opts = shuffleArray([ans, ans + 4, ans - 3, ans + 7]);
-          return { q: 'פתרו: ' + a + ' × ' + b + ' + ' + c + ' = ?', opts: opts.map(String), ans: String(ans) };
+          return {
+            qHtml: 'פתרו: <span class="ltr-math">' + a + ' × ' + b + ' + ' + c + ' = ?</span>',
+            opts: buildUniqueOptions(ans, [4, -3, 7, -5, 6]),
+            ans: String(ans)
+          };
         }
       }
 
       const boardEl = document.getElementById('tcBoard');
+      const centerEl = boardEl.querySelector('.tc-center');
+      const dieEl = document.getElementById('tcDie');
       const chalEl = document.getElementById('tcChallenge');
       const qEl = document.getElementById('tcQ');
       const optsEl = document.getElementById('tcOpts');
       const btnRoll = document.getElementById('btnTcRoll');
+      const btnNew = document.getElementById('btnTcNew');
+      const btnFinish = document.getElementById('btnTcFinish');
+
+      function renderDie(val) {
+        const pips = PIP_MAP[val] || PIP_MAP[1];
+        let html = '';
+        for (let i = 0; i < 9; i++) {
+          html += pips.includes(i) ? '<span class="tc-pip"></span>' : '<span></span>';
+        }
+        dieEl.innerHTML = html;
+        dieEl.setAttribute('aria-label', val ? ('תוצאת קובייה: ' + val) : 'קובייה מוכנה');
+      }
 
       const game = {
         id: GAME_ID,
@@ -649,97 +849,175 @@
         config: LEVEL_CONFIGS[1],
         squares: [],
         pos: 0,
+        lastRoll: 1,
         cash: 300,
         turns: 0,
         challengesSolved: 0,
         challengesTotal: 0,
         pendingAction: null,
+        ended: false,
         reactionTimes: [],
         qAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
           this.squares = STREETS.map(s => ({ ...s, owned: false }));
           this.pos = 0;
+          this.lastRoll = 1;
           this.cash = this.config.startCash;
           this.turns = 0;
           this.challengesSolved = 0;
           this.challengesTotal = 0;
           this.pendingAction = null;
+          this.ended = false;
           this.reactionTimes = [];
           this.isPaused = false;
           this.render();
         },
 
-        start() { setStatus('הטילו קובייה כדי לטייל בעיר החשיבה!'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.qAt = performance.now(); },
+        start() {
+          setStatus('הטילו קובייה כדי לטייל ברחובות עיר החשיבה ולרכוש נכסים!');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.qAt = performance.now();
+          this.render();
+        },
 
         render() {
           const ownedCount = this.squares.filter(s => s.owned).length;
-          setHud(['רמה: ' + this.level, 'הון: ₪' + this.cash, 'נכסים: ' + ownedCount + ' / ' + this.config.targetProps, 'תורות: ' + this.turns + ' / ' + this.config.maxTurns]);
-          btnRoll.disabled = Boolean(this.pendingAction) || this.isPaused;
-          chalEl.classList.toggle('active', Boolean(this.pendingAction));
+          setHud([
+            'רמה: ' + this.level,
+            'הון: ₪' + this.cash,
+            'נכסים: ' + ownedCount + ' / ' + this.config.targetProps,
+            'תורות: ' + this.turns + ' / ' + this.config.maxTurns
+          ]);
+          renderDie(this.lastRoll);
 
-          boardEl.innerHTML = '';
+          const canAct = !this.ended && !this.isPaused;
+          btnRoll.disabled = Boolean(this.pendingAction) || !canAct;
+          btnNew.disabled = this.isPaused;
+          btnFinish.disabled = this.isPaused || this.ended;
+          chalEl.classList.toggle('active', Boolean(this.pendingAction));
+          optsEl.querySelectorAll('button').forEach(b => { b.disabled = !canAct; });
+
+          // Remove previous squares while keeping .tc-center intact
+          boardEl.querySelectorAll('.tc-sq').forEach(el => el.remove());
+
           this.squares.forEach((sq, i) => {
+            const [gr, gc] = PERIMETER_COORDS[i];
             const d = document.createElement('div');
+            d.dataset.sq = String(i);
             d.className = 'tc-sq' + (this.pos === i ? ' here' : '') + (sq.owned ? ' owned' : '');
-            d.innerHTML = '<div>' + (this.pos === i ? '🚗 ' : '') + sq.name + '</div>' +
-              '<div style="font-size:15px;color:#374151;">' + (sq.type === 'prop' ? (sq.owned ? 'בבעלותך ✓' : 'מחיר: ₪' + sq.price) : (sq.type === 'start' ? 'התחלה (+₪50)' : 'בונוס אתגר')) + '</div>';
+            d.style.gridRow = String(gr);
+            d.style.gridColumn = String(gc);
+
+            const subText = sq.type === 'prop'
+              ? (sq.owned ? '🏠 בבעלותך ✓' : 'מחיר: ₪' + sq.price)
+              : (sq.type === 'start' ? '🏁 התחלה (+₪50)' : '🎁 אתגר בונוס');
+            const carHtml = this.pos === i ? '<span class="tc-car-badge">🚗 כאן</span>' : '';
+
+            d.innerHTML = '<div class="tc-sq-bar" style="background:' + sq.color + ';"></div>'
+              + '<span class="tc-sq-num">' + (i + 1) + '</span>'
+              + '<div class="tc-sq-body">'
+              + carHtml
+              + '<div class="tc-sq-name">' + sq.name + '</div>'
+              + '<div class="tc-sq-sub">' + subText + '</div>'
+              + '</div>';
             boardEl.appendChild(d);
           });
         },
 
+        openChallenge(sq, mode) {
+          const ch = makeMiniChallenge(this.config.diff);
+          this.pendingAction = { sq, ch, mode };
+          this.qAt = performance.now();
+          const prefix = mode === 'buy'
+            ? 'לרכישת ' + sq.name + ' (₪' + sq.price + '): '
+            : (mode === 'earn' ? 'אתגר הכנסה (+₪50): ' : 'אתגר בונוס (+₪80): ');
+          qEl.innerHTML = prefix + ch.qHtml;
+          optsEl.innerHTML = '';
+          ch.opts.forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.opt = o;
+            b.className = 'btn btn-secondary';
+            b.textContent = o;
+            b.addEventListener('click', () => this.onInput({ type: 'answer', val: o }));
+            optsEl.appendChild(b);
+          });
+        },
+
         onInput(event) {
-          if (!event || this.isPaused) return;
+          if (!event || this.ended || this.isPaused) return;
           if (event.type === 'roll' && !this.pendingAction) {
             const roll = randomInt(1, 6);
+            this.lastRoll = roll;
             const prev = this.pos;
             this.pos = (this.pos + roll) % this.squares.length;
             this.turns += 1;
-            if (this.pos < prev) this.cash += 50;
+            const passedStart = this.pos < prev;
+            if (passedStart) this.cash += 50;
             const sq = this.squares[this.pos];
 
-            if ((sq.type === 'prop' && !sq.owned && this.cash >= sq.price) || sq.type === 'bonus') {
-              const ch = makeMiniChallenge(this.config.diff);
-              this.pendingAction = { sq, ch };
-              this.qAt = performance.now();
-              qEl.textContent = (sq.type === 'prop' ? 'לרכישת ' + sq.name + ' (₪' + sq.price + '): ' : 'אתגר בונוס (+₪80): ') + ch.q;
-              optsEl.innerHTML = '';
-              ch.opts.forEach(o => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'btn btn-secondary';
-                b.textContent = o;
-                b.addEventListener('click', () => this.onInput({ type: 'answer', val: o }));
-                optsEl.appendChild(b);
-              });
-              setStatus('הטלתם ' + roll + ' והגעתם אל ' + sq.name + '!');
+            if (sq.type === 'prop' && !sq.owned) {
+              if (this.cash >= sq.price) {
+                this.openChallenge(sq, 'buy');
+                setStatus('הטלתם ' + roll + ' והגעתם אל ' + sq.name + ' — פתרו את האתגר כדי לרכוש!');
+              } else {
+                this.openChallenge(sq, 'earn');
+                setStatus('הטלתם ' + roll + ' והגעתם אל ' + sq.name + ' — פתרו את האתגר כדי להרוויח ₪50!');
+              }
+            } else if (sq.type === 'bonus') {
+              this.openChallenge(sq, 'bonus');
+              setStatus('הטלתם ' + roll + ' והגעתם אל ' + sq.name + ' — הזדמנות לבונוס ₪80!');
             } else {
-              if (sq.owned) this.cash += 25;
-              setStatus('הטלתם ' + roll + ' והגעתם אל ' + sq.name + '.');
+              if (sq.owned) {
+                this.cash += 25;
+                setStatus('הטלתם ' + roll + ' ונחתתם בנכס שלכם (' + sq.name + ') — קיבלתם ₪25 שכירות!', 'ok');
+              } else {
+                setStatus('הטלתם ' + roll + ' והגעתם לכיכר הזינוק (+₪50)!', 'ok');
+              }
               this.checkEnd();
             }
             this.render();
           } else if (event.type === 'answer' && this.pendingAction) {
-            const { sq, ch } = this.pendingAction;
+            const { sq, ch, mode } = this.pendingAction;
             this.challengesTotal += 1;
             this.reactionTimes.push(Math.max(150, performance.now() - this.qAt));
             if (event.val === ch.ans) {
               this.challengesSolved += 1;
-              if (sq.type === 'prop') {
+              if (mode === 'buy') {
                 sq.owned = true;
                 this.cash -= sq.price;
                 setStatus('✓ תשובה נכונה! רכשתם את ' + sq.name + '!', 'ok');
+              } else if (mode === 'earn') {
+                this.cash += 50;
+                setStatus('✓ כל הכבוד! הרווחתם ₪50!', 'ok');
               } else {
                 this.cash += 80;
                 setStatus('✓ כל הכבוד! זכיתם בבונוס ₪80!', 'ok');
               }
             } else {
-              setStatus('התשובה הייתה ' + ch.ans + ' — ממשיכים בתור הבא.', 'warn');
+              setStatus('התשובה הנכונה הייתה ' + ch.ans + ' — ממשיכים בתור הבא!', 'warn');
             }
             this.pendingAction = null;
             this.render();
@@ -748,9 +1026,15 @@
         },
 
         checkEnd() {
+          if (this.ended) return;
           const ownedCount = this.squares.filter(s => s.owned).length;
           if (ownedCount >= this.config.targetProps || this.turns >= this.config.maxTurns) {
-            setTimeout(() => completeSession(this, 'נכסים שנרכשו: ' + ownedCount + ' • הון סופי: ₪' + this.cash), 700);
+            this.ended = true;
+            this.render();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'נכסים שנרכשו: ' + ownedCount + ' • הון סופי: ₪' + this.cash);
+            }, 800);
           }
         },
 
@@ -768,6 +1052,14 @@
       };
 
       btnRoll.addEventListener('click', () => game.onInput({ type: 'roll' }));
+      btnNew.addEventListener('click', () => { game.init(game.level); game.start(); });
+      btnFinish.addEventListener('click', () => {
+        if (game.ended || game.isPaused) return;
+        game.clearTimers();
+        game.ended = true;
+        const ownedCount = game.squares.filter(s => s.owned).length;
+        completeSession(game, 'המשחק הסתיים לפי בחירתכם — נכסים: ' + ownedCount + ' • הון: ₪' + game.cash);
+      });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

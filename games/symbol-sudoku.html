@@ -295,13 +295,81 @@
       .game-title { font-size: 24px; }
     }
 
-      .su-grid { display:grid; gap:3px; margin:0 auto 14px; width:100%; padding:8px; background:#334155; border-radius:12px; }
-      .su-cell { width:100%; aspect-ratio:1/1; border:1px solid #94a3b8; border-radius:6px; background:#ffffff; font-size:clamp(18px, 6vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
-      .su-cell.given { background:#e2e8f0; color:#111827; cursor:default; }
-      .su-cell.sel { outline:3px solid #f59e0b; z-index:2; }
-      .su-cell.conflict { background:#fee2e2; border:2px dashed #b91c1c; }
-      .su-pal { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
-      @media (max-width:640px) { .su-grid { gap:2px; padding:5px; } }
+      .su-wrap { display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+      .su-board-frame {
+        background:linear-gradient(145deg, #273449, #1b2432);
+        padding:12px;
+        border-radius:18px;
+        border:3px solid #0f172a;
+        box-shadow:0 10px 24px rgba(15,23,42,0.2);
+        width:100%;
+        max-width:440px;
+      }
+      .su-grid {
+        direction:ltr;
+        display:grid;
+        gap:0;
+        width:100%;
+        background:#1e293b;
+        border:3px solid #0f172a;
+        border-radius:10px;
+        overflow:hidden;
+      }
+      .su-cell {
+        width:100%;
+        aspect-ratio:1/1;
+        border:1px solid #cbd5e1;
+        background:#ffffff;
+        font-size:clamp(22px, 5.5vw, 34px);
+        font-weight:800;
+        padding:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        line-height:1;
+        cursor:pointer;
+        position:relative;
+        transition:background-color 0.12s ease;
+      }
+      .su-cell.box-alt { background:#faf7f0; }
+      .su-cell.given { background:#e7eef6; cursor:default; }
+      .su-cell.given.box-alt { background:#e3e7ee; }
+      .su-cell.given::after {
+        content:'';
+        position:absolute;
+        bottom:4px;
+        width:10px;
+        height:3px;
+        border-radius:2px;
+        background:rgba(30,41,59,0.25);
+      }
+      .su-cell.peer { background:#eef6ff; }
+      .su-cell.same-sym { background:#dbeafe; }
+      .su-cell.sel { background:#fef3c7 !important; box-shadow:inset 0 0 0 4px #d97706; z-index:3; }
+      .su-cell.hinted { background:#d1fae5 !important; box-shadow:inset 0 0 0 4px #0f766e; z-index:2; }
+      .su-cell.conflict { background:#fee2e2 !important; box-shadow:inset 0 0 0 3px #b91c1c; z-index:2; }
+      .su-cell.box-right { border-right:4px solid #0f172a; }
+      .su-cell.box-bottom { border-bottom:4px solid #0f172a; }
+      .su-pal { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      .su-pal-btn {
+        min-width:64px;
+        min-height:60px !important;
+        padding:8px 14px !important;
+        font-size:1.35em !important;
+        display:inline-flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:2px;
+      }
+      .su-pal-btn .su-pal-sub { font-size:12px; font-weight:700; color:#4a4035; line-height:1; }
+      .su-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      @media (max-width:640px) {
+        .su-board-frame { padding:8px; border-radius:14px; }
+        .su-cell.box-right { border-right-width:3px; }
+        .su-cell.box-bottom { border-bottom-width:3px; }
+        .su-pal-btn { min-width:52px; min-height:52px !important; padding:6px 10px !important; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -365,7 +433,19 @@
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
-        <div id="gameStage"><div id="suGrid" class="su-grid"></div><div id="suPal" class="su-pal"></div></div>
+        <div id="gameStage">
+          <div class="su-wrap">
+            <div class="su-board-frame">
+              <div id="suGrid" class="su-grid" dir="ltr" role="grid" aria-label="לוח סודוקו סמלים"></div>
+            </div>
+            <div id="suPal" class="su-pal" aria-label="בחירת סמל"></div>
+            <div class="su-controls">
+              <button id="btnSuUndo" class="btn btn-secondary" type="button">↩ בטל מהלך</button>
+              <button id="btnSuHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnSuNew" class="btn btn-secondary" type="button">🔀 לוח חדש</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -587,24 +667,42 @@
 
       /* Game-specific implementation */
 
-      const SU_SYMS = ['★','●','▲','■','◆','☀'];
+      const SU_SYMS = [
+        { glyph:'★', color:'#b45309', name:'כוכב' },
+        { glyph:'●', color:'#1d4ed8', name:'עיגול' },
+        { glyph:'▲', color:'#15803d', name:'משולש' },
+        { glyph:'■', color:'#b91c1c', name:'ריבוע' },
+        { glyph:'◆', color:'#6d28d9', name:'מעוין' },
+        { glyph:'☀', color:'#0f766e', name:'שמש' }
+      ];
       const gridEl = document.getElementById('suGrid');
       const palEl = document.getElementById('suPal');
+      const btnUndo = document.getElementById('btnSuUndo');
+      const btnHint = document.getElementById('btnSuHint');
+      const btnNew = document.getElementById('btnSuNew');
+
+      function isValidPlacement(b, r, c, v, size, boxR, boxC) {
+        for (let i = 0; i < size; i++) {
+          if (b[r][i] === v || b[i][c] === v) return false;
+        }
+        const sr = Math.floor(r / boxR) * boxR;
+        const sc = Math.floor(c / boxC) * boxC;
+        for (let rr = sr; rr < sr + boxR; rr++) {
+          for (let cc = sc; cc < sc + boxC; cc++) {
+            if (b[rr][cc] === v) return false;
+          }
+        }
+        return true;
+      }
 
       function generateSolvedSudoku(size, boxR, boxC) {
         const b = Array.from({ length: size }, () => Array(size).fill(-1));
-        const ok = (r, c, v) => {
-          for (let i = 0; i < size; i++) if (b[r][i] === v || b[i][c] === v) return false;
-          const sr = Math.floor(r / boxR) * boxR, sc = Math.floor(c / boxC) * boxC;
-          for (let rr = sr; rr < sr + boxR; rr++) for (let cc = sc; cc < sc + boxC; cc++) if (b[rr][cc] === v) return false;
-          return true;
-        };
         const solve = (pos) => {
           if (pos === size * size) return true;
           const r = Math.floor(pos / size), c = pos % size;
           const vals = shuffleArray(Array.from({ length: size }, (_, i) => i));
           for (const v of vals) {
-            if (ok(r, c, v)) {
+            if (isValidPlacement(b, r, c, v, size, boxR, boxC)) {
               b[r][c] = v;
               if (solve(pos + 1)) return true;
               b[r][c] = -1;
@@ -616,6 +714,39 @@
         return b;
       }
 
+      function countSolutions(board, size, boxR, boxC, limit = 2) {
+        const b = board.map(r => r.slice());
+        let count = 0;
+        const search = () => {
+          if (count >= limit) return;
+          let bestR = -1, bestC = -1, bestCands = null;
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (b[r][c] !== -1) continue;
+              const cands = [];
+              for (let v = 0; v < size; v++) {
+                if (isValidPlacement(b, r, c, v, size, boxR, boxC)) cands.push(v);
+              }
+              if (cands.length === 0) return;
+              if (!bestCands || cands.length < bestCands.length) {
+                bestR = r; bestC = c; bestCands = cands;
+                if (cands.length === 1) break;
+              }
+            }
+            if (bestCands && bestCands.length === 1) break;
+          }
+          if (bestR === -1) { count++; return; }
+          for (const v of bestCands) {
+            b[bestR][bestC] = v;
+            search();
+            b[bestR][bestC] = -1;
+            if (count >= limit) return;
+          }
+        };
+        search();
+        return count;
+      }
+
       const game = {
         id: GAME_ID,
         skills: GAME_SKILLS,
@@ -624,26 +755,54 @@
         solution: [],
         board: [],
         given: [],
+        undoStack: [],
         selected: null,
+        hintCell: null,
         mistakes: 0,
         solved: false,
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
+
+        countSolutions() {
+          return countSolutions(this.board, this.config.size, this.config.boxR, this.config.boxC, 2);
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
           const { size, boxR, boxC, blanks } = this.config;
           this.solution = generateSolvedSudoku(size, boxR, boxC);
           this.board = this.solution.map(r => r.slice());
+
+          // Remove clues only when the puzzle retains a strictly unique solution!
           const allCells = shuffleArray(Array.from({ length: size * size }, (_, i) => [Math.floor(i / size), i % size]));
-          for (let i = 0; i < blanks; i++) {
-            const [r, c] = allCells[i];
+          let removed = 0;
+          for (const [r, c] of allCells) {
+            if (removed >= blanks) break;
+            const prev = this.board[r][c];
             this.board[r][c] = -1;
+            if (countSolutions(this.board, size, boxR, boxC, 2) === 1) {
+              removed++;
+            } else {
+              this.board[r][c] = prev;
+            }
           }
+
           this.given = this.board.map(r => r.map(v => v !== -1));
+          this.undoStack = [];
           this.selected = null;
+          this.hintCell = null;
           this.mistakes = 0;
           this.solved = false;
           this.reactionTimes = [];
@@ -651,9 +810,21 @@
           this.render();
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('בחרו משבצת ריקה ושבצו סמל ללא כפילויות.'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('בחרו משבצת ריקה ושבצו סמל כך שלא יהיו כפילויות בשורה, בעמודה או בקופסה.');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
 
         hasConflict(r, c) {
           const v = this.board[r][c];
@@ -670,84 +841,198 @@
           return false;
         },
 
-        render() {
+        checkComplete() {
           const sz = this.config.size;
+          for (let rr = 0; rr < sz; rr++) {
+            for (let cc = 0; cc < sz; cc++) {
+              if (this.board[rr][cc] === -1 || this.hasConflict(rr, cc)) return false;
+            }
+          }
+          this.solved = true;
+          setStatus('✓ כל הכבוד! פתרתם את הסודוקו ללא אף כפילות!', 'ok');
+          this.render();
+          this.endTimer = setTimeout(() => {
+            this.endTimer = null;
+            completeSession(this, 'הסודוקו הושלם בהצלחה');
+          }, 900);
+          return true;
+        },
+
+        render() {
+          const { size: sz, boxR, boxC } = this.config;
           const filled = this.board.flat().filter(v => v !== -1).length;
           setHud(['רמה: ' + this.level, 'לוח: ' + sz + '×' + sz, 'מולאו: ' + filled + ' / ' + (sz * sz)]);
-          gridEl.style.maxWidth = (sz * 61 + 16) + 'px';
+
+          const canAct = !this.solved && !this.isPaused;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+          btnHint.disabled = !canAct;
+          btnNew.disabled = this.isPaused;
+
+          const selR = this.selected ? this.selected[0] : -1;
+          const selC = this.selected ? this.selected[1] : -1;
+          const selVal = this.selected ? this.board[selR][selC] : -1;
+          const selBoxR = selR >= 0 ? Math.floor(selR / boxR) : -1;
+          const selBoxC = selC >= 0 ? Math.floor(selC / boxC) : -1;
+
           gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            const b = document.createElement('button');
-            b.type = 'button';
-            const isG = this.given[r][c];
-            const isSel = this.selected && this.selected[0] === r && this.selected[1] === c;
-            const isConf = this.hasConflict(r, c);
-            b.className = 'su-cell' + (isG ? ' given' : '') + (isSel ? ' sel' : '') + (isConf ? ' conflict' : '');
-            if (c % this.config.boxC === 0 && c > 0) b.style.borderRight = '3px solid #1e293b';
-            if (r % this.config.boxR === 0 && r > 0) b.style.marginTop = '4px';
-            const v = this.board[r][c];
-            b.textContent = v >= 0 ? SU_SYMS[v] : '';
-            b.disabled = isG || this.solved || this.isPaused;
-            b.addEventListener('click', () => this.onInput({ type: 'select', r, c }));
-            gridEl.appendChild(b);
+
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.dataset.r = String(r);
+              b.dataset.c = String(c);
+              const isG = this.given[r][c];
+              const isSel = r === selR && c === selC;
+              const isConf = this.hasConflict(r, c);
+              const isHint = this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c;
+              const br = Math.floor(r / boxR), bc = Math.floor(c / boxC);
+              const isPeer = !isSel && selR >= 0 && (r === selR || c === selC || (br === selBoxR && bc === selBoxC));
+              const v = this.board[r][c];
+              const isSameSym = !isSel && selVal >= 0 && v === selVal;
+
+              b.className = 'su-cell'
+                + ((br + bc) % 2 === 1 ? ' box-alt' : '')
+                + (isG ? ' given' : '')
+                + (isPeer ? ' peer' : '')
+                + (isSameSym ? ' same-sym' : '')
+                + (isSel ? ' sel' : '')
+                + (isHint ? ' hinted' : '')
+                + (isConf ? ' conflict' : '')
+                + ((c + 1) % boxC === 0 && c < sz - 1 ? ' box-right' : '')
+                + ((r + 1) % boxR === 0 && r < sz - 1 ? ' box-bottom' : '');
+
+              if (v >= 0) {
+                b.textContent = SU_SYMS[v].glyph;
+                b.style.color = SU_SYMS[v].color;
+              } else {
+                b.textContent = '';
+              }
+              b.setAttribute('aria-label', 'שורה ' + (r + 1) + ' עמודה ' + (c + 1) + (v >= 0 ? (' — ' + SU_SYMS[v].name) : ' — ריקה') + (isG ? ' (קבוע)' : ''));
+              b.disabled = !canAct;
+              b.addEventListener('click', () => this.onInput({ type: 'select', r, c }));
+              gridEl.appendChild(b);
+            }
           }
 
           palEl.innerHTML = '';
+          const canPlace = canAct && this.selected && !this.given[selR][selC];
           for (let v = 0; v < sz; v++) {
+            const sym = SU_SYMS[v];
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'btn btn-secondary';
-            b.textContent = SU_SYMS[v];
-            b.disabled = !this.selected || this.solved || this.isPaused;
+            b.dataset.val = String(v);
+            b.className = 'btn btn-secondary su-pal-btn';
+            b.innerHTML = '<span style="color:' + sym.color + ';line-height:1;">' + sym.glyph + '</span><span class="su-pal-sub">' + sym.name + '</span>';
+            b.disabled = !canPlace;
             b.addEventListener('click', () => this.onInput({ type: 'place', val: v }));
             palEl.appendChild(b);
           }
           const clr = document.createElement('button');
           clr.type = 'button';
-          clr.className = 'btn btn-secondary';
-          clr.textContent = 'מחק';
-          clr.disabled = !this.selected || this.solved || this.isPaused;
+          clr.dataset.val = '-1';
+          clr.className = 'btn btn-secondary su-pal-btn';
+          clr.innerHTML = '<span style="font-size:0.8em;line-height:1;">✕</span><span class="su-pal-sub">מחק</span>';
+          clr.disabled = !canPlace;
           clr.addEventListener('click', () => this.onInput({ type: 'place', val: -1 }));
           palEl.appendChild(clr);
         },
 
         onInput(event) {
           if (!event || this.solved || this.isPaused) return;
-          if (event.type === 'select') { this.selected = [event.r, event.c]; this.render(); return; }
+
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const last = this.undoStack.pop();
+            this.board[last.r][last.c] = last.prev;
+            this.selected = [last.r, last.c];
+            this.hintCell = null;
+            setStatus('המהלך האחרון בוטל.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'hint') {
+            const sz = this.config.size;
+            let target = null;
+            if (this.selected && !this.given[this.selected[0]][this.selected[1]] && this.board[this.selected[0]][this.selected[1]] !== this.solution[this.selected[0]][this.selected[1]]) {
+              target = this.selected;
+            } else {
+              for (let r = 0; r < sz && !target; r++) {
+                for (let c = 0; c < sz && !target; c++) {
+                  if (!this.given[r][c] && this.board[r][c] !== this.solution[r][c]) target = [r, c];
+                }
+              }
+            }
+            if (target) {
+              const [r, c] = target;
+              this.undoStack.push({ r, c, prev: this.board[r][c] });
+              this.board[r][c] = this.solution[r][c];
+              this.selected = [r, c];
+              this.hintCell = [r, c];
+              setStatus('רמז: הושם ' + SU_SYMS[this.solution[r][c]].name + ' (' + SU_SYMS[this.solution[r][c]].glyph + ') במשבצת המסומנת בירוק.', 'ok');
+              this.render();
+              this.checkComplete();
+            }
+            return;
+          }
+
+          if (event.type === 'select') {
+            this.selected = [event.r, event.c];
+            this.hintCell = null;
+            if (this.given[event.r][event.c]) {
+              setStatus('זוהי משבצת קבועה — בחרו משבצת ריקה כדי לשבץ סמל.');
+            }
+            this.render();
+            return;
+          }
+
           if (event.type === 'place' && this.selected) {
             const [r, c] = this.selected;
+            if (this.given[r][c]) return;
+            const prev = this.board[r][c];
+            if (prev === event.val) return;
+            this.undoStack.push({ r, c, prev });
             this.board[r][c] = event.val;
+            this.hintCell = null;
             if (event.val >= 0) {
               this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
               this.lastMoveAt = performance.now();
-              if (this.hasConflict(r, c)) { this.mistakes += 1; setStatus('יש כפילות בשורה, עמודה או קופסה!', 'warn'); }
-              else setStatus('הושם סמל ' + SU_SYMS[event.val]);
+              if (this.hasConflict(r, c)) {
+                this.mistakes += 1;
+                setStatus('יש כפילות של ' + SU_SYMS[event.val].name + ' בשורה, בעמודה או בקופסה — נסו סמל אחר!', 'warn');
+              } else {
+                setStatus('הושם ' + SU_SYMS[event.val].name + ' (' + SU_SYMS[event.val].glyph + ').');
+              }
+            } else {
+              setStatus('המשבצת נוקתה.');
             }
             this.render();
-            const sz = this.config.size;
-            let allFilled = true, anyConf = false;
-            for (let rr = 0; rr < sz; rr++) for (let cc = 0; cc < sz; cc++) {
-              if (this.board[rr][cc] === -1) allFilled = false;
-              if (this.hasConflict(rr, cc)) anyConf = true;
-            }
-            if (allFilled && !anyConf) {
-              this.solved = true;
-              setStatus('✓ כל הכבוד! פתרתם את הסודוקו!', 'ok');
-              setTimeout(() => completeSession(this), 850);
-            }
+            this.checkComplete();
           }
         },
 
         getResult() {
+          const blanksTotal = Math.max(1, this.given.flat().filter(g => !g).length);
           const accuracy = this.solved ? Math.max(65, 100 - this.mistakes * 5) : 50;
           const avgReactionMs = this.reactionTimes.length > 0
             ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
             : 0;
-          const score = Math.max(40, this.config.blanks * 14 - this.mistakes * 5);
+          const score = Math.max(40, blanksTotal * 14 - this.mistakes * 5);
           return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
         }
       };
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
+      btnNew.addEventListener('click', () => { game.init(game.level); game.start(); });
+      document.addEventListener('keydown', (e) => {
+        if (!dom.screenPlay.classList.contains('active') || game.isPaused || game.solved || !game.selected) return;
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          game.onInput({ type: 'place', val: -1 });
+        }
+      });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

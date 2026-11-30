@@ -129,6 +129,28 @@ test.describe('Mahjong — games/mahjong.html', () => {
     });
     expect(afterShuffle).toEqual({ remaining: 20, hasFreePair: true });
 
+    // Verify Shuffle recovers from a 2-tile vertical stack deadlock (z=1 directly over z=0)
+    const stackedRecovery = await page.evaluate(() => {
+      const g = (window as unknown as { ActiveThinkingGame: MahjongGameGlobal }).ActiveThinkingGame;
+      const sym = { g: '🎋', t: 'במבוק' };
+      g.tiles = [
+        { id: 0, x: 3, y: 1, z: 0, sym, removed: false },
+        { id: 1, x: 3, y: 1, z: 1, sym, removed: false }
+      ];
+      g.render();
+      return { beforeShuffleFreePair: g.findFreePair() !== null };
+    });
+    expect(stackedRecovery.beforeShuffleFreePair).toBe(false);
+    await page.locator('#btnMjShuffle').click();
+    const afterStackShuffle = await page.evaluate(() => {
+      const g = (window as unknown as { ActiveThinkingGame: MahjongGameGlobal }).ActiveThinkingGame;
+      return {
+        hasFreePair: g.findFreePair() !== null,
+        allUnstacked: g.tiles.every(t => t.z === 0)
+      };
+    });
+    expect(afterStackShuffle).toEqual({ hasFreePair: true, allUnstacked: true });
+
     errTracker.expectNoErrors();
   });
 
@@ -137,7 +159,7 @@ test.describe('Mahjong — games/mahjong.html', () => {
     await openGameAndStart(page, '/games/mahjong.html', 1);
 
     // Clear all 8 pairs via real UI clicks (reshuffling if a random human order deadlocks)
-    for (let step = 0; step < 12; step++) {
+    for (let step = 0; step < 20; step++) {
       const pair = await page.evaluate(() => {
         const g = (window as unknown as { ActiveThinkingGame: MahjongGameGlobal }).ActiveThinkingGame;
         return g.findFreePair();
