@@ -96,3 +96,14 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Rebuilt 3D Canvas renderer with solid dark-plastic cubie bodies, crisp color+symbol stickers, true perspective camera-vector backface culling, and overlap-free back-to-front cubie painter's sorting.
   - Guaranteed non-cancelling scrambles, added color+symbol swatches to all 12 move buttons, added view-angle rotation buttons (Left/Right/Flip/Reset), Undo, and exact-path Hint.
 - **Test**: `tests/rubiks-cube.spec.ts` (asserts outer-sticker integrity after every one of the 12 rotations and Level 10 full scramble, non-solved start, camera buttons, undo, hint-guided solve to results & Play Again across desktop + mobile).
+
+### 1.6 Symbol Sudoku (`games/symbol-sudoku.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - `#suGrid` inherited `dir="rtl"` and had weak box divider styling.
+  - Clue removal did not check solution uniqueness, allowing ambiguous boards with multiple solutions.
+  - Plain monochrome Unicode shapes with no color+name coding, no row/col/box peer highlight, no Undo, no Hint, and no New Board button.
+- **Fixes Applied**:
+  - Added backtracking solution counter (`countSolutions`) so every generated 4×4 and 6×6 Sudoku board is guaranteed to have a **strictly unique solution**.
+  - Forced `dir="ltr"` with thick dark sub-box borders and alternating warm box tinting.
+  - Dual-coded all 6 symbols with distinct high-contrast colors + shapes + Hebrew labels in the palette, added row/column/box & same-symbol highlighting, Undo, Hint, New Board, and Backspace/Delete support.
+- **Test**: `tests/symbol-sudoku.spec.ts` (asserts strictly 1 unique solution on Level 1 & Level 10, LTR layout, conflict flagging, undo, hint, full completion to results & Play Again across desktop + mobile).
