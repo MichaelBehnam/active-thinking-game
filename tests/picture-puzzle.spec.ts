@@ -59,6 +59,16 @@ test.describe('Picture Puzzle — games/picture-puzzle.html', () => {
     await page.locator('#btnPpHint').click();
     await expect(page.locator('#ppGrid .pp-tile.hinted')).toHaveCount(2);
 
+    // Set a deterministic 3-cycle order [1, 2, 0, 3] so swapping 0 & 1 never accidentally solves before Undo
+    await page.evaluate(() => {
+      const g = (window as unknown as { ActiveThinkingGame: PicturePuzzleGlobal }).ActiveThinkingGame;
+      const byId = new Map(g.pieces.map(p => [p.correctIdx, p]));
+      g.pieces = [byId.get(1)!, byId.get(2)!, byId.get(0)!, byId.get(3)!];
+      g.moves = 0;
+      g.solved = false;
+      g.render();
+    });
+
     // Perform a swap via UI clicks and then undo it
     const beforeSwap = await page.evaluate(() =>
       (window as unknown as { ActiveThinkingGame: PicturePuzzleGlobal }).ActiveThinkingGame.pieces.map(p => p.correctIdx)
