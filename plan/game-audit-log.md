@@ -60,3 +60,14 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Created 5 rich Mediterranean & nature illustrations rotating across levels (Sailboat at Sunset, Mountain Village, Coastal Lighthouse, Sunflower Field, Garden Bridge).
   - Enlarged board with warm wooden frame, added toggleable side/top Reference Preview, Drag-and-Drop + Tap-to-Swap, Hint, Undo, Reshuffle, and seamless borderless reveal when solved.
 - **Test**: `tests/picture-puzzle.spec.ts` (asserts `direction: ltr`, bounding-box `x` left-to-right, tile size ≥ 44px, preview toggle, hint, swap/undo, full solve to results & Play Again across desktop + mobile).
+
+### 1.3 Animal Jigsaw (`games/animal-jigsaw.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - `#ajGrid` inherited `dir="rtl"` from `<html>`, flipping every row's columns horizontally and splitting the owl's face outward with an empty gap/hole down the middle.
+  - Non-square grids on rotation levels (e.g., Level 7 `5×4`, Level 9 `6×5`) cut rectangular slices from a `360×360` canvas and forced them into square buttons, distorting & stretching the animal when rotated 90°.
+  - Tiny `152×152px` board on desktop, only 2 drawings across 10 levels, no Undo, no step Hint, no Drag-and-Drop, and no visual indicator for rotated pieces.
+- **Fixes Applied**:
+  - Forced `dir="ltr"` / `direction: ltr` on `#ajGrid` and generated each source canvas at `(cols × 150) × (rows × 150)` so every individual tile is a true 1:1 square even on rectangular levels.
+  - Designed 5 high-contrast, cheerful animal illustrations rotating across levels (Forest Owl, Ginger Cat, Happy Puppy, Baby Elephant, Colorful Butterfly).
+  - Upgraded to warm wooden frame, visible toggleable Reference Preview card, `↻` badge on rotated pieces, Drag-and-Drop + Tap-to-Swap, Step Hint, Undo, and seamless borderless completion.
+- **Test**: `tests/animal-jigsaw.spec.ts` (asserts `direction: ltr`, left-to-right bounding boxes, exact 1:1 square tiles on Level 7 `5×4`, rotate mode + undo on Level 6, preview toggle, step hint, full Level 1 solve & Play Again across desktop + mobile).
