@@ -148,3 +148,13 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Implemented randomized backbite Hamiltonian-path mutation generator ensuring organic, varied full-board solvable puzzles where every pair's endpoints are well-separated (Manhattan distance ≥ 2).
   - Forced `dir="ltr"` on `#ccGrid`, added smooth glowing SVG pipe overlays, numbered circular color+number endpoints, pointer drag-to-draw + tap-by-tap drawing, self-path backtracking, Undo, Hint (auto-connects one pair), Clear, and New Board.
 - **Test**: `tests/color-connect.spec.ts` (verifies full-board coverage & endpoint separation ≥ 2 on Level 1 & Level 10, LTR layout, SVG pipe drawing, undo, hint completion to results & Play Again across desktop + mobile).
+
+### 1.11 Word Clear (`games/word-clear.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Gravity drop after erasing a word frequently shattered remaining embedded words and left zero valid Hebrew words on the board (permanent deadlock); on levels where `targetWords > size`, fewer than `targetWords` words were embedded initially.
+  - Small 60-word dictionary rejected many everyday Hebrew words and did not normalize final-form letters (`ך ם ן ף ץ`) after gravity shifts.
+  - Plain white tiles, no selection order indicator, no found-words display, no Hint, no Reshuffle, and no `ended` lock.
+- **Fixes Applied**:
+  - Expanded Hebrew dictionary to 180+ everyday words with final-letter normalization and added a live board word scanner (`findAvailableWord`) that guarantees playable words remain after every gravity drop (auto-refreshing if needed).
+  - Kept natural Hebrew RTL letter order (`dir="rtl"`), upgraded to warm wooden-frame ivory Scrabble tiles with selection order numbers (`1, 2, 3`), found-words chip bar, Hint, and Reshuffle.
+- **Test**: `tests/word-clear.spec.ts` (asserts Hebrew RTL right-to-left column order, available words on Level 1 & Level 10, hint, clearing + gravity without deadlock, completion to results & Play Again across desktop + mobile).

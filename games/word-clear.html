@@ -295,11 +295,102 @@
       .game-title { font-size: 24px; }
     }
 
-      .wc-grid { display:grid; gap:6px; margin:0 auto 14px; width:100%; padding:10px; background:#e2e8f0; border:3px solid #475569; border-radius:14px; }
-      .wc-cell { width:100%; aspect-ratio:1/1; border-radius:10px; border:2px solid #64748b; background:#ffffff; font-size:clamp(17px, 5.4vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
-      .wc-cell.sel { background:#dbeafe; border-color:#1d4ed8; border-width:3px; }
-      .wc-cell.empty { background:transparent; border:2px dashed #cbd5e1; color:transparent; cursor:default; }
-      @media (max-width:640px) { .wc-grid { gap:4px; padding:6px; border-radius:12px; } .wc-cell { border-radius:8px; } }
+      .wc-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .wc-word-bar {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        min-width:240px;
+        padding:10px 22px;
+        border-radius:14px;
+        background:#fffdf9;
+        border:2px solid #7c6f5e;
+        font-size:24px;
+        font-weight:800;
+        color:#1b4965;
+        box-shadow:0 3px 10px rgba(45,36,24,0.08);
+      }
+      .wc-frame {
+        background:linear-gradient(145deg, #5c3a21, #3b2312);
+        padding:12px;
+        border-radius:18px;
+        border:4px solid #2b180b;
+        box-shadow:0 10px 24px rgba(45,36,24,0.22);
+        width:100%;
+        max-width:440px;
+      }
+      .wc-grid {
+        direction:rtl;
+        display:grid;
+        gap:7px;
+        margin:0 auto;
+        width:100%;
+      }
+      .wc-cell {
+        width:100%;
+        aspect-ratio:1/1;
+        border-radius:12px;
+        border:2px solid #c2a57a;
+        background:linear-gradient(180deg, #fffdf8 0%, #f3e4c7 100%);
+        color:#1f1a14;
+        font-size:clamp(22px, 5.8vw, 32px);
+        font-weight:800;
+        padding:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        line-height:1;
+        position:relative;
+        box-shadow:0 4px 0 #8d6d43, 0 5px 10px rgba(0,0,0,0.25);
+        cursor:pointer;
+        transition:transform 0.12s ease, background 0.15s ease;
+      }
+      .wc-cell:hover:not(:disabled) { transform:translateY(-2px); }
+      .wc-cell.sel {
+        background:linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%);
+        border-color:#1d4ed8;
+        color:#0f2b66;
+        transform:scale(0.96);
+        box-shadow:0 2px 0 #1e40af, 0 0 0 3px rgba(29,78,216,0.3);
+      }
+      .wc-cell .wc-ord {
+        position:absolute;
+        top:3px;
+        left:5px;
+        font-size:12px;
+        font-weight:800;
+        color:#1e40af;
+        line-height:1;
+      }
+      .wc-cell.hinted {
+        background:linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+        border-color:#d97706;
+        box-shadow:0 0 0 4px rgba(245,158,11,0.45), 0 4px 0 #b45309;
+      }
+      .wc-cell.empty {
+        background:rgba(28, 16, 8, 0.38);
+        border:2px dashed rgba(255,255,255,0.2);
+        box-shadow:inset 0 2px 6px rgba(0,0,0,0.35);
+        color:transparent;
+        cursor:default;
+      }
+      .wc-found-list { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; min-height:36px; }
+      .wc-found-chip {
+        padding:4px 14px;
+        border-radius:999px;
+        background:#e0f2eb;
+        border:2px solid #1b6b52;
+        color:#115e59;
+        font-size:18px;
+        font-weight:800;
+      }
+      .wc-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      @media (max-width:640px) {
+        .wc-frame { padding:8px; border-radius:14px; }
+        .wc-grid { gap:5px; }
+        .wc-cell { border-radius:9px; box-shadow:0 3px 0 #8d6d43; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -364,12 +455,20 @@
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
         <div id="gameStage">
-      <div id="wcWordBar" class="stat-chip" style="text-align:center;margin-bottom:12px;">מילה נבחרת: —</div>
-      <div id="wcGrid" class="wc-grid"></div>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <button id="btnWcClear" class="btn btn-secondary" type="button">נקה בחירה</button>
-        <button id="btnWcSubmit" class="btn btn-primary" type="button">בדוק מילה ✓</button>
-      </div></div>
+          <div class="wc-wrap">
+            <div id="wcWordBar" class="wc-word-bar" aria-live="polite">מילה נבחרת: —</div>
+            <div class="wc-frame">
+              <div id="wcGrid" class="wc-grid" dir="rtl" role="grid" aria-label="לוח אותיות מחיקת מילים"></div>
+            </div>
+            <div class="wc-controls">
+              <button id="btnWcSubmit" class="btn btn-primary" type="button">✓ בדוק מילה</button>
+              <button id="btnWcClear" class="btn btn-secondary" type="button">✕ נקה בחירה</button>
+              <button id="btnWcHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnWcShuffle" class="btn btn-secondary" type="button">🔀 ערבב אותיות</button>
+            </div>
+            <div id="wcFoundList" class="wc-found-list" aria-label="מילים שנמצאו"></div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -591,19 +690,46 @@
 
       /* Game-specific implementation */
 
-      const HE_DICT = new Set([
+      const HE_WORDS = [
         'שלום','בית','ספר','שמש','ירח','פרח','ים','אור','לחם','חלב','גינה','חבר','דרך','כוכב','מים','רוח','לב',
         'תפוח','עץ','דלת','חלון','כוס','ספל','עוגה','מפתח','בוקר','ערב','שיר','ענן','גשם','אדמה','שמיים','ציפור',
         'דג','כלב','חתול','שעון','קפה','תה','מלח','סוכר','שוק','עיר','כפר','גשר','הר','נחל','חול','זהב','כסף',
-        'יום','לילה','שנה','שבוע','חודש','טוב','שמח','גדול','קטן','חכם','יפה','חזק','נקי','חדש','ישן','מתוק'
-      ]);
-      const WORD_BANK = [...HE_DICT];
+        'יום','לילה','שנה','שבוע','חודש','טוב','שמח','גדול','קטן','חכם','יפה','חזק','נקי','חדש','ישן','מתוק',
+        'אמא','אבא','סבא','סבתא','ילד','ילדה','משפחה','אהבה','שמחה','שקט','מזל','ברכה','תודה','חיוך','חלום',
+        'דבש','תמר','זית','גפן','יין','רימון','לימון','תפוז','אגס','ענב','בצל','שום','גזר','מרק','סלט','ביצה',
+        'גבינה','חמאה','שמן','אורז','קמח','בשר','עוף','שוקולד','גלידה','ממתק','צלחת','סכין','מזלג','כף','סיר',
+        'שולחן','כיסא','מיטה','ספה','ארון','מראה','מנורה','שטיח','וילון','קיר','גג','חצר','מרפסת','מדרגות',
+        'ראש','עין','אוזן','אף','פה','יד','רגל','גב','כתף','אצבע','שיער','חולצה','מכנס','נעל','כובע','מעיל','תיק',
+        'אוטו','רכבת','מטוס','סירה','אוניה','אופניים','כביש','רמזור','תחנה','רחוב','כיכר','פארק','גן','יער','מדבר',
+        'חוף','גל','אגם','מעיין','באר','שדה','כרם','מטע','פרדס','עשב','עלה','ענף','שורש','פרי','זרע','נבט',
+        'אריה','פיל','דוב','זאב','שועל','ארנב','סוס','פרה','כבש','עז','תרנגול','יונה','נשר','ינשוף','פרפר','דבורה',
+        'חם','קר','רך','קשה','מהר','לאט','קל','כבד','גבוה','נמוך','רחב','צר','מלא','ריק','בהיר','כהה','חופש','תקווה'
+      ];
+
+      function normalizeHebrew(str) {
+        return str
+          .replace(/ך/g, 'כ')
+          .replace(/ם/g, 'מ')
+          .replace(/ן/g, 'נ')
+          .replace(/ף/g, 'פ')
+          .replace(/ץ/g, 'צ');
+      }
+
+      const HE_NORM_MAP = new Map();
+      HE_WORDS.forEach(w => {
+        const norm = normalizeHebrew(w);
+        if (!HE_NORM_MAP.has(norm)) HE_NORM_MAP.set(norm, w);
+      });
+
       const FILLERS = 'אבגדהוזחטיכלמנסעפצקרשת';
 
       const wordBar = document.getElementById('wcWordBar');
       const gridEl = document.getElementById('wcGrid');
+      const foundListEl = document.getElementById('wcFoundList');
       const btnClear = document.getElementById('btnWcClear');
       const btnSubmit = document.getElementById('btnWcSubmit');
+      const btnHint = document.getElementById('btnWcHint');
+      const btnShuffle = document.getElementById('btnWcShuffle');
 
       const game = {
         id: GAME_ID,
@@ -612,43 +738,111 @@
         config: LEVEL_CONFIGS[1],
         board: [],
         selected: [],
+        hintCells: [],
         foundWords: [],
         attempts: 0,
+        ended: false,
         reactionTimes: [],
         lastFoundAt: 0,
         isPaused: false,
+        endTimer: null,
 
-        init(level) {
-          this.level = clampLevel(level);
-          this.config = LEVEL_CONFIGS[this.level];
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
+
+        populateBoardWithWords() {
           const sz = this.config.size;
           this.board = Array.from({ length: sz }, () => Array(sz).fill(''));
-
-          // Embed valid dictionary words horizontally in rows so board always has clear words
-          const candidates = shuffleArray(WORD_BANK.filter(w => w.length <= sz && w.length >= 2));
-          let placed = 0;
-          for (let r = 0; r < sz && placed < this.config.targetWords; r++) {
-            const w = candidates[placed % candidates.length];
+          const used = new Set(this.foundWords.map(normalizeHebrew));
+          const minLen = this.level >= 5 ? 3 : 2;
+          const candidates = shuffleArray(HE_WORDS.filter(w => w.length <= sz && w.length >= minLen && !used.has(normalizeHebrew(w))));
+          for (let r = 0; r < sz; r++) {
+            const w = candidates[r % candidates.length];
             const startC = randomInt(0, sz - w.length);
             for (let i = 0; i < w.length; i++) this.board[r][startC + i] = w[i];
-            placed++;
           }
-          // Fill remaining cells
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            if (!this.board[r][c]) this.board[r][c] = FILLERS[randomInt(0, FILLERS.length - 1)];
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              if (!this.board[r][c]) this.board[r][c] = FILLERS[randomInt(0, FILLERS.length - 1)];
+            }
           }
+        },
 
-          this.selected = [];
+        findAvailableWord() {
+          const sz = this.config.size;
+          const foundSet = new Set(this.foundWords.map(normalizeHebrew));
+          const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+          let best = null;
+
+          // Scan straight horizontal & vertical lines (preferred clean reading paths first!)
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              if (!this.board[r][c]) continue;
+              for (const [dr, dc] of dirs) {
+                let word = '';
+                const cells = [];
+                let cr = r, cc = c;
+                while (cr >= 0 && cr < sz && cc >= 0 && cc < sz && this.board[cr][cc]) {
+                  word += this.board[cr][cc];
+                  cells.push([cr, cc]);
+                  if (word.length >= 2) {
+                    const norm = normalizeHebrew(word);
+                    if (HE_NORM_MAP.has(norm) && !foundSet.has(norm)) {
+                      if (!best || cells.length > best.cells.length) {
+                        best = { word: HE_NORM_MAP.get(norm), cells: cells.slice() };
+                      }
+                    }
+                  }
+                  cr += dr; cc += dc;
+                }
+              }
+            }
+          }
+          return best;
+        },
+
+        ensurePlayableWord() {
+          if (this.findAvailableWord()) return false;
+          // Refill empty cells (or re-seed top rows) with guaranteed fresh Hebrew words so board NEVER deadlocks!
+          this.populateBoardWithWords();
+          return true;
+        },
+
+        init(level) {
+          this.clearTimers();
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
           this.foundWords = [];
+          this.selected = [];
+          this.hintCells = [];
           this.attempts = 0;
+          this.ended = false;
           this.reactionTimes = [];
           this.isPaused = false;
+          this.populateBoardWithWords();
           this.render();
         },
 
-        start() { this.lastFoundAt = performance.now(); setStatus('אתרו מילים בעברית בלוח והקישו "בדוק מילה".'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastFoundAt = performance.now(); },
+        start() {
+          this.lastFoundAt = performance.now();
+          setStatus('אתרו מילים בעברית בלוח (למשל מימין לשמאל או מלמעלה למטה) ולחצו "בדוק מילה".');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastFoundAt = performance.now();
+          this.render();
+        },
 
         getSelectedWord() {
           return this.selected.map(([r, c]) => this.board[r][c]).join('');
@@ -674,56 +868,125 @@
           const word = this.getSelectedWord();
           wordBar.textContent = 'מילה נבחרת: ' + (word || '—');
 
-          gridEl.style.maxWidth = (sz * 68 + 20) + 'px';
+          const canAct = !this.ended && !this.isPaused;
+          btnSubmit.disabled = !canAct || word.length < 2;
+          btnClear.disabled = !canAct || this.selected.length === 0;
+          btnHint.disabled = !canAct;
+          btnShuffle.disabled = !canAct;
+
+          foundListEl.innerHTML = this.foundWords
+            .map(w => '<span class="wc-found-chip">✓ ' + w + '</span>')
+            .join('');
+
           gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            const ch = this.board[r][c];
-            const isSel = this.selected.some(([sr, sc]) => sr === r && sc === c);
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'wc-cell' + (isSel ? ' sel' : '') + (!ch ? ' empty' : '');
-            b.textContent = ch || '';
-            b.disabled = !ch || this.isPaused;
-            b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
-            gridEl.appendChild(b);
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const ch = this.board[r][c];
+              const selIdx = this.selected.findIndex(([sr, sc]) => sr === r && sc === c);
+              const isHint = this.hintCells.some(([hr, hc]) => hr === r && hc === c);
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.dataset.r = String(r);
+              b.dataset.c = String(c);
+              b.className = 'wc-cell'
+                + (selIdx >= 0 ? ' sel' : '')
+                + (isHint ? ' hinted' : '')
+                + (!ch ? ' empty' : '');
+              b.innerHTML = (ch || '') + (selIdx >= 0 ? '<span class="wc-ord">' + (selIdx + 1) + '</span>' : '');
+              b.setAttribute('aria-label', ch ? ('אות ' + ch + (selIdx >= 0 ? ' (נבחרה #' + (selIdx + 1) + ')' : '')) : 'משבצת ריקה');
+              b.disabled = !ch || !canAct;
+              b.addEventListener('click', () => this.onInput({ type: 'tap', r, c }));
+              gridEl.appendChild(b);
+            }
           }
         },
 
         onInput(event) {
-          if (!event || this.isPaused) return;
-          if (event.type === 'clear') { this.selected = []; this.render(); return; }
+          if (!event || this.ended || this.isPaused) return;
+
+          if (event.type === 'clear') {
+            this.selected = [];
+            this.hintCells = [];
+            this.render();
+            return;
+          }
+
+          if (event.type === 'shuffle') {
+            this.selected = [];
+            this.hintCells = [];
+            this.populateBoardWithWords();
+            setStatus('האותיות עורבבו מחדש עם מילים טריות!');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'hint') {
+            let avail = this.findAvailableWord();
+            if (!avail) {
+              this.populateBoardWithWords();
+              avail = this.findAvailableWord();
+            }
+            if (avail) {
+              this.hintCells = avail.cells;
+              this.selected = [];
+              setStatus('רמז: המילה המסומנת בכתום (' + avail.cells.length + ' אותיות) מתחילה באות "' + this.board[avail.cells[0][0]][avail.cells[0][1]] + '".', 'ok');
+              this.render();
+            }
+            return;
+          }
+
           if (event.type === 'tap') {
             if (!this.board[event.r][event.c]) return;
+            this.hintCells = [];
             const idx = this.selected.findIndex(([sr, sc]) => sr === event.r && sc === event.c);
             if (idx >= 0) {
-              this.selected.splice(idx, 1);
+              // Tapping a selected tile truncates back to before it cleanly
+              this.selected = this.selected.slice(0, idx);
             } else {
               if (this.selected.length > 0) {
                 const [lr, lc] = this.selected[this.selected.length - 1];
-                if (Math.abs(lr - event.r) + Math.abs(lc - event.c) !== 1) return;
+                if (Math.abs(lr - event.r) + Math.abs(lc - event.c) !== 1) {
+                  setStatus('יש לבחור אות סמוכה לאות האחרונה שנבחרה.', 'warn');
+                  return;
+                }
               }
               this.selected.push([event.r, event.c]);
             }
             this.render();
           } else if (event.type === 'submit') {
-            const word = this.getSelectedWord();
-            if (word.length < 2) return;
+            const rawWord = this.getSelectedWord();
+            if (rawWord.length < 2) return;
+            const norm = normalizeHebrew(rawWord);
             this.attempts += 1;
-            if (HE_DICT.has(word)) {
-              this.foundWords.push(word);
+            this.hintCells = [];
+            if (HE_NORM_MAP.has(norm)) {
+              const displayWord = HE_NORM_MAP.get(norm);
+              this.foundWords.push(displayWord);
               this.reactionTimes.push(Math.max(200, performance.now() - this.lastFoundAt));
               this.lastFoundAt = performance.now();
               this.selected.forEach(([r, c]) => { this.board[r][c] = ''; });
               this.selected = [];
               this.applyGravity();
-              setStatus('✓ מצאתם את המילה "' + word + '"!', 'ok');
-              this.render();
+
               if (this.foundWords.length >= this.config.targetWords) {
-                setTimeout(() => completeSession(this, 'מילים שנמצאו: ' + this.foundWords.join(', ')), 900);
+                this.ended = true;
+                setStatus('✓ כל הכבוד! מצאתם את כל ' + this.config.targetWords + ' המילים!', 'ok');
+                this.render();
+                this.endTimer = setTimeout(() => {
+                  this.endTimer = null;
+                  completeSession(this, 'מילים שנמצאו: ' + this.foundWords.join(', '));
+                }, 900);
+                return;
               }
+
+              const refilled = this.ensurePlayableWord();
+              setStatus(refilled
+                ? '✓ מצאתם "' + displayWord + '"! הלוח רוענן עם אותיות חדשות להמשך.'
+                : '✓ מצאתם את המילה "' + displayWord + '"! המשיכו לחפש.', 'ok');
+              this.render();
             } else {
-              setStatus('המילה "' + word + '" לא זוהתה במילון — נסו צירוף אחר.', 'warn');
+              setStatus('הצירוף "' + rawWord + '" לא זוהה במילון — נסו צירוף אחר או לחצו "רמז".', 'warn');
               this.selected = [];
               this.render();
             }
@@ -742,6 +1005,8 @@
 
       btnClear.addEventListener('click', () => game.onInput({ type: 'clear' }));
       btnSubmit.addEventListener('click', () => game.onInput({ type: 'submit' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
+      btnShuffle.addEventListener('click', () => game.onInput({ type: 'shuffle' }));
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 
