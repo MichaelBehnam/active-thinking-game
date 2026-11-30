@@ -118,3 +118,13 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Replaced all 10 levels with handcrafted progressive puzzles (1–4 crates) mathematically verified solvable via an embedded A* solver.
   - Upgraded to warm dark-wood warehouse frame with textured stone walls, oak floorboards, glowing golden targets, emerald checkmark crates, tap-to-move cells, corner deadlock alerts, Undo, Reset, and A* next-step Hint.
 - **Test**: `tests/sokoban.spec.ts` (mathematically verifies all 10 levels are solvable, verifies `►` moves visually right (`x` increases), tests hint, push, undo, completion & Play Again across desktop + mobile).
+
+### 1.8 Light Beam Puzzle (`games/light-beam-puzzle.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - `#lbGrid` inherited `dir="rtl"`, flipping the board horizontally so the flashlight sat on the top-right shooting left while `/` and `\` mirror reflections behaved physically backwards!
+  - No continuous beam graphic (only static yellow cell backgrounds & `✦` characters), literal markdown backticks in Hebrew instructions, no infinite-loop guard, and no Hint, Undo, or New Puzzle controls.
+- **Fixes Applied**:
+  - Enforced `dir="ltr"` so the flashlight sits at top-left shooting right and `/` & `\` mirrors reflect with 100% true visual optics.
+  - Added a continuous glowing SVG laser beam overlay and crisp angled cyan-silver SVG mirrors, visited-state infinite-loop protection, and verified guaranteed-solvable puzzle generation.
+  - Added Undo, exact misaligned-mirror Hint, New Puzzle button, and cleaned up Hebrew instruction text.
+- **Test**: `tests/light-beam-puzzle.spec.ts` (asserts `direction: ltr`, `(0,0)` flashlight on left, SVG beam rendering, closed-loop termination guard, undo, hint-guided solve to results & Play Again across desktop + mobile).

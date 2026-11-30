@@ -295,11 +295,93 @@
       .game-title { font-size: 24px; }
     }
 
-      .lb-grid { display:grid; gap:4px; margin:0 auto; width:100%; padding:8px; background:#0f172a; border-radius:14px; border:3px solid #334155; }
-      .lb-cell { width:100%; aspect-ratio:1/1; border-radius:8px; border:2px solid #334155; background:#1e293b; color:#f8fafc; font-size:clamp(18px, 5.5vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; line-height:1; }
-      .lb-cell.lit { background:#fef08a; color:#111827; border-color:#f59e0b; }
-      .lb-cell.target-hit { background:#0f766e; color:#ffffff; border-color:#5eead4; }
-      @media (max-width:640px) { .lb-grid { gap:3px; padding:6px; border-radius:12px; } .lb-cell { border-radius:6px; } }
+      .lb-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .lb-board-wrap {
+        position:relative;
+        direction:ltr;
+        width:100%;
+        max-width:460px;
+        padding:12px;
+        background:linear-gradient(145deg, #0f172a, #1e293b);
+        border-radius:18px;
+        border:4px solid #334155;
+        box-shadow:0 12px 28px rgba(15,23,42,0.32);
+      }
+      .lb-grid-box { position:relative; width:100%; }
+      .lb-grid {
+        direction:ltr;
+        display:grid;
+        gap:4px;
+        width:100%;
+        position:relative;
+        z-index:1;
+      }
+      .lb-svg-overlay {
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:100%;
+        pointer-events:none;
+        z-index:2;
+      }
+      .lb-cell {
+        width:100%;
+        aspect-ratio:1/1;
+        border-radius:10px;
+        border:2px solid #334155;
+        background:#162033;
+        color:#f8fafc;
+        font-size:clamp(20px, 5.5vw, 30px);
+        font-weight:800;
+        padding:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        line-height:1;
+        position:relative;
+        z-index:1;
+        transition:background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .lb-cell.mirror-btn {
+        background:#1e293b;
+        border-color:#64748b;
+        cursor:pointer;
+      }
+      .lb-cell.mirror-btn:hover:not(:disabled) {
+        background:#293952;
+        border-color:#38bdf8;
+        transform:scale(1.03);
+      }
+      .lb-cell.lit {
+        background:rgba(250, 204, 21, 0.14);
+        border-color:rgba(250, 204, 21, 0.55);
+      }
+      .lb-cell.source-cell {
+        background:radial-gradient(circle, #fbbf24 0%, #92400e 100%);
+        border-color:#fde047;
+      }
+      .lb-cell.target-cell {
+        background:radial-gradient(circle, #1e3a8a 0%, #0f172a 100%);
+        border-color:#60a5fa;
+      }
+      .lb-cell.target-hit {
+        background:radial-gradient(circle, #14b8a6 0%, #0f766e 100%) !important;
+        border-color:#99f6e4 !important;
+        box-shadow:0 0 18px rgba(45, 212, 191, 0.85);
+      }
+      .lb-cell.hinted {
+        outline:4px solid #f59e0b;
+        outline-offset:-2px;
+        z-index:4;
+        box-shadow:0 0 16px rgba(245, 158, 11, 0.75);
+      }
+      .lb-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
+      .lb-legend { font-size:17px; color:#4a4035; font-weight:700; text-align:center; margin:0; }
+      @media (max-width:640px) {
+        .lb-board-wrap { padding:8px; border-radius:14px; }
+        .lb-grid { gap:3px; }
+        .lb-cell { border-radius:7px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -325,13 +407,13 @@
       <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
       <p class="instructions-intro">חידה רגועה ומאירה: סובבו את המראות על הלוח כדי להוביל את קרן האור מהפנס עד שתגיע אל כל היהלומים המנצנצים.</p>
       <ul class="rules-list">
-        <li>לחצו על כל משבצת שיש בה מראה כדי לסובב אותה לכיוון השני (בין `/` ל-`\`).</li>
-        <li>קרן האור מתעדכנת מיד מול העיניים שלכם, כך שתוכלו לראות מיד לאן היא ממשיכה.</li>
-        <li>כאשר הקרן מגיעה אל כל היהלומים שעל הלוח — השלב מסתיים בהצלחה!</li>
+        <li>לחצו על כל משבצת שיש בה מראה כדי לסובב אותה לכיוון השני (בין מראה נטויה ימינה לנטויה שמאלה).</li>
+        <li>קרן האור הזהובה מתעדכנת מיד מול העיניים שלכם, כך שתוכלו לראות מיד לאן היא ממשיכה.</li>
+        <li>כאשר הקרן מגיעה אל היהלום (💎) שעל הלוח — השלב מסתיים בהצלחה!</li>
       </ul>
       <div class="example-box">
         <p class="example-title">דוגמה קצרה להמחשה:</p>
-        <div>פנס 🔦 מאיר ישר אל מראה `/` שמפנה את האור מטה אל מראה `\` — ומשם ישר אל היהלום 💎.</div>
+        <div>הפנס 🔦 בפינה השמאלית העליונה מאיר ימינה אל מראה אלכסונית שמפנה את הקרן מטה — ומשם דרך המראות עד ליהלום 💎.</div>
       </div>
       <div class="setup-controls">
         <div class="level-selector-wrap">
@@ -363,7 +445,22 @@
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
-        <div id="gameStage"><div id="lbGrid" class="lb-grid"></div></div>
+        <div id="gameStage">
+          <div class="lb-wrap">
+            <div class="lb-board-wrap">
+              <div class="lb-grid-box">
+                <div id="lbGrid" class="lb-grid" dir="ltr" role="grid" aria-label="לוח פאזל קרן אור"></div>
+                <svg id="lbSvg" class="lb-svg-overlay" aria-hidden="true"></svg>
+              </div>
+            </div>
+            <p class="lb-legend">לחצו על המראות הכחולות כדי לסובב אותן ולהוביל את הקרן מהפנס אל היהלום 💎</p>
+            <div class="lb-controls">
+              <button id="btnLbUndo" class="btn btn-secondary" type="button">↩ בטל סיבוב</button>
+              <button id="btnLbHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnLbNew" class="btn btn-secondary" type="button">🔀 חידה חדשה</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -586,61 +683,133 @@
       /* Game-specific implementation */
 
       const gridEl = document.getElementById('lbGrid');
+      const svgEl = document.getElementById('lbSvg');
+      const btnUndo = document.getElementById('btnLbUndo');
+      const btnHint = document.getElementById('btnLbHint');
+      const btnNew = document.getElementById('btnLbNew');
+
+      function traceGridBeam(grid, sz) {
+        const litSet = new Set(['0,0']);
+        const pathPts = [{ r: 0, c: 0 }];
+        let hitTargets = 0;
+        let totalTargets = 0;
+        for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (grid[r][c] === 'target') totalTargets++;
+
+        let r = 0, c = 0, dr = 0, dc = 1;
+        const visited = new Set();
+        for (let steps = 0; steps < sz * sz * 4; steps++) {
+          const stateKey = r + ',' + c + ',' + dr + ',' + dc;
+          if (visited.has(stateKey)) break; // Infinite-loop guard
+          visited.add(stateKey);
+
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= sz || nc < 0 || nc >= sz) {
+            // Extend beam to edge of board cleanly
+            pathPts.push({ r: r + dr * 0.48, c: c + dc * 0.48 });
+            break;
+          }
+          r = nr; c = nc;
+          litSet.add(r + ',' + c);
+          pathPts.push({ r, c });
+          const cell = grid[r][c];
+          if (cell === 'target') {
+            hitTargets++;
+            break;
+          }
+          if (cell === 'M:/') {
+            const ndr = -dc, ndc = -dr;
+            dr = ndr; dc = ndc;
+          } else if (cell === 'M:\\') {
+            const ndr = dc, ndc = dr;
+            dr = ndr; dc = ndc;
+          }
+        }
+        return { litSet, pathPts, hitTargets, totalTargets };
+      }
 
       function buildLightPuzzle(size, mirrorCount) {
-        // Construct guaranteed valid zig-zag light path with bends
-        const cells = Array.from({ length: size }, () => Array(size).fill('empty'));
-        let r = 0, c = 0, dr = 0, dc = 1;
-        cells[0][0] = 'source'; // shoots right
-        const bends = [];
-        for (let b = 0; b < mirrorCount; b++) {
-          const step = 1 + (b % 2);
-          let nr = r + dr * step, nc = c + dc * step;
-          if (nr < 0 || nr >= size || nc < 0 || nc >= size || cells[nr][nc] !== 'empty') {
-            // Find reachable empty cell along current ray
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const cells = Array.from({ length: size }, () => Array(size).fill('empty'));
+          const solutionMirrors = {};
+          let r = 0, c = 0, dr = 0, dc = 1;
+          cells[0][0] = 'source';
+          const bends = [];
+
+          for (let b = 0; b < mirrorCount; b++) {
+            // Collect all valid reachable empty cells along current ray
+            const candidates = [];
             let tr = r + dr, tc = c + dc;
-            while (tr >= 0 && tr < size && tc >= 0 && tc < size && cells[tr][tc] === 'empty') {
-              nr = tr; nc = tc; tr += dr; tc += dc;
+            while (tr >= 0 && tr < size && tc >= 0 && tc < size) {
+              if (cells[tr][tc] !== 'empty') break;
+              candidates.push([tr, tc]);
+              tr += dr; tc += dc;
             }
+            if (candidates.length === 0) break;
+            // Pick a candidate that has a valid perpendicular turn to an empty cell
+            const shuffledCands = shuffleArray(candidates);
+            let picked = null;
+            for (const [nr, nc] of shuffledCands) {
+              const perpDirs = shuffleArray(dr === 0 ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]]);
+              const validDir = perpDirs.find(([ndr, ndc]) => {
+                const xr = nr + ndr, xc = nc + ndc;
+                return xr >= 0 && xr < size && xc >= 0 && xc < size && cells[xr][xc] === 'empty';
+              });
+              if (validDir) {
+                picked = { nr, nc, ndr: validDir[0], ndc: validDir[1] };
+                break;
+              }
+            }
+            if (!picked) break;
+
+            const { nr, nc, ndr, ndc } = picked;
+            // Exact optics: '\' maps (dr,dc)->(dc,dr); '/' maps (dr,dc)->(-dc,-dr)
+            const trueMirror = (ndr === dc && ndc === dr) ? '\\' : '/';
+            cells[nr][nc] = 'M:' + trueMirror;
+            solutionMirrors[nr + ',' + nc] = 'M:' + trueMirror;
+            bends.push([nr, nc, trueMirror]);
+            r = nr; c = nc; dr = ndr; dc = ndc;
           }
-          if (nr < 0 || nr >= size || nc < 0 || nc >= size || cells[nr][nc] !== 'empty') break;
-          // Pick perpendicular direction that stays inside
-          const options = dr === 0 ? [[-1,0],[1,0]] : [[0,-1],[0,1]];
-          const validDir = options.find(([ndr, ndc]) => {
-            const xr = nr + ndr, xc = nc + ndc;
-            return xr >= 0 && xr < size && xc >= 0 && xc < size && cells[xr][xc] === 'empty';
+
+          if (bends.length < Math.min(2, mirrorCount)) continue;
+
+          // Place target along the final ray
+          const targetCands = [];
+          let tr = r + dr, tc = c + dc;
+          while (tr >= 0 && tr < size && tc >= 0 && tc < size) {
+            if (cells[tr][tc] === 'empty') targetCands.push([tr, tc]);
+            else break;
+            tr += dr; tc += dc;
+          }
+          if (targetCands.length === 0) continue;
+
+          const [tgtR, tgtC] = targetCands[targetCands.length - 1];
+          cells[tgtR][tgtC] = 'target';
+
+          // Verify true solution actually illuminates the target!
+          const solCheck = traceGridBeam(cells, size);
+          if (solCheck.hitTargets < solCheck.totalTargets) continue;
+
+          // Flip mirrors away from solution so puzzle starts unsolved
+          bends.forEach(([br, bc, tm], idx) => {
+            if (idx === 0 || Math.random() < 0.65) {
+              cells[br][bc] = 'M:' + (tm === '/' ? '\\' : '/');
+            }
           });
-          if (!validDir) break;
-          const [ndr, ndc] = validDir;
-          // Determine true mirror '/' or '\'
-          const trueMirror = ((dr === 0 && dc === 1 && ndr === 1) || (dr === 0 && dc === -1 && ndr === -1) || (dr === 1 && ndc === 1) || (dr === -1 && ndc === -1)) ? '\\' : '/';
-          cells[nr][nc] = 'M:' + trueMirror;
-          bends.push([nr, nc, trueMirror]);
-          r = nr; c = nc; dr = ndr; dc = ndc;
+          if (traceGridBeam(cells, size).hitTargets >= solCheck.totalTargets) {
+            const [br, bc, tm] = bends[0];
+            cells[br][bc] = 'M:' + (tm === '/' ? '\\' : '/');
+          }
+          if (traceGridBeam(cells, size).hitTargets < solCheck.totalTargets) {
+            return { grid: cells, solutionMirrors };
+          }
         }
-        // Place target at end of final ray
-        let tr = r + dr, tc = c + dc, targetPlaced = null;
-        while (tr >= 0 && tr < size && tc >= 0 && tc < size) {
-          if (cells[tr][tc] === 'empty') targetPlaced = [tr, tc];
-          else if (cells[tr][tc].startsWith('M:')) break;
-          tr += dr; tc += dc;
-        }
-        if (targetPlaced) cells[targetPlaced[0]][targetPlaced[1]] = 'target';
-        else {
-          // Fallback simple 2-mirror guaranteed layout
-          const fb = Array.from({ length: size }, () => Array(size).fill('empty'));
-          fb[0][0] = 'source'; fb[0][size - 1] = 'M:/'; fb[size - 1][size - 1] = 'target';
-          return fb;
-        }
-        // Flip mirrors away from solution so player rotates them
-        bends.forEach(([br, bc, tm], idx) => {
-          cells[br][bc] = 'M:' + (idx % 2 === 0 ? (tm === '/' ? '\\' : '/') : tm);
-        });
-        if (bends.length > 0 && bends.every(([br, bc, tm]) => cells[br][bc] === 'M:' + tm)) {
-          const [br, bc, tm] = bends[0];
-          cells[br][bc] = 'M:' + (tm === '/' ? '\\' : '/');
-        }
-        return cells;
+
+        // Guaranteed solvable fallback (2-mirror Z path)
+        const fb = Array.from({ length: size }, () => Array(size).fill('empty'));
+        fb[0][0] = 'source';
+        fb[0][size - 1] = 'M:/'; // True is '\'
+        fb[size - 1][size - 1] = 'target';
+        return { grid: fb, solutionMirrors: { ['0,' + (size - 1)]: 'M:\\' } };
       }
 
       const game = {
@@ -649,7 +818,11 @@
         level: 1,
         config: LEVEL_CONFIGS[1],
         grid: [],
+        solutionMirrors: {},
         litSet: new Set(),
+        pathPts: [],
+        undoStack: [],
+        hintCell: null,
         hitTargets: 0,
         totalTargets: 1,
         moves: 0,
@@ -657,11 +830,25 @@
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
-          this.grid = buildLightPuzzle(this.config.size, this.config.mirrors);
+          const built = buildLightPuzzle(this.config.size, this.config.mirrors);
+          this.grid = built.grid;
+          this.solutionMirrors = built.solutionMirrors;
+          this.undoStack = [];
+          this.hintCell = null;
           this.moves = 0;
           this.solved = false;
           this.reactionTimes = [];
@@ -671,77 +858,164 @@
         },
 
         traceBeam() {
-          const sz = this.config.size;
-          this.litSet = new Set();
-          this.hitTargets = 0;
-          this.totalTargets = 0;
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (this.grid[r][c] === 'target') this.totalTargets++;
-
-          let r = 0, c = 0, dr = 0, dc = 1, steps = 0;
-          while (steps < sz * sz * 3) {
-            steps++;
-            r += dr; c += dc;
-            if (r < 0 || r >= sz || c < 0 || c >= sz) break;
-            this.litSet.add(r + ',' + c);
-            const cell = this.grid[r][c];
-            if (cell === 'target') { this.hitTargets++; break; }
-            if (cell === 'M:/') {
-              const ndr = -dc, ndc = -dr;
-              dr = ndr; dc = ndc;
-            } else if (cell === 'M:\\') {
-              const ndr = dc, ndc = dr;
-              dr = ndr; dc = ndc;
-            }
-          }
+          const res = traceGridBeam(this.grid, this.config.size);
+          this.litSet = res.litSet;
+          this.pathPts = res.pathPts;
+          this.hitTargets = res.hitTargets;
+          this.totalTargets = res.totalTargets;
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('סובבו מראות כדי שקרן האור תפגע ביהלום (💎)!'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('סובבו מראות כדי שקרן האור מהפנס (🔦) תפגע ביהלום (💎)!');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
+
+        renderSvgBeam() {
+          const sz = this.config.size;
+          svgEl.setAttribute('viewBox', '0 0 ' + (sz * 100) + ' ' + (sz * 100));
+          const toXY = (pt) => ((pt.c + 0.5) * 100).toFixed(1) + ',' + ((pt.r + 0.5) * 100).toFixed(1);
+
+          let markup = '<defs><filter id="beamGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+
+          if (this.pathPts.length >= 2) {
+            const ptsStr = this.pathPts.map(toXY).join(' ');
+            const outerColor = this.solved ? '#2dd4bf' : '#f59e0b';
+            const innerColor = this.solved ? '#ccfbf1' : '#fef08a';
+            markup += '<polyline points="' + ptsStr + '" fill="none" stroke="' + outerColor + '" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#beamGlow)"/>';
+            markup += '<polyline points="' + ptsStr + '" fill="none" stroke="' + innerColor + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+          }
+
+          // Draw crisp angled silver-cyan mirrors cleanly on top of the beam
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const cell = this.grid[r][c];
+              if (!cell.startsWith('M:')) continue;
+              const cx = (c + 0.5) * 100, cy = (r + 0.5) * 100;
+              const isSlash = cell === 'M:/';
+              const x1 = isSlash ? cx - 30 : cx - 30;
+              const y1 = isSlash ? cy + 30 : cy - 30;
+              const x2 = isSlash ? cx + 30 : cx + 30;
+              const y2 = isSlash ? cy - 30 : cy + 30;
+              const isLit = this.litSet.has(r + ',' + c);
+              markup += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#0284c7" stroke-width="14" stroke-linecap="round"/>';
+              markup += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (isLit ? '#e0f2fe' : '#bae6fd') + '" stroke-width="7" stroke-linecap="round"/>';
+            }
+          }
+
+          svgEl.innerHTML = markup;
+        },
 
         render() {
           const sz = this.config.size;
           setHud(['רמה: ' + this.level, 'מטרות מוארות: ' + this.hitTargets + ' / ' + this.totalTargets, 'סיבובים: ' + this.moves]);
-          const px = sz >= 7 ? 56 : 64;
-          gridEl.style.maxWidth = (sz * (px + 4) + 20) + 'px';
+
+          const canAct = !this.solved && !this.isPaused;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+          btnHint.disabled = !canAct;
+          btnNew.disabled = this.isPaused;
+
           gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            const cell = this.grid[r][c];
-            const isLit = this.litSet.has(r + ',' + c);
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'lb-cell' + (isLit ? ' lit' : '') + (cell === 'target' && isLit ? ' target-hit' : '');
-            if (cell === 'source') b.textContent = '🔦';
-            else if (cell === 'target') b.textContent = '💎';
-            else if (cell === 'M:/') b.textContent = '／';
-            else if (cell === 'M:\\') b.textContent = '＼';
-            else if (isLit) b.textContent = '✦';
-            b.disabled = !cell.startsWith('M:') || this.solved || this.isPaused;
-            b.addEventListener('click', () => this.onInput({ type: 'rotate', r, c }));
-            gridEl.appendChild(b);
+
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const cell = this.grid[r][c];
+              const isLit = this.litSet.has(r + ',' + c);
+              const isMirror = cell.startsWith('M:');
+              const isHint = this.hintCell && this.hintCell[0] === r && this.hintCell[1] === c;
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.dataset.r = String(r);
+              b.dataset.c = String(c);
+              b.dataset.cell = cell;
+              b.className = 'lb-cell'
+                + (isMirror ? ' mirror-btn' : '')
+                + (cell === 'source' ? ' source-cell' : '')
+                + (cell === 'target' ? ' target-cell' : '')
+                + (isLit ? ' lit' : '')
+                + (cell === 'target' && isLit ? ' target-hit' : '')
+                + (isHint ? ' hinted' : '');
+
+              if (cell === 'source') b.textContent = '🔦';
+              else if (cell === 'target') b.textContent = '💎';
+              else b.textContent = '';
+
+              b.setAttribute('aria-label', cell === 'source' ? 'פנס (מאיר ימינה)' : (cell === 'target' ? 'יהלום מטרה' : (isMirror ? ('מראה ' + (cell === 'M:/' ? '/' : '\\') + ' — לחצו לסיבוב') : 'משבצת ריקה')));
+              b.disabled = !isMirror || !canAct;
+              b.addEventListener('click', () => this.onInput({ type: 'rotate', r, c }));
+              gridEl.appendChild(b);
+            }
           }
+          this.renderSvgBeam();
         },
 
         onInput(event) {
-          if (!event || event.type !== 'rotate' || this.solved || this.isPaused) return;
+          if (!event || this.solved || this.isPaused) return;
+
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            const [r, c] = this.undoStack.pop();
+            const cell = this.grid[r][c];
+            this.grid[r][c] = cell === 'M:/' ? 'M:\\' : 'M:/';
+            this.moves = Math.max(0, this.moves - 1);
+            this.hintCell = null;
+            this.traceBeam();
+            setStatus('הסיבוב האחרון בוטל.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'hint') {
+            const wrongKey = Object.keys(this.solutionMirrors).find(k => {
+              const [r, c] = k.split(',').map(Number);
+              return this.grid[r][c] !== this.solutionMirrors[k];
+            });
+            if (wrongKey) {
+              const [r, c] = wrongKey.split(',').map(Number);
+              this.hintCell = [r, c];
+              setStatus('רמז: לחצו על המראה המסומנת בכתום כדי לכוון אותה נכון.', 'ok');
+              this.render();
+            }
+            return;
+          }
+
+          if (event.type !== 'rotate') return;
           const cell = this.grid[event.r][event.c];
           if (!cell.startsWith('M:')) return;
+          this.undoStack.push([event.r, event.c]);
           this.grid[event.r][event.c] = cell === 'M:/' ? 'M:\\' : 'M:/';
           this.moves += 1;
+          this.hintCell = null;
           this.reactionTimes.push(Math.max(150, performance.now() - this.lastMoveAt));
           this.lastMoveAt = performance.now();
           this.traceBeam();
-          this.render();
+
           if (this.hitTargets >= this.totalTargets) {
             this.solved = true;
-            setStatus('✓ כל הכבוד! קרן האור הגיעה למטרה!', 'ok');
-            setTimeout(() => completeSession(this), 850);
+            setStatus('✓ כל הכבוד! קרן האור האירה את היהלום ב-' + this.moves + ' סיבובים!', 'ok');
+            this.render();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'היהלום הואר ב-' + this.moves + ' סיבובי מראות');
+            }, 900);
+          } else {
+            setStatus('המראה סובבה — עקבו אחרי הקרן הזהובה!');
+            this.render();
           }
         },
 
         getResult() {
-          const par = this.config.mirrors;
+          const par = Math.max(1, Object.keys(this.solutionMirrors).length);
           const accuracy = this.solved ? Math.min(100, Math.max(65, Math.round((par / Math.max(par, this.moves)) * 100))) : 50;
           const avgReactionMs = this.reactionTimes.length > 0
             ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
@@ -750,6 +1024,10 @@
           return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
         }
       };
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
+      btnNew.addEventListener('click', () => { game.init(game.level); game.start(); });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 
