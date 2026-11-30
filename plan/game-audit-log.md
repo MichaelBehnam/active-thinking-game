@@ -158,3 +158,13 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Expanded Hebrew dictionary to 180+ everyday words with final-letter normalization and added a live board word scanner (`findAvailableWord`) that guarantees playable words remain after every gravity drop (auto-refreshing if needed).
   - Kept natural Hebrew RTL letter order (`dir="rtl"`), upgraded to warm wooden-frame ivory Scrabble tiles with selection order numbers (`1, 2, 3`), found-words chip bar, Hint, and Reshuffle.
 - **Test**: `tests/word-clear.spec.ts` (asserts Hebrew RTL right-to-left column order, available words on Level 1 & Level 10, hint, clearing + gravity without deadlock, completion to results & Play Again across desktop + mobile).
+
+### 1.12 Maze (`games/maze.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Stark black-and-white maze without breadcrumb trail, no Hint, no Undo, and no New Maze button.
+  - Window keyboard listener fired even when on the Instructions or Results screen; `pause()` did not disable D-pad buttons; clicking a corridor only moved 1 cell.
+  - Hebrew typo `"בחצי המקלדת"` instead of `"בחיצי המקלדת"`.
+- **Fixes Applied**:
+  - Upgraded to warm garden-hedge walls & parchment stone paths on a crisp `520×520` canvas with soft blue walked breadcrumb trail and glossy player avatar.
+  - Added BFS shortest-path solver powering a golden dotted Hint path, Undo, New Maze, smooth straight-corridor click walking, active-screen keyboard guard, and pause-safe controls.
+- **Test**: `tests/maze.spec.ts` (verifies guaranteed BFS solvability on Level 1 & Level 10, wall collision, hint path, undo, full D-pad walkthrough to exit & Play Again across desktop + mobile).

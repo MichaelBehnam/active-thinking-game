@@ -295,12 +295,23 @@
       .game-title { font-size: 24px; }
     }
 
-      .mz-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-      canvas.mz-canvas { width:100%; max-width:460px; aspect-ratio:1/1; height:auto; border:3px solid #334155; border-radius:12px; background:#ffffff; cursor:pointer; touch-action:none; }
-      .mz-dpad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; }
+      .mz-wrap { display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+      .mz-frame {
+        background:linear-gradient(145deg, #274437, #1a2f26);
+        padding:12px;
+        border-radius:18px;
+        border:4px solid #13221b;
+        box-shadow:0 12px 26px rgba(20, 42, 33, 0.28);
+        width:100%;
+        max-width:500px;
+      }
+      canvas.mz-canvas { width:100%; aspect-ratio:1/1; height:auto; border-radius:10px; background:#faf5e8; cursor:pointer; touch-action:none; display:block; }
+      .mz-dpad { direction:ltr; display:grid; grid-template-columns:repeat(3, 68px); gap:8px; justify-content:center; }
+      .mz-dpad .btn { min-height:58px !important; padding:0 !important; font-size:24px !important; }
+      .mz-controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; width:100%; }
       @media (max-width:640px) {
-        canvas.mz-canvas { max-width:min(400px, 46vh); }
-        .mz-dpad { grid-template-columns:repeat(3,58px); gap:6px; }
+        .mz-frame { padding:8px; border-radius:14px; max-width:min(400px, 90vw); }
+        .mz-dpad { grid-template-columns:repeat(3, 60px); gap:6px; }
       }
     
   </style>
@@ -325,10 +336,10 @@
 
     <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
       <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
-      <p class="instructions-intro">מצאו את הדרך מהכניסה אל דגל היציאה בתוך מבוך נעים וברור. תמיד קיים מסלול פתרון בטוח — אפשר לשחק בקליק, בכפתורים או בחצי המקלדת.</p>
+      <p class="instructions-intro">מצאו את הדרך מהכניסה אל דגל היציאה בתוך מבוך נעים וברור. תמיד קיים מסלול פתרון בטוח — אפשר לשחק בקליק, בכפתורים או בחיצי המקלדת.</p>
       <ul class="rules-list">
         <li>המיקום שלכם מסומן בעיגול הכחול (●), והמטרה היא להגיע אל הדגל (🏁).</li>
-        <li>כדי לזוז, לחצו ישירות על משבצת פתוחה שצמודה אליכם, השתמשו בכפתורי החצים שעל המסך או בחצי המקלדת.</li>
+        <li>כדי לזוז, לחצו ישירות על משבצת פתוחה בשביל שלפניכם, השתמשו בכפתורי החצים שעל המסך או בחיצי המקלדת.</li>
         <li>ברמות הראשונות המבוך קטן ופשוט (7×7), ובהדרגה הוא גדל ומאתגר יותר.</li>
       </ul>
       <div class="example-box">
@@ -366,15 +377,23 @@
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
         <div id="gameStage">
-      <div class="mz-wrap">
-        <canvas id="mzCanvas" class="mz-canvas" width="460" height="460" aria-label="מבוך"></canvas>
-        <div class="mz-dpad" dir="ltr">
-          <div></div><button id="btnMzU" class="btn btn-secondary" type="button">▲</button><div></div>
-          <button id="btnMzL" class="btn btn-secondary" type="button">◄</button>
-          <button id="btnMzD" class="btn btn-secondary" type="button">▼</button>
-          <button id="btnMzR" class="btn btn-secondary" type="button">►</button>
+          <div class="mz-wrap">
+            <div class="mz-frame">
+              <canvas id="mzCanvas" class="mz-canvas" width="520" height="520" aria-label="מבוך"></canvas>
+            </div>
+            <div class="mz-dpad" dir="ltr" aria-label="חיצי ניווט">
+              <div></div><button id="btnMzU" class="btn btn-secondary" type="button" aria-label="למעלה">▲</button><div></div>
+              <button id="btnMzL" class="btn btn-secondary" type="button" aria-label="שמאלה">◄</button>
+              <button id="btnMzD" class="btn btn-secondary" type="button" aria-label="למטה">▼</button>
+              <button id="btnMzR" class="btn btn-secondary" type="button" aria-label="ימינה">►</button>
+            </div>
+            <div class="mz-controls">
+              <button id="btnMzUndo" class="btn btn-secondary" type="button">↩ בטל צעד</button>
+              <button id="btnMzHint" class="btn btn-secondary" type="button">💡 רמז דרך</button>
+              <button id="btnMzNew" class="btn btn-secondary" type="button">🔀 מבוך חדש</button>
+            </div>
+          </div>
         </div>
-      </div></div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -620,8 +639,48 @@
         return g;
       }
 
+      function bfsMazePath(maze, start, goal) {
+        const sz = maze.length;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        const key = (r, c) => r + ',' + c;
+        const parent = new Map();
+        const queue = [[start.r, start.c]];
+        parent.set(key(start.r, start.c), null);
+        let head = 0;
+        while (head < queue.length) {
+          const [r, c] = queue[head++];
+          if (r === goal.r && c === goal.c) {
+            const path = [];
+            let cur = [r, c];
+            while (cur) {
+              path.push({ r: cur[0], c: cur[1] });
+              cur = parent.get(key(cur[0], cur[1]));
+            }
+            return path.reverse();
+          }
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            const k = key(nr, nc);
+            if (nr >= 0 && nr < sz && nc >= 0 && nc < sz && maze[nr][nc] === 0 && !parent.has(k)) {
+              parent.set(k, [r, c]);
+              queue.push([nr, nc]);
+            }
+          }
+        }
+        return null;
+      }
+
       const canvas = document.getElementById('mzCanvas');
       const ctx = canvas.getContext('2d');
+      const btnUndo = document.getElementById('btnMzUndo');
+      const btnHint = document.getElementById('btnMzHint');
+      const btnNew = document.getElementById('btnMzNew');
+      const dpadBtns = [
+        document.getElementById('btnMzU'),
+        document.getElementById('btnMzD'),
+        document.getElementById('btnMzL'),
+        document.getElementById('btnMzR')
+      ];
 
       const game = {
         id: GAME_ID,
@@ -631,19 +690,40 @@
         maze: [],
         player: { r:1, c:1 },
         exit: { r:5, c:5 },
+        trail: [],
+        hintPath: [],
+        optimalSteps: 10,
         moves: 0,
         solved: false,
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
+
+        findPathToExit() {
+          return bfsMazePath(this.maze, this.player, this.exit);
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
           const sz = this.config.size;
           this.maze = generateMazeDFS(sz);
           this.player = { r: 1, c: 1 };
           this.exit = { r: sz - 2, c: sz - 2 };
+          this.trail = [{ r: 1, c: 1 }];
+          this.hintPath = [];
+          const fullPath = this.findPathToExit();
+          this.optimalSteps = fullPath ? Math.max(1, fullPath.length - 1) : sz * 2;
           this.moves = 0;
           this.solved = false;
           this.reactionTimes = [];
@@ -652,59 +732,173 @@
           this.updateHud();
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('נווטו אל הדגל (🏁)!'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('נווטו אל דגל היציאה (🏁) בעזרת החיצים, החלקה או לחיצה בשביל!');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.updateHud();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.updateHud();
+        },
 
         updateHud() {
           setHud(['רמה: ' + this.level, 'גודל: ' + this.config.size + '×' + this.config.size, 'צעדים: ' + this.moves]);
+          const canAct = !this.solved && !this.isPaused;
+          btnUndo.disabled = this.trail.length <= 1 || !canAct;
+          btnHint.disabled = !canAct;
+          btnNew.disabled = this.isPaused;
+          dpadBtns.forEach(b => { b.disabled = !canAct; });
         },
 
         draw() {
+          const W = canvas.width;
           const sz = this.config.size;
-          const cellPx = 460 / sz;
-          ctx.clearRect(0, 0, 460, 460);
-          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
-            ctx.fillStyle = this.maze[r][c] === 1 ? '#1e293b' : '#ffffff';
-            ctx.fillRect(c * cellPx, r * cellPx, cellPx + 0.5, cellPx + 0.5);
+          const cellPx = W / sz;
+          ctx.clearRect(0, 0, W, W);
+
+          for (let r = 0; r < sz; r++) {
+            for (let c = 0; c < sz; c++) {
+              const x = c * cellPx, y = r * cellPx;
+              if (this.maze[r][c] === 1) {
+                ctx.fillStyle = '#2b4a3c';
+                ctx.fillRect(x, y, cellPx + 0.6, cellPx + 0.6);
+                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                ctx.fillRect(x + 1, y + 1, cellPx - 2, Math.max(2, cellPx * 0.22));
+              } else {
+                ctx.fillStyle = '#faf5e8';
+                ctx.fillRect(x, y, cellPx + 0.6, cellPx + 0.6);
+              }
+            }
           }
-          // Exit
-          ctx.fillStyle = '#fef3c7';
+
+          // Breadcrumb trail of walked steps
+          if (this.trail.length > 1) {
+            ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+            ctx.lineWidth = Math.max(4, cellPx * 0.28);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            this.trail.forEach((pt, idx) => {
+              const px = (pt.c + 0.5) * cellPx, py = (pt.r + 0.5) * cellPx;
+              if (idx === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+          }
+
+          // Golden dotted Hint path if active
+          if (this.hintPath.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = Math.max(4, cellPx * 0.22);
+            ctx.setLineDash([Math.max(5, cellPx * 0.25), Math.max(4, cellPx * 0.2)]);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            this.hintPath.forEach((pt, idx) => {
+              const px = (pt.c + 0.5) * cellPx, py = (pt.r + 0.5) * cellPx;
+              if (idx === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Start badge
+          ctx.fillStyle = 'rgba(27, 73, 101, 0.14)';
+          ctx.fillRect(1 * cellPx, 1 * cellPx, cellPx, cellPx);
+
+          // Exit tile & checkered flag
+          ctx.fillStyle = '#fde68a';
           ctx.fillRect(this.exit.c * cellPx, this.exit.r * cellPx, cellPx, cellPx);
-          ctx.font = Math.max(14, Math.floor(cellPx * 0.65)) + 'px Arial';
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = Math.max(2, cellPx * 0.08);
+          ctx.strokeRect(this.exit.c * cellPx + 1, this.exit.r * cellPx + 1, cellPx - 2, cellPx - 2);
+          ctx.font = Math.max(14, Math.floor(cellPx * 0.62)) + 'px Arial';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('🏁', (this.exit.c + 0.5) * cellPx, (this.exit.r + 0.5) * cellPx);
 
-          // Player
-          ctx.fillStyle = '#1d4ed8';
+          // Player avatar with glossy ring
+          const pcx = (this.player.c + 0.5) * cellPx;
+          const pcy = (this.player.r + 0.5) * cellPx;
+          const rad = cellPx * 0.34;
+          const grad = ctx.createRadialGradient(pcx - rad * 0.25, pcy - rad * 0.25, rad * 0.1, pcx, pcy, rad);
+          grad.addColorStop(0, '#60a5fa');
+          grad.addColorStop(1, '#1d4ed8');
+          ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc((this.player.c + 0.5) * cellPx, (this.player.r + 0.5) * cellPx, cellPx * 0.34, 0, Math.PI * 2);
+          ctx.arc(pcx, pcy, rad, 0, Math.PI * 2);
           ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2, cellPx * 0.08);
+          ctx.stroke();
         },
 
         onInput(event) {
-          if (!event || event.type !== 'move' || this.solved || this.isPaused) return;
+          if (!event || this.solved || this.isPaused) return;
+
+          if (event.type === 'undo' && this.trail.length > 1) {
+            this.trail.pop();
+            const prev = this.trail[this.trail.length - 1];
+            this.player = { r: prev.r, c: prev.c };
+            this.moves = Math.max(0, this.moves - 1);
+            this.hintPath = [];
+            setStatus('חזרתם צעד אחד אחורה.');
+            this.draw();
+            this.updateHud();
+            return;
+          }
+
+          if (event.type === 'hint') {
+            const path = this.findPathToExit();
+            if (path && path.length > 1) {
+              this.hintPath = path.slice(0, Math.min(path.length, 7));
+              setStatus('רמז: עקבו אחרי הקו הכתום המקווקו לכיוון הדגל!', 'ok');
+              this.draw();
+            }
+            return;
+          }
+
+          if (event.type !== 'move') return;
           const nr = this.player.r + event.dr, nc = this.player.c + event.dc;
           if (nr < 0 || nr >= this.config.size || nc < 0 || nc >= this.config.size) return;
           if (this.maze[nr][nc] === 1) return;
 
           this.player = { r: nr, c: nc };
+          // If stepping back onto immediately previous trail cell, pop instead of growing loop
+          if (this.trail.length >= 2 && this.trail[this.trail.length - 2].r === nr && this.trail[this.trail.length - 2].c === nc) {
+            this.trail.pop();
+          } else {
+            this.trail.push({ r: nr, c: nc });
+          }
+          this.hintPath = [];
           this.moves += 1;
           this.reactionTimes.push(Math.max(100, performance.now() - this.lastMoveAt));
           this.lastMoveAt = performance.now();
           this.draw();
-          this.updateHud();
 
           if (nr === this.exit.r && nc === this.exit.c) {
             this.solved = true;
             setStatus('✓ כל הכבוד! הגעתם ליציאה ב-' + this.moves + ' צעדים!', 'ok');
-            setTimeout(() => completeSession(this), 850);
+            this.updateHud();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'המבוך הושלם ב-' + this.moves + ' צעדים');
+            }, 850);
+          } else {
+            this.updateHud();
           }
         },
 
         getResult() {
-          const par = this.config.size * 2;
+          const par = Math.max(this.optimalSteps, 4);
           const accuracy = this.solved ? Math.min(100, Math.max(70, Math.round((par / Math.max(par, this.moves)) * 100))) : 50;
           const avgReactionMs = this.reactionTimes.length > 0
             ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
@@ -718,12 +912,18 @@
       document.getElementById('btnMzD').addEventListener('click', () => game.onInput({ type:'move', dr:1, dc:0 }));
       document.getElementById('btnMzL').addEventListener('click', () => game.onInput({ type:'move', dr:0, dc:-1 }));
       document.getElementById('btnMzR').addEventListener('click', () => game.onInput({ type:'move', dr:0, dc:1 }));
+      btnUndo.addEventListener('click', () => game.onInput({ type:'undo' }));
+      btnHint.addEventListener('click', () => game.onInput({ type:'hint' }));
+      btnNew.addEventListener('click', () => { game.init(game.level); game.start(); });
+
       window.addEventListener('keydown', (e) => {
+        if (!dom.screenPlay.classList.contains('active') || game.isPaused || game.solved) return;
         if (e.key === 'ArrowUp') { e.preventDefault(); game.onInput({ type:'move', dr:-1, dc:0 }); }
         if (e.key === 'ArrowDown') { e.preventDefault(); game.onInput({ type:'move', dr:1, dc:0 }); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); game.onInput({ type:'move', dr:0, dc:-1 }); }
         if (e.key === 'ArrowRight') { e.preventDefault(); game.onInput({ type:'move', dr:0, dc:1 }); }
       });
+
       let mzSwipe = null;
       canvas.addEventListener('pointerdown', (e) => { mzSwipe = { x: e.clientX, y: e.clientY }; });
       canvas.addEventListener('pointerup', (e) => {
@@ -735,14 +935,32 @@
         if (Math.abs(dx) > Math.abs(dy)) game.onInput({ type:'move', dr:0, dc: dx > 0 ? 1 : -1 });
         else game.onInput({ type:'move', dr: dy > 0 ? 1 : -1, dc:0 });
       });
+
       canvas.addEventListener('click', (e) => {
+        if (game.isPaused || game.solved) return;
         const rect = canvas.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 460;
-        const y = ((e.clientY - rect.top) / rect.height) * 460;
-        const cellPx = 460 / game.config.size;
+        const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((e.clientY - rect.top) / rect.height) * canvas.width;
+        const cellPx = canvas.width / game.config.size;
         const cr = Math.floor(y / cellPx), cc = Math.floor(x / cellPx);
         const dr = cr - game.player.r, dc = cc - game.player.c;
-        if (Math.abs(dr) + Math.abs(dc) === 1) game.onInput({ type:'move', dr, dc });
+        if (dr === 0 && dc === 0) return;
+        // Walk along any clear straight corridor clicked by the user!
+        if (dr === 0) {
+          const step = dc > 0 ? 1 : -1;
+          for (let c = game.player.c + step; c !== cc + step; c += step) {
+            if (game.maze[cr][c] === 1) break;
+            game.onInput({ type: 'move', dr: 0, dc: step });
+            if (game.solved) break;
+          }
+        } else if (dc === 0) {
+          const step = dr > 0 ? 1 : -1;
+          for (let r = game.player.r + step; r !== cr + step; r += step) {
+            if (game.maze[r][cc] === 1) break;
+            game.onInput({ type: 'move', dr: step, dc: 0 });
+            if (game.solved) break;
+          }
+        }
       });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
