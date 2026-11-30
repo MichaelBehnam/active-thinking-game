@@ -49,3 +49,14 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Warm walnut wooden tray + 3D ivory tactile tiles, green checkmark (`✓`) on in-place tiles (no reliance on color alone), and orange pulse for hints.
   - Added multi-tile row/column slide, arrow key controls, exact BFS hint on 3×3 (Manhattan heuristic on 4×4–5×5), Undo, Reset same board, New board, and timer cleanup.
 - **Test**: `tests/sliding-puzzle.spec.ts` (desktop + mobile) verifying LTR bounding boxes across 3×3/4×4/5×5, solvability, BFS hint, keyboard slide, undo, multi-tile row slide win, results, and Play Again.
+
+### 1.2 Picture Puzzle (`games/picture-puzzle.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - `#ppGrid` inherited `dir="rtl"` from `<html>`, mirroring every row's columns horizontally so even solved pieces were split/reversed.
+  - Tiny board (`164×136px` on desktop) and low-res `360×300` canvas with integer-floored slice widths that dropped edge pixels on 5–6 column grids.
+  - Only one simple triangle/boat graphic across all 10 levels, no reference preview image, no drag-and-drop, no Hint/Undo/Reshuffle controls, and pause didn't lock tiles.
+- **Fixes Applied**:
+  - Enforced `dir="ltr"` / `direction: ltr` on `#ppGrid` and exact fractional canvas slicing on a crisp `720×540` canvas so seams align pixel-perfectly.
+  - Created 5 rich Mediterranean & nature illustrations rotating across levels (Sailboat at Sunset, Mountain Village, Coastal Lighthouse, Sunflower Field, Garden Bridge).
+  - Enlarged board with warm wooden frame, added toggleable side/top Reference Preview, Drag-and-Drop + Tap-to-Swap, Hint, Undo, Reshuffle, and seamless borderless reveal when solved.
+- **Test**: `tests/picture-puzzle.spec.ts` (asserts `direction: ltr`, bounding-box `x` left-to-right, tile size ≥ 44px, preview toggle, hint, swap/undo, full solve to results & Play Again across desktop + mobile).
