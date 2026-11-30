@@ -295,11 +295,105 @@
       .game-title { font-size: 24px; }
     }
 
-      .sp-grid { display:grid; gap:8px; margin:0 auto; width:100%; padding:12px; background:#cbd5e1; border-radius:16px; border:3px solid #475569; }
-      .sp-tile { width:100%; aspect-ratio:1/1; border-radius:12px; border:3px solid #1e40af; background:#ffffff; color:#111827; font-size:clamp(18px, 6vw, 26px); font-weight:800; padding:0; display:flex; align-items:center; justify-content:center; }
-      .sp-tile.empty { background:#e2e8f0; border:2px dashed #94a3b8; cursor:default; }
-      .sp-tile.ok { background:#f0fdfa; border-color:#0f766e; }
-      @media (max-width:640px) { .sp-grid { gap:5px; padding:8px; border-radius:12px; } .sp-tile { border-radius:9px; border-width:2px; } }
+      .sp-wrap { display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+      .sp-tray {
+        width: 100%;
+        padding: 14px;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #5c3d24 0%, #3d2614 100%);
+        border: 4px solid #2c1a0d;
+        box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.45), 0 10px 24px rgba(45, 30, 15, 0.22);
+      }
+      .sp-grid {
+        direction: ltr;
+        display: grid;
+        gap: 10px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 10px;
+        background: #2b1b0f;
+        border-radius: 14px;
+        box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55);
+      }
+      .sp-tile {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 13px;
+        border: 2px solid #d6c5a9;
+        border-bottom: 5px solid #bfa988;
+        background: linear-gradient(180deg, #fffdf7 0%, #f5ebd6 100%);
+        color: #1c2a3a;
+        font-size: clamp(22px, 6.5vw, 38px);
+        font-weight: 800;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+        user-select: none;
+      }
+      .sp-grid.size-5 .sp-tile { font-size: clamp(19px, 5vw, 28px); }
+      .sp-tile.movable:hover:not(:disabled) {
+        transform: translateY(-2px);
+        border-color: #1b4965;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.34);
+      }
+      .sp-tile.movable:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      .sp-tile.ok {
+        background: linear-gradient(180deg, #ecfdf5 0%, #cceee0 100%);
+        border-color: #1b6b52;
+        border-bottom-color: #124e3b;
+        color: #0d4434;
+      }
+      .sp-tile.ok::after {
+        content: '✓';
+        position: absolute;
+        top: 5px;
+        right: 7px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #1b6b52;
+        line-height: 1;
+      }
+      .sp-tile.hinted {
+        border-color: #d97706 !important;
+        box-shadow: 0 0 0 4px #fbbf24, 0 6px 14px rgba(217, 119, 6, 0.45) !important;
+        animation: spPulse 0.9s ease-in-out 3;
+      }
+      @keyframes spPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.04); }
+      }
+      .sp-tile.empty {
+        background: rgba(18, 10, 5, 0.38);
+        border: 2px dashed rgba(214, 197, 169, 0.35);
+        border-bottom: 2px dashed rgba(214, 197, 169, 0.35);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+        cursor: default;
+      }
+      .sp-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .sp-legend {
+        font-size: 17px;
+        color: var(--ink-muted);
+        text-align: center;
+        margin: 0;
+      }
+      @media (max-width: 640px) {
+        .sp-tray { padding: 8px; border-radius: 15px; border-width: 3px; }
+        .sp-grid { gap: 6px; padding: 6px; border-radius: 10px; }
+        .sp-tile { border-radius: 9px; border-bottom-width: 4px; }
+        .sp-tile.ok::after { top: 3px; right: 5px; font-size: 11px; }
+      }
     
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -331,7 +425,7 @@
       </ul>
       <div class="example-box">
         <p class="example-title">דוגמה קצרה להמחשה:</p>
-        <div>בלוח 3×3 המטרה היא לסדר: שורה עליונה 1, 2, 3 • אמצעית 4, 5, 6 • תחתונה 7, 8 ומשבצת ריקה.</div>
+        <div>בלוח 3×3 המטרה היא לסדר משמאל לימין: שורה עליונה <span dir="ltr">1, 2, 3</span> • אמצעית <span dir="ltr">4, 5, 6</span> • תחתונה <span dir="ltr">7, 8</span> ומשבצת ריקה בפינה הימנית התחתונה. אריח שכבר במקומו מסומן בירוק עם ✓.</div>
       </div>
       <div class="setup-controls">
         <div class="level-selector-wrap">
@@ -363,7 +457,20 @@
       </div>
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
       <div class="stage-wrap">
-        <div id="gameStage"><div id="spGrid" class="sp-grid"></div></div>
+        <div id="gameStage">
+          <div class="sp-wrap">
+            <div id="spTray" class="sp-tray">
+              <div id="spGrid" class="sp-grid" dir="ltr" role="grid" aria-label="לוח פאזל הזזה"></div>
+            </div>
+            <p class="sp-legend">סדרו משמאל לימין (<span dir="ltr" style="unicode-bidi:isolate;">1, 2, 3...</span>). אפשר גם ללחוץ על שורה או עמודה שלמה, או להשתמש בחיצי המקלדת.</p>
+            <div class="sp-controls">
+              <button id="btnSpUndo" class="btn btn-secondary" type="button">↩ בטל מהלך</button>
+              <button id="btnSpHint" class="btn btn-secondary" type="button">💡 רמז</button>
+              <button id="btnSpReset" class="btn btn-secondary" type="button">↺ התחל לוח מחדש</button>
+              <button id="btnSpNew" class="btn btn-secondary" type="button">🔀 לוח חדש</button>
+            </div>
+          </div>
+        </div>
         <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
           <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
           <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
@@ -586,6 +693,11 @@
       /* Game-specific implementation */
 
       const gridEl = document.getElementById('spGrid');
+      const trayEl = document.getElementById('spTray');
+      const btnUndo = document.getElementById('btnSpUndo');
+      const btnHint = document.getElementById('btnSpHint');
+      const btnReset = document.getElementById('btnSpReset');
+      const btnNew = document.getElementById('btnSpNew');
 
       function isSolvable(board, size) {
         let inv = 0;
@@ -598,19 +710,116 @@
         return (blankRowFromBottom % 2 === 1) === (inv % 2 === 0);
       }
 
+      function isSolvedBoard(board) {
+        const n = board.length;
+        for (let i = 0; i < n; i++) {
+          if (board[i] !== (i + 1) % n) return false;
+        }
+        return true;
+      }
+
+      function manhattanScore(board, size) {
+        let dist = 0;
+        for (let i = 0; i < board.length; i++) {
+          const val = board[i];
+          if (val === 0) continue;
+          const targetIdx = val - 1;
+          dist += Math.abs(Math.floor(i / size) - Math.floor(targetIdx / size))
+                + Math.abs((i % size) - (targetIdx % size));
+        }
+        return dist;
+      }
+
+      /**
+       * Find an optimal or high-value next tile index to slide into the blank.
+       * Uses exact BFS (bounded) on 3x3 and greedy lookahead Manhattan heuristic on 4x4/5x5.
+       */
+      function findHintTileIdx(board, size, lastBlankIdx) {
+        const blank = board.indexOf(0);
+        const br = Math.floor(blank / size), bc = blank % size;
+        const getNbrs = (bIdx) => {
+          const r = Math.floor(bIdx / size), c = bIdx % size;
+          const out = [];
+          if (r > 0) out.push(bIdx - size);
+          if (r < size - 1) out.push(bIdx + size);
+          if (c > 0) out.push(bIdx - 1);
+          if (c < size - 1) out.push(bIdx + 1);
+          return out;
+        };
+
+        if (size === 3) {
+          const goal = '1,2,3,4,5,6,7,8,0';
+          const startKey = board.join(',');
+          if (startKey === goal) return -1;
+          const visited = new Set([startKey]);
+          const queue = [{ state: board.slice(), blank, firstMove: -1 }];
+          let head = 0;
+          const MAX_NODES = 12000;
+          while (head < queue.length && head < MAX_NODES) {
+            const cur = queue[head++];
+            const nbrs = getNbrs(cur.blank);
+            for (let i = 0; i < nbrs.length; i++) {
+              const ni = nbrs[i];
+              const next = cur.state.slice();
+              next[cur.blank] = next[ni];
+              next[ni] = 0;
+              const fm = cur.firstMove === -1 ? ni : cur.firstMove;
+              const key = next.join(',');
+              if (key === goal) return fm;
+              if (!visited.has(key)) {
+                visited.add(key);
+                queue.push({ state: next, blank: ni, firstMove: fm });
+              }
+            }
+          }
+        }
+
+        // Heuristic fallback (4x4, 5x5, or BFS cap): pick adjacent tile minimizing Manhattan distance
+        const nbrs = getNbrs(blank);
+        let bestIdx = nbrs[0];
+        let bestScore = Infinity;
+        nbrs.forEach(ni => {
+          const next = board.slice();
+          next[blank] = next[ni];
+          next[ni] = 0;
+          let sc = manhattanScore(next, size) * 10;
+          if (ni === lastBlankIdx) sc += 15; // Discourage oscillating back
+          if (sc < bestScore) { bestScore = sc; bestIdx = ni; }
+        });
+        return bestIdx;
+      }
+
       const game = {
         id: GAME_ID,
         skills: GAME_SKILLS,
         level: 1,
         config: LEVEL_CONFIGS[1],
         board: [],
+        initialBoard: [],
+        undoStack: [],
+        hintIdx: -1,
+        lastBlankIdx: -1,
         moves: 0,
         solved: false,
         reactionTimes: [],
         lastMoveAt: 0,
         isPaused: false,
+        endTimer: null,
+
+        isSolvable(board, size) {
+          return isSolvable(board || this.board, size || this.config.size);
+        },
+
+        clearTimers() {
+          if (this.endTimer) { clearTimeout(this.endTimer); this.endTimer = null; }
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
 
         init(level) {
+          this.clearTimers();
           this.level = clampLevel(level);
           this.config = LEVEL_CONFIGS[this.level];
           const sz = this.config.size;
@@ -629,17 +838,21 @@
             b[blank] = b[next]; b[next] = 0;
             prev = blank; blank = next;
           }
-          // Verify parity explicitly
-          if (!isSolvable(b, sz) || b.every((v, i) => v === (i + 1) % (sz * sz))) {
-            const t = b[0] || 1;
-            const idxA = b.indexOf(1), idxB = b.indexOf(2);
-            b[idxA] = 2; b[idxB] = 1;
+          // Guarantee not already solved while preserving solvability parity
+          if (!isSolvable(b, sz) || isSolvedBoard(b)) {
+            const last = sz * sz - 1;
+            const slideIdx = last - 1;
+            b[last] = b[slideIdx]; b[slideIdx] = 0;
             if (!isSolvable(b, sz)) {
-              const idxC = b.indexOf(3);
-              b[idxB] = 3; b[idxC] = 1;
+              const i1 = b.indexOf(1), i2 = b.indexOf(2);
+              const t = b[i1]; b[i1] = b[i2]; b[i2] = t;
             }
           }
           this.board = b;
+          this.initialBoard = b.slice();
+          this.undoStack = [];
+          this.hintIdx = -1;
+          this.lastBlankIdx = -1;
           this.moves = 0;
           this.solved = false;
           this.reactionTimes = [];
@@ -647,22 +860,60 @@
           this.render();
         },
 
-        start() { this.lastMoveAt = performance.now(); setStatus('החליקו אריחים סמוכים למשבצת הריקה!'); },
-        pause() { this.isPaused = true; },
-        resume() { this.isPaused = false; this.lastMoveAt = performance.now(); },
+        start() {
+          this.lastMoveAt = performance.now();
+          setStatus('החליקו את האריחים אל המשבצת הריקה כדי לסדר את המספרים משמאל לימין.');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
 
         render() {
           const sz = this.config.size;
+          const blank = this.board.indexOf(0);
+          const br = Math.floor(blank / sz), bc = blank % sz;
           const inPlace = this.board.filter((v, i) => v !== 0 && v === i + 1).length;
-          setHud(['רמה: ' + this.level, 'גודל: ' + sz + '×' + sz, 'במקום: ' + inPlace + ' / ' + (sz * sz - 1), 'מהלכים: ' + this.moves]);
-          gridEl.style.maxWidth = (sz * (sz === 5 ? 68 : 80) + 24) + 'px';
+          setHud([
+            'רמה: ' + this.level,
+            'גודל: ' + sz + '×' + sz,
+            'במקום: ' + inPlace + ' / ' + (sz * sz - 1),
+            'מהלכים: ' + this.moves
+          ]);
+
+          const canAct = !this.solved && !this.isPaused;
+          btnUndo.disabled = this.undoStack.length === 0 || !canAct;
+          btnHint.disabled = !canAct;
+          btnReset.disabled = this.moves === 0 || !canAct;
+          btnNew.disabled = this.isPaused;
+
+          trayEl.style.maxWidth = (sz === 3 ? 380 : sz === 4 ? 440 : 480) + 'px';
+          gridEl.className = 'sp-grid size-' + sz;
           gridEl.style.gridTemplateColumns = 'repeat(' + sz + ', minmax(0, 1fr))';
           gridEl.innerHTML = '';
+
           this.board.forEach((val, idx) => {
+            const r = Math.floor(idx / sz), c = idx % sz;
+            const movable = val !== 0 && (r === br || c === bc);
+            const isOk = val !== 0 && val === idx + 1;
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'sp-tile' + (val === 0 ? ' empty' : (val === idx + 1 ? ' ok' : ''));
+            b.dataset.idx = String(idx);
+            b.dataset.val = String(val);
+            b.className = 'sp-tile'
+              + (val === 0 ? ' empty' : '')
+              + (isOk ? ' ok' : '')
+              + (movable ? ' movable' : '')
+              + (this.hintIdx === idx ? ' hinted' : '');
             b.textContent = val === 0 ? '' : String(val);
+            b.setAttribute('aria-label', val === 0 ? 'משבצת ריקה' : ('אריח ' + val + (isOk ? ' במקום הנכון' : '')));
             b.disabled = val === 0 || this.solved || this.isPaused;
             b.addEventListener('click', () => this.onInput({ type: 'slide', idx }));
             gridEl.appendChild(b);
@@ -670,24 +921,92 @@
         },
 
         onInput(event) {
-          if (!event || event.type !== 'slide' || this.solved || this.isPaused) return;
+          if (!event || this.solved || this.isPaused) return;
+
+          if (event.type === 'undo' && this.undoStack.length > 0) {
+            this.board = this.undoStack.pop();
+            this.moves = Math.max(0, this.moves - 1);
+            this.hintIdx = -1;
+            setStatus('המהלך האחרון בוטל.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'reset' && this.initialBoard.length > 0) {
+            this.board = this.initialBoard.slice();
+            this.undoStack = [];
+            this.moves = 0;
+            this.hintIdx = -1;
+            this.lastBlankIdx = -1;
+            setStatus('הלוח אופס לנקודת ההתחלה.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'hint') {
+            const hi = findHintTileIdx(this.board, this.config.size, this.lastBlankIdx);
+            if (hi >= 0) {
+              this.hintIdx = hi;
+              setStatus('רמז: נסו להחליק את האריח ' + this.board[hi] + ' המסומן בכתום.', 'ok');
+              this.render();
+            }
+            return;
+          }
+
+          if (event.type === 'arrow') {
+            const sz = this.config.size;
+            const blank = this.board.indexOf(0);
+            const br = Math.floor(blank / sz), bc = blank % sz;
+            // Pressing ArrowLeft slides the tile on the right of the blank leftward into the blank
+            let targetIdx = -1;
+            if (event.key === 'ArrowLeft' && bc < sz - 1) targetIdx = blank + 1;
+            if (event.key === 'ArrowRight' && bc > 0) targetIdx = blank - 1;
+            if (event.key === 'ArrowUp' && br < sz - 1) targetIdx = blank + sz;
+            if (event.key === 'ArrowDown' && br > 0) targetIdx = blank - sz;
+            if (targetIdx >= 0) this.onInput({ type: 'slide', idx: targetIdx });
+            return;
+          }
+
+          if (event.type !== 'slide') return;
           const sz = this.config.size;
           const blank = this.board.indexOf(0);
           const r1 = Math.floor(event.idx / sz), c1 = event.idx % sz;
           const r2 = Math.floor(blank / sz), c2 = blank % sz;
-          if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+          if (r1 !== r2 && c1 !== c2) return;
+          if (event.idx === blank) return;
 
-          this.board[blank] = this.board[event.idx];
-          this.board[event.idx] = 0;
+          // Save snapshot for undo (supports both single-tile and multi-tile row/column slide)
+          this.undoStack.push(this.board.slice());
+          this.lastBlankIdx = blank;
+          this.hintIdx = -1;
+
+          if (r1 === r2) {
+            const step = c1 > c2 ? 1 : -1;
+            for (let c = c2; c !== c1; c += step) {
+              this.board[r2 * sz + c] = this.board[r2 * sz + (c + step)];
+            }
+            this.board[event.idx] = 0;
+          } else {
+            const step = r1 > r2 ? 1 : -1;
+            for (let r = r2; r !== r1; r += step) {
+              this.board[r * sz + c2] = this.board[(r + step) * sz + c2];
+            }
+            this.board[event.idx] = 0;
+          }
+
           this.moves += 1;
           this.reactionTimes.push(Math.max(120, performance.now() - this.lastMoveAt));
           this.lastMoveAt = performance.now();
           this.render();
 
-          if (this.board.every((v, i) => v === (i + 1) % (sz * sz))) {
+          if (isSolvedBoard(this.board)) {
             this.solved = true;
             setStatus('✓ כל הכבוד! פאזל ההזזה הושלם ב-' + this.moves + ' מהלכים!', 'ok');
-            setTimeout(() => completeSession(this), 850);
+            this.render();
+            this.endTimer = setTimeout(() => {
+              this.endTimer = null;
+              completeSession(this, 'הלוח הושלם ב-' + this.moves + ' מהלכים');
+            }, 850);
           }
         },
 
@@ -701,6 +1020,22 @@
           return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
         }
       };
+
+      btnUndo.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
+      btnReset.addEventListener('click', () => game.onInput({ type: 'reset' }));
+      btnNew.addEventListener('click', () => {
+        game.init(game.level);
+        game.start();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!dom.screenPlay.classList.contains('active') || game.isPaused || game.solved) return;
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+          e.preventDefault();
+          game.onInput({ type: 'arrow', key: e.key });
+        }
+      });
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
 

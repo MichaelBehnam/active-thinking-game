@@ -27,3 +27,25 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
 - **Critical Bug Found (via mobile play-test)**: When remaining tiles end up vertically stacked (e.g., final 2 tiles with `z=1` directly on top of `z=0`), `shuffle()` only reassigned symbols in-place without unstacking, causing a permanent soft-lock while claiming pairs were available.
 - **Fixes Applied**: Updated `shuffle()` to detect unsolvable remaining geometry and automatically unstack/spread remaining tiles neatly onto layer `z=0` (clearing stale undo entries) before running `assignSolvableSymbols()`. Added regression test in `tests/mahjong.spec.ts` verifying recovery from a 2-tile vertical stack deadlock.
 - **Tests**: `tests/mahjong.spec.ts` — passing on desktop + mobile.
+
+### 1.1 Sliding Puzzle (`games/sliding-puzzle.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - `.sp-grid` inherited `dir="rtl"` from `<html>`, rendering numbers right-to-left (`3 | 2 | 1`) and placing the empty slot at bottom-left instead of bottom-right.
+  - Plain flat tiles, small desktop board, no multi-tile row/column slide, no arrow-key controls, no Undo / Hint / Restart / New Board buttons, and pause didn't disable tiles visually.
+  - Legend text `(1, 2, 3...)` rendered backwards in RTL bidi without `dir="ltr"` isolation.
+- **Fixes Applied**:
+  - Forced `dir="ltr"` / `direction: ltr` on `#spGrid` and isolated LTR sequences in Hebrew instructions & legend.
+  - Upgraded to warm wooden tray with large 3D ivory tiles, green checkmarks (`✓`) on placed tiles, clear empty slot, and full responsive sizing (desktop + mobile).
+  - Added multi-tile row/column sliding, Arrow-key keyboard support, Undo, BFS/Manhattan Hint, Reset current board, and New Shuffle.
+- **Test**: `tests/sliding-puzzle.spec.ts` (asserts `direction: ltr`, bounding-box `x` strictly left-to-right for tiles `1 < 2 < 3`, guaranteed solvability across 3×3/4×4/5×5, hint, arrow keys, undo, multi-tile slide, completion & Play Again).
+
+### 1.1 Sliding Puzzle (`games/sliding-puzzle.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  1. **Critical RTL Number Reversal**: `#spGrid` inherited `dir="rtl"`, rendering `1, 2, 3` right-to-left (`3 | 2 | 1`) and placing the empty cell at bottom-left instead of bottom-right.
+  2. Legend sequence `(1, 2, 3...)` reversed in RTL bidi without `dir="ltr"` isolation.
+  3. Basic flat UI, small board, no multi-tile row/column slide, no keyboard arrows, no Undo/Hint/Reset/New Board buttons, and no pause re-render.
+- **Fixes Implemented**:
+  - Enforced `direction: ltr` + `dir="ltr"` on `#spGrid` and isolated LTR number sequences in captions.
+  - Warm walnut wooden tray + 3D ivory tactile tiles, green checkmark (`✓`) on in-place tiles (no reliance on color alone), and orange pulse for hints.
+  - Added multi-tile row/column slide, arrow key controls, exact BFS hint on 3×3 (Manhattan heuristic on 4×4–5×5), Undo, Reset same board, New board, and timer cleanup.
+- **Test**: `tests/sliding-puzzle.spec.ts` (desktop + mobile) verifying LTR bounding boxes across 3×3/4×4/5×5, solvability, BFS hint, keyboard slide, undo, multi-tile row slide win, results, and Play Again.
