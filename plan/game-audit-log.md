@@ -168,3 +168,13 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Upgraded to warm garden-hedge walls & parchment stone paths on a crisp `520×520` canvas with soft blue walked breadcrumb trail and glossy player avatar.
   - Added BFS shortest-path solver powering a golden dotted Hint path, Undo, New Maze, smooth straight-corridor click walking, active-screen keyboard guard, and pause-safe controls.
 - **Test**: `tests/maze.spec.ts` (verifies guaranteed BFS solvability on Level 1 & Level 10, wall collision, hint path, undo, full D-pad walkthrough to exit & Play Again across desktop + mobile).
+
+### 1.13 Thinking City (`games/thinking-city.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - Math questions and number sequences (`3, 6, 9, ?`, `4 × 5 + 3 = ?`) rendered inside RTL prose without LTR isolation, flipping order visually.
+  - Option generator on difficulty 2 could produce duplicate answer buttons whenever `step === 3` (`ans + step === ans + 3`).
+  - Plain 4×4 box grid didn't resemble a Monopoly loop, had no visual die, no `ended` lock during the 700ms completion timeout, and wasted turns without challenges when low on cash.
+- **Fixes Applied**:
+  - Rebuilt into a color-coded 5×5 Monopoly perimeter loop (responsive 2-column ordered layout on mobile) with central City Park hub, live 3D pip die, numbered street cards, and Finish/New Game buttons.
+  - Wrapped all math expressions and number sequences in LTR-isolated spans (`.ltr-math`), guaranteed 4 strictly unique answer options, added low-cash earning challenges (+₪50), and added `ended` + `endTimer` safety.
+- **Test**: `tests/thinking-city.spec.ts` (verifies 16 squares, 3D die, LTR-isolated math, 4 strictly unique answer buttons, rolling/answering/buying properties to completion & Play Again across desktop + mobile).
