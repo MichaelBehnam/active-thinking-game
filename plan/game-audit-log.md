@@ -107,3 +107,14 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Forced `dir="ltr"` with thick dark sub-box borders and alternating warm box tinting.
   - Dual-coded all 6 symbols with distinct high-contrast colors + shapes + Hebrew labels in the palette, added row/column/box & same-symbol highlighting, Undo, Hint, New Board, and Backspace/Delete support.
 - **Test**: `tests/symbol-sudoku.spec.ts` (asserts strictly 1 unique solution on Level 1 & Level 10, LTR layout, conflict flagging, undo, hint, full completion to results & Play Again across desktop + mobile).
+
+### 1.7 Sokoban (`games/sokoban.html`) — Fixed ✅
+- **Bugs Found during Live Play-Test**:
+  - `#skGrid` inherited `dir="rtl"`, flipping the warehouse horizontally so pressing Right (`►` / ArrowRight) moved the worker LEFT and pressing Left moved RIGHT!
+  - Multiple original levels (Levels 2, 5, 6) were mathematically unsolvable (crates spawned flush against walls with goals off-wall or pinned against walls with no space to push).
+  - Plain flat gray/white cells, no tap-to-move on board tiles, no corner deadlock warning, and no Hint.
+- **Fixes Applied**:
+  - Enforced `dir="ltr"` on `#skGrid` so D-pad, arrow keys, swipe, and board taps match screen directions 100%.
+  - Replaced all 10 levels with handcrafted progressive puzzles (1–4 crates) mathematically verified solvable via an embedded A* solver.
+  - Upgraded to warm dark-wood warehouse frame with textured stone walls, oak floorboards, glowing golden targets, emerald checkmark crates, tap-to-move cells, corner deadlock alerts, Undo, Reset, and A* next-step Hint.
+- **Test**: `tests/sokoban.spec.ts` (mathematically verifies all 10 levels are solvable, verifies `►` moves visually right (`x` increases), tests hint, push, undo, completion & Play Again across desktop + mobile).
