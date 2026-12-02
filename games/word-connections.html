@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>קבוצות מילים — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --danger: #a61b2b;
+      --danger-soft: #fde8ea;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      overflow-wrap: break-word;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.98);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* ---------------- Instructions Inline Example ---------------- */
+    .wc-demo-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wc-demo-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .wc-demo-tile {
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(27, 73, 101, 0.12);
+      text-align: center;
+    }
+
+    .wc-demo-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.78em;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .wc-demo-result {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #fef3c7;
+      border: 2px solid #b45309;
+      color: #78350f;
+      font-weight: 800;
+    }
+
+    /* ---------------- Word Connections Play Stage ---------------- */
+    .wc-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .wc-solved-list {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wc-solved-banner {
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      animation: wcSlideIn 0.25s ease-out;
+    }
+
+    @keyframes wcSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wc-solved-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.04em;
+      font-weight: 800;
+    }
+
+    .wc-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      font-weight: 800;
+      border: 2px solid currentColor;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .wc-solved-words {
+      font-size: 0.95em;
+      font-weight: 700;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    /* Accessible tier tints + borders (never relying on color alone) */
+    .wc-tier-0 {
+      background: #fef3c7;
+      border: 3px solid #b45309;
+      color: #78350f;
+    }
+    .wc-tier-1 {
+      background: #d1fae5;
+      border: 3px solid #047857;
+      color: #064e3b;
+    }
+    .wc-tier-2 {
+      background: #dbeafe;
+      border: 3px solid #1d4ed8;
+      color: #1e3a8a;
+    }
+    .wc-tier-3 {
+      background: #ede9fe;
+      border: 3px solid #6d28d9;
+      color: #4c1d95;
+    }
+
+    .wc-selection-bar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+    }
+
+    .wc-selected-count {
+      font-size: 0.98em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .wc-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wc-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      display: inline-block;
+    }
+
+    .wc-dot.filled {
+      background: var(--primary);
+    }
+
+    .wc-grid {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .wc-tile {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      min-height: 82px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 2px solid #7c6f5e;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 1.02em;
+      font-weight: 800;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-wrap: break-word;
+      word-break: normal;
+      box-shadow: 0 3px 0 rgba(31, 26, 20, 0.14);
+      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      user-select: none;
+    }
+
+    .wc-tile:hover:not(:disabled) {
+      background: #f4f8fb;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .wc-tile:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .wc-tile:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .wc-tile.selected {
+      background: var(--primary-soft);
+      border: 4px solid var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 73, 101, 0.2);
+      padding-left: 36px;
+    }
+
+    .wc-tile-check {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.76em;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .wc-tile-word {
+      display: block;
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .wc-hint-banner {
+      width: 100%;
+      max-width: 860px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: #fef9c3;
+      border: 2px solid #d97706;
+      color: #713f12;
+      font-size: 0.96em;
+      font-weight: 800;
+      text-align: center;
+      overflow-wrap: break-word;
+    }
+
+    .wc-actions {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .wc-actions .btn {
+      min-height: 56px;
+      flex: 1 1 165px;
+      max-width: 220px;
+    }
+
+    /* High Contrast overrides */
+    html[data-contrast="high"] .wc-tile {
+      background: #ffffff;
+      color: #000000;
+      border: 3px solid #000000;
+      box-shadow: none;
+    }
+
+    html[data-contrast="high"] .wc-tile.selected {
+      background: #fde047;
+      color: #000000;
+      border: 5px solid #000000;
+      box-shadow: 0 0 0 3px #000000;
+    }
+
+    html[data-contrast="high"] .wc-tile-check,
+    html[data-contrast="high"] .wc-demo-check {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    html[data-contrast="high"] .wc-demo-tile {
+      background: #fde047;
+      color: #000000;
+      border: 3px solid #000000;
+    }
+
+    html[data-contrast="high"] .wc-tier-0,
+    html[data-contrast="high"] .wc-demo-result {
+      background: #fef08a;
+      border: 3px solid #000000;
+      color: #000000;
+    }
+    html[data-contrast="high"] .wc-tier-1 {
+      background: #d7f2e8;
+      border: 3px dashed #000000;
+      color: #000000;
+    }
+    html[data-contrast="high"] .wc-tier-2 {
+      background: #dcecf8;
+      border: 4px double #000000;
+      color: #000000;
+    }
+    html[data-contrast="high"] .wc-tier-3 {
+      background: #f3e8ff;
+      border: 3px dotted #000000;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .wc-hint-banner {
+      background: #fde047;
+      border: 3px solid #000000;
+      color: #000000;
+    }
+
+    /* Mobile responsive: strictly 2 columns below 640px */
+    @media (max-width: 639px) {
+      .card-panel { padding: 14px 10px; }
+      .game-title { font-size: 24px; }
+
+      .wc-demo-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .wc-demo-tile {
+        min-height: 52px;
+        padding: 8px;
+        font-size: 0.92em;
+      }
+
+      .wc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .wc-tile {
+        min-height: 62px;
+        padding: 12px 10px;
+        font-size: 0.96em;
+        border-radius: 14px;
+      }
+
+      .wc-tile.selected {
+        padding-left: 34px;
+      }
+
+      .wc-tile-check {
+        top: 6px;
+        left: 6px;
+        width: 22px;
+        height: 22px;
+        font-size: 0.72em;
+      }
+
+      .wc-selection-bar {
+        padding: 8px 12px;
+      }
+
+      .wc-solved-banner {
+        padding: 10px 12px;
+      }
+
+      .wc-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .wc-actions .btn {
+        min-height: 50px !important;
+        padding: 10px 8px !important;
+        max-width: none;
+        width: 100%;
+        font-size: 0.9em !important;
+      }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">קבוצות מילים</h1>
+        <span class="skill-badge">היגיון ושפה • פתרון בעיות</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת ניסיונות או זמן</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">בלוח מופיעות <strong>16 מילים מוכרות בעברית</strong>. המשימה שלכם היא למצוא <strong>4 קבוצות של 4 מילים</strong> שיש להן מכנה משותף — בלחיצה נוחה בלבד, ללא הקלדה וללא לחץ זמן.</p>
+      <ul class="rules-list">
+        <li><span>קראו את 16 המילים על הלוח וחפשו 4 מילים ששייכות לאותו נושא (למשל פירות, כלי מטבח או צבעים).</span></li>
+        <li><span>לחצו על 4 מילים כדי לסמן אותן ב-<strong>✓</strong>, ואז לחצו על <strong>"בדוק קבוצה"</strong>.</span></li>
+        <li><span>אם 3 מתוך 4 המילים שייכות לאותה קבוצה, תקבלו עידוד: <strong>"קרוב מאוד!"</strong> — פשוט החליפו מילה אחת ונסו שוב.</span></li>
+        <li><span><strong>ללא הגבלת ניסיונות או זמן:</strong> אפשר לערבב את המילים או להיעזר בכפתור <strong>💡 רמז</strong> בכל שלב.</span></li>
+      </ul>
+
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div class="wc-demo-box">
+          <div class="wc-demo-tiles" aria-label="ארבע מילים שנבחרו לדוגמה">
+            <div class="wc-demo-tile"><span class="wc-demo-check" aria-hidden="true">✓</span><span>תפוח</span></div>
+            <div class="wc-demo-tile"><span class="wc-demo-check" aria-hidden="true">✓</span><span>בננה</span></div>
+            <div class="wc-demo-tile"><span class="wc-demo-check" aria-hidden="true">✓</span><span>תפוז</span></div>
+            <div class="wc-demo-tile"><span class="wc-demo-check" aria-hidden="true">✓</span><span>אגס</span></div>
+          </div>
+          <div class="wc-demo-result">
+            <span class="wc-tier-badge" aria-hidden="true">★</span>
+            <span>✓ קבוצה תואמת: <strong>פירות</strong> — תפוח, בננה, תפוז, אגס</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">בחרו 4 מילים שיש להן מכנה משותף ולחצו על "בדוק קבוצה".</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+          <div class="wc-stage">
+            <div id="wcSolvedList" class="wc-solved-list" aria-live="polite" aria-label="קבוצות שנמצאו"></div>
+
+            <div class="wc-selection-bar">
+              <span id="wcSelectedCount" class="wc-selected-count">נבחרו 0 מתוך 4</span>
+              <span id="wcSelectedDots" class="wc-dots" aria-hidden="true"></span>
+            </div>
+
+            <div id="wcGrid" class="wc-grid" role="group" aria-label="לוח מילים לבחירה"></div>
+
+            <div id="wcHintBanner" class="wc-hint-banner" role="note" aria-live="polite" style="display:none;"></div>
+
+            <div class="wc-actions">
+              <button id="btnSubmitGroup" class="btn btn-primary" type="button" disabled>בדוק קבוצה</button>
+              <button id="btnClearSel" class="btn btn-secondary" type="button" disabled>בטל בחירה</button>
+              <button id="btnShuffle" class="btn btn-secondary" type="button">ערבב מילים</button>
+              <button id="btnHint" class="btn btn-warn" type="button">💡 רמז</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו לוח בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = 'word-connections';
+      const GAME_SKILLS = ['problemSolving', 'memory'];
+      const TIER_SYMBOLS = ['★', '◆', '▲', '●'];
+      const COMPLETE_DELAY_MS = 450;
+
+      const LEVEL_DESCRIPTIONS = {
+        1:  'רמה 1 — קטגוריות יומיומיות מוכרות וברורות במיוחד (פירות, כלי מטבח, צבעים וחיות)',
+        2:  'רמה 2 — מושגים יומיומיים מהבית, מהסביבה ומימות השבוע',
+        3:  'רמה 3 — קבוצות מוכרות מעולם הכתיבה, האפייה, הטבע והבית',
+        4:  'רמה 4 — תרבות ישראלית, מאכלים מוכרים, חגים וטבע בארץ',
+        5:  'רמה 5 — עצים בארץ, משחקי לוח, אמנות, דגים ויבשות',
+        6:  'רמה 6 — חגים, מוסדות בעיר, מוזיקה, ספורט ויחידות מדידה',
+        7:  'רמה 7 — קשרים עשירים יותר: כלי מדידה, ספרות, מדינות ומקורות מים',
+        8:  'רמה 8 — שורשים בעברית (כ.ת.ב, ש.מ.ר, ס.פ.ר) וצירופי מילים מוכרים',
+        9:  'רמה 9 — שורשים, צירופי "ראש ___" ו-"שעון ___", טעמים ובמה',
+        10: 'רמה 10 — חידות שפה מאתגרות: שורשים, צירופים נסתרים וביטויים בעברית'
+      };
+
+      // 20 handcrafted, verified, unambiguous puzzles (2 per level 1..10)
+      const PUZZLES = [
+        // Level 1
+        {
+          id: 'wc-01',
+          level: 1,
+          groups: [
+            { title: 'פירות', tier: 0, symbol: '★', words: ['תפוח', 'בננה', 'תפוז', 'אגס'] },
+            { title: 'כלי מטבח', tier: 1, symbol: '◆', words: ['כף', 'מזלג', 'סכין', 'צלחת'] },
+            { title: 'צבעים', tier: 2, symbol: '▲', words: ['כחול', 'ירוק', 'צהוב', 'סגול'] },
+            { title: 'חיות משק', tier: 3, symbol: '●', words: ['פרה', 'כבשה', 'סוס', 'תרנגול'] }
+          ]
+        },
+        {
+          id: 'wc-02',
+          level: 1,
+          groups: [
+            { title: 'ירקות', tier: 0, symbol: '★', words: ['עגבנייה', 'מלפפון', 'גזר', 'בצל'] },
+            { title: 'כלי תחבורה', tier: 1, symbol: '◆', words: ['אוטובוס', 'רכבת', 'מטוס', 'אופניים'] },
+            { title: 'עונות השנה', tier: 2, symbol: '▲', words: ['אביב', 'קיץ', 'סתיו', 'חורף'] },
+            { title: 'בני משפחה', tier: 3, symbol: '●', words: ['אמא', 'אבא', 'סבתא', 'דודה'] }
+          ]
+        },
+
+        // Level 2
+        {
+          id: 'wc-03',
+          level: 2,
+          groups: [
+            { title: 'ערים בישראל', tier: 0, symbol: '★', words: ['ירושלים', 'חיפה', 'אילת', 'נתניה'] },
+            { title: 'חדרים בבית', tier: 1, symbol: '◆', words: ['סלון', 'מטבח', 'מרפסת', 'מסדרון'] },
+            { title: 'משקאות', tier: 2, symbol: '▲', words: ['קפה', 'תה', 'לימונדה', 'מים'] },
+            { title: 'בגדי חורף', tier: 3, symbol: '●', words: ['מעיל', 'סוודר', 'צעיף', 'כפפות'] }
+          ]
+        },
+        {
+          id: 'wc-04',
+          level: 2,
+          groups: [
+            { title: 'ריהוט', tier: 0, symbol: '★', words: ['שולחן', 'כיסא', 'ספה', 'ארון'] },
+            { title: 'כלי נגינה', tier: 1, symbol: '◆', words: ['פסנתר', 'כינור', 'גיטרה', 'חליל'] },
+            { title: 'חלקי גוף', tier: 2, symbol: '▲', words: ['ראש', 'כתף', 'ברך', 'מרפק'] },
+            { title: 'ימות השבוע', tier: 3, symbol: '●', words: ['ראשון', 'שלישי', 'חמישי', 'שבת'] }
+          ]
+        },
+
+        // Level 3
+        {
+          id: 'wc-05',
+          level: 3,
+          groups: [
+            { title: 'כלי כתיבה ומשרד', tier: 0, symbol: '★', words: ['עיפרון', 'עט', 'מחק', 'סרגל'] },
+            { title: 'עופות וציפורים', tier: 1, symbol: '◆', words: ['יונה', 'נשר', 'דרור', 'חסידה'] },
+            { title: 'דברי מאפה', tier: 2, symbol: '▲', words: ['לחם', 'פיתה', 'חלה', 'בייגלה'] },
+            { title: 'תופעות מזג אוויר', tier: 3, symbol: '●', words: ['גשם', 'ברד', 'רוח', 'ערפל'] }
+          ]
+        },
+        {
+          id: 'wc-06',
+          level: 3,
+          groups: [
+            { title: 'חלקי היום', tier: 0, symbol: '★', words: ['בוקר', 'צהריים', 'ערב', 'לילה'] },
+            { title: 'מצרכים לאפייה', tier: 1, symbol: '◆', words: ['קמח', 'סוכר', 'חמאה', 'שמרים'] },
+            { title: 'מכשירי חשמל בבית', tier: 2, symbol: '▲', words: ['מקרר', 'תנור', 'מזגן', 'קומקום'] },
+            { title: 'צורות הנדסיות', tier: 3, symbol: '●', words: ['עיגול', 'משולש', 'ריבוע', 'מלבן'] }
+          ]
+        },
+
+        // Level 4
+        {
+          id: 'wc-07',
+          level: 4,
+          groups: [
+            { title: 'מאכלים ישראליים', tier: 0, symbol: '★', words: ['פלאפל', 'חומוס', 'שקשוקה', 'סביח'] },
+            { title: 'חגי תשרי', tier: 1, symbol: '◆', words: ['ראש השנה', 'יום כיפור', 'סוכות', 'שמחת תורה'] },
+            { title: 'מוצרי חלב', tier: 2, symbol: '▲', words: ['גבינה', 'יוגורט', 'שמנת', 'קוטג׳'] },
+            { title: 'מקצועות', tier: 3, symbol: '●', words: ['רופא', 'מורה', 'נגר', 'טייס'] }
+          ]
+        },
+        {
+          id: 'wc-08',
+          level: 4,
+          groups: [
+            { title: 'פרחים מוכרים', tier: 0, symbol: '★', words: ['כלנית', 'רקפת', 'ורד', 'חמנייה'] },
+            { title: 'חודשים עבריים', tier: 1, symbol: '◆', words: ['ניסן', 'אייר', 'תשרי', 'כסלו'] },
+            { title: 'אביזרים לים', tier: 2, symbol: '▲', words: ['מגבת', 'שמשייה', 'כובע', 'משקפת'] },
+            { title: 'תבלינים ועשבי תיבול', tier: 3, symbol: '●', words: ['כמון', 'פפריקה', 'נענע', 'כורכום'] }
+          ]
+        },
+
+        // Level 5
+        {
+          id: 'wc-09',
+          level: 5,
+          groups: [
+            { title: 'עצים בארץ ישראל', tier: 0, symbol: '★', words: ['זית', 'ברוש', 'אלון', 'דקל'] },
+            { title: 'משחקי לוח ושולחן', tier: 1, symbol: '◆', words: ['שחמט', 'דמקה', 'שש-בש', 'דומינו'] },
+            { title: 'רגשות ותחושות', tier: 2, symbol: '▲', words: ['שמחה', 'געגוע', 'סקרנות', 'שלווה'] },
+            { title: 'כלי עבודה', tier: 3, symbol: '●', words: ['פטיש', 'מברג', 'מסור', 'צבת'] }
+          ]
+        },
+        {
+          id: 'wc-10',
+          level: 5,
+          groups: [
+            { title: 'סוגי דגים', tier: 0, symbol: '★', words: ['סלמון', 'אמנון', 'טונה', 'דניס'] },
+            { title: 'אמנות ויצירה', tier: 1, symbol: '◆', words: ['ציור', 'פיסול', 'שירה', 'צילום'] },
+            { title: 'ציוד לנסיעה לחו״ל', tier: 2, symbol: '▲', words: ['דרכון', 'מזוודה', 'כרטיס טיסה', 'מפת דרכים'] },
+            { title: 'יבשות בעולם', tier: 3, symbol: '●', words: ['אירופה', 'אסיה', 'אפריקה', 'אמריקה'] }
+          ]
+        },
+
+        // Level 6
+        {
+          id: 'wc-11',
+          level: 6,
+          groups: [
+            { title: 'אגוזים וזרעים', tier: 0, symbol: '★', words: ['שקד', 'פיסטוק', 'קשיו', 'גרעינים'] },
+            { title: 'מוסדות ומבנים בעיר', tier: 1, symbol: '◆', words: ['ספרייה', 'מוזיאון', 'תיאטרון', 'עירייה'] },
+            { title: 'חגים בחורף ובאביב', tier: 2, symbol: '▲', words: ['חנוכה', 'פורים', 'פסח', 'שבועות'] },
+            { title: 'מונחים במוזיקה', tier: 3, symbol: '●', words: ['מנגינה', 'קצב', 'תווים', 'מקהלה'] }
+          ]
+        },
+        {
+          id: 'wc-12',
+          level: 6,
+          groups: [
+            { title: 'פירות קיץ', tier: 0, symbol: '★', words: ['אבטיח', 'מלון', 'אפרסק', 'שזיף'] },
+            { title: 'ענפי ספורט', tier: 1, symbol: '◆', words: ['שחייה', 'כדורסל', 'טניס', 'התעמלות'] },
+            { title: 'ירקות לסלט', tier: 2, symbol: '▲', words: ['חסה', 'צנון', 'כרוב', 'פלפל'] },
+            { title: 'יחידות מדידה', tier: 3, symbol: '●', words: ['קילוגרם', 'מטר', 'ליטר', 'שנייה'] }
+          ]
+        },
+
+        // Level 7
+        {
+          id: 'wc-13',
+          level: 7,
+          groups: [
+            { title: 'מדינות הים התיכון', tier: 0, symbol: '★', words: ['יוון', 'איטליה', 'ספרד', 'קפריסין'] },
+            { title: 'סוגי בדים', tier: 1, symbol: '◆', words: ['כותנה', 'צמר', 'משי', 'פשתן'] },
+            { title: 'מכשירי מדידה', tier: 2, symbol: '▲', words: ['מדחום', 'מאזניים', 'שעון', 'סרגל'] },
+            { title: 'סוגי יצירות ספרותיות', tier: 3, symbol: '●', words: ['רומן', 'פואמה', 'ביוגרפיה', 'מחזה'] }
+          ]
+        },
+        {
+          id: 'wc-14',
+          level: 7,
+          groups: [
+            { title: 'מתכות ואבני חן', tier: 0, symbol: '★', words: ['זהב', 'כסף', 'יהלום', 'פנינה'] },
+            { title: 'חלקים של עץ', tier: 1, symbol: '◆', words: ['שורש', 'גזע', 'ענף', 'עלה'] },
+            { title: 'מקורות מים בטבע', tier: 2, symbol: '▲', words: ['נהר', 'אגם', 'מעיין', 'מפל'] },
+            { title: 'תארים למצב רוח טוב', tier: 3, symbol: '●', words: ['עליז', 'רגוע', 'מרוצה', 'נלהב'] }
+          ]
+        },
+
+        // Level 8
+        {
+          id: 'wc-15',
+          level: 8,
+          groups: [
+            { title: 'מילים מהשורש כ.ת.ב', tier: 0, symbol: '★', words: ['מכתב', 'כתובת', 'כתיבה', 'הכתבה'] },
+            { title: 'מילים מהשורש ש.מ.ר', tier: 1, symbol: '◆', words: ['שמירה', 'משמרת', 'שימורים', 'שומר'] },
+            { title: 'מילים שמתחברות ל"בית" (בית ___)', tier: 2, symbol: '▲', words: ['מרקחת', 'חולים', 'משפט', 'קפה'] },
+            { title: 'מילים נרדפות ל"גדול"', tier: 3, symbol: '●', words: ['ענק', 'עצום', 'כביר', 'אדיר'] }
+          ]
+        },
+        {
+          id: 'wc-16',
+          level: 8,
+          groups: [
+            { title: 'מילים מהשורש ס.פ.ר', tier: 0, symbol: '★', words: ['סיפור', 'ספרייה', 'ספרן', 'מספרה'] },
+            { title: 'מילים שמתחברות ל"יום" (יום ___)', tier: 1, symbol: '◆', words: ['הולדת', 'שישי', 'כיפור', 'עצמאות'] },
+            { title: 'כלי שיט בים', tier: 2, symbol: '▲', words: ['אונייה', 'סירה', 'יאכטה', 'צוללת'] },
+            { title: 'חפצים עגולים', tier: 3, symbol: '●', words: ['מטבע', 'גלגל', 'טבעת', 'כדור'] }
+          ]
+        },
+
+        // Level 9
+        {
+          id: 'wc-17',
+          level: 9,
+          groups: [
+            { title: 'מילים מהשורש ל.מ.ד', tier: 0, symbol: '★', words: ['תלמיד', 'לימוד', 'מלמד', 'למידה'] },
+            { title: 'מילים שמתחברות ל"ראש" (ראש ___)', tier: 1, symbol: '◆', words: ['ממשלה', 'עיר', 'השנה', 'צוות'] },
+            { title: 'איברים בפנים', tier: 2, symbol: '▲', words: ['מצח', 'לחי', 'סנטר', 'גבה'] },
+            { title: 'טעמים', tier: 3, symbol: '●', words: ['מתוק', 'מלוח', 'חמוץ', 'מר'] }
+          ]
+        },
+        {
+          id: 'wc-18',
+          level: 9,
+          groups: [
+            { title: 'מילים מהשורש א.כ.ל', tier: 0, symbol: '★', words: ['מאכל', 'אוכל', 'אכילה', 'האכלה'] },
+            { title: 'מילים שמתחברות אחרי "שעון" (שעון ___)', tier: 1, symbol: '◆', words: ['מעורר', 'קיר', 'חול', 'קיץ'] },
+            { title: 'אמנים על הבמה', tier: 2, symbol: '▲', words: ['שחקן', 'רקדן', 'זמר', 'קוסם'] },
+            { title: 'כיוונים במצפן', tier: 3, symbol: '●', words: ['צפון', 'דרום', 'מזרח', 'מערב'] }
+          ]
+        },
+
+        // Level 10
+        {
+          id: 'wc-19',
+          level: 10,
+          groups: [
+            { title: 'מילים שמתחברות ל"יד" (___ יד)', tier: 0, symbol: '★', words: ['לחיצת', 'שעון', 'תיק', 'כתב'] },
+            { title: 'מילים מהשורש ב.נ.ה', tier: 1, symbol: '◆', words: ['בניין', 'בנייה', 'מבנה', 'בנאי'] },
+            { title: 'מילים נרדפות ל"שקט"', tier: 2, symbol: '▲', words: ['דממה', 'שלווה', 'הס', 'דומייה'] },
+            { title: 'חפצים שנפתחים ונסגרים', tier: 3, symbol: '●', words: ['דלת', 'מגירה', 'מטרייה', 'חלון'] }
+          ]
+        },
+        {
+          id: 'wc-20',
+          level: 10,
+          groups: [
+            { title: 'מילים מהשורש ח.ש.ב', tier: 0, symbol: '★', words: ['מחשבה', 'חישוב', 'מחשב', 'חשבון'] },
+            { title: 'מילים שמתחברות ל"אור" (אור ___)', tier: 1, symbol: '◆', words: ['יום', 'ירח', 'ירוק', 'ראשון'] },
+            { title: 'צירופים עם "זהב" (___ זהב)', tier: 2, symbol: '▲', words: ['לב', 'תפוח', 'מדליית', 'דג'] },
+            { title: 'כלי תפירה', tier: 3, symbol: '●', words: ['מחט', 'חוט', 'מספריים', 'כפתור'] }
+          ]
+        }
+      ];
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      const sessionHistory = [];
+      const levelCycleIndex = {};
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const solvedListEl = document.getElementById('wcSolvedList');
+      const selectedCountEl = document.getElementById('wcSelectedCount');
+      const selectedDotsEl = document.getElementById('wcSelectedDots');
+      const gridEl = document.getElementById('wcGrid');
+      const hintBannerEl = document.getElementById('wcHintBanner');
+      const btnSubmitEl = document.getElementById('btnSubmitGroup');
+      const btnClearEl = document.getElementById('btnClearSel');
+      const btnShuffleEl = document.getElementById('btnShuffle');
+      const btnHintEl = document.getElementById('btnHint');
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach((s) => s.classList.toggle('active', s === el));
+      }
+
+      function formatReactionSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_DESCRIPTIONS[lvl] || '';
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatReactionSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatReactionSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! זיהוי קשרים חד, מדויק ונעים של כל ארבע הקבוצות.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מצוין ורגוע! מצאתם את כל הקבוצות והסתגלתם לקשרים השונים.';
+        } else {
+          dom.resultsPraise.textContent = 'כל הכבוד על ההתמדה! השלמתם את הלוח בקצב שלכם והרמה מותאמת עבורכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% עד 80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        puzzles: PUZZLES,
+        currentPuzzle: null,
+        remainingWords: [],
+        selectedWords: [],
+        solvedGroups: [],
+        mistakes: 0,
+        hintsUsed: 0,
+
+        activeHintGroupTitle: null,
+        activeHintStage: 0,
+        reactionTimes: [],
+        turnStartAt: 0,
+        pausedAt: 0,
+        solved: false,
+        isPaused: false,
+        completeTimerId: null,
+        completeRemainingMs: 0,
+        completeEndsAt: 0,
+
+        clearTimers() {
+          if (this.completeTimerId) {
+            clearTimeout(this.completeTimerId);
+            this.completeTimerId = null;
+          }
+          this.completeRemainingMs = 0;
+          this.completeEndsAt = 0;
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
+
+        pickPuzzleForLevel(lvl) {
+          const candidates = this.puzzles.filter((p) => p.level === lvl);
+          const pool = candidates.length > 0 ? candidates : this.puzzles;
+          const idx = levelCycleIndex[lvl] || 0;
+          levelCycleIndex[lvl] = (idx + 1) % pool.length;
+          return pool[idx % pool.length];
+        },
+
+        init(level) {
+          this.clearTimers();
+          this.level = clampLevel(level);
+          this.currentPuzzle = this.pickPuzzleForLevel(this.level);
+
+          const allWords = [];
+          this.currentPuzzle.groups.forEach((g) => {
+            g.words.forEach((w) => allWords.push(w));
+          });
+
+          this.remainingWords = shuffleArray(allWords);
+          this.selectedWords = [];
+          this.solvedGroups = [];
+          this.mistakes = 0;
+          this.hintsUsed = 0;
+          this.activeHintGroupTitle = null;
+          this.activeHintStage = 0;
+          this.reactionTimes = [];
+          this.turnStartAt = performance.now();
+          this.pausedAt = 0;
+          this.solved = false;
+          this.isPaused = false;
+
+          setStatus('בחרו 4 מילים שיש להן מכנה משותף ולחצו על "בדוק קבוצה".');
+          this.render();
+        },
+
+        start() {
+          this.turnStartAt = performance.now();
+          this.render();
+        },
+
+        pause() {
+          if (this.isPaused || this.solved) return;
+          this.isPaused = true;
+          this.pausedAt = performance.now();
+          if (this.completeTimerId) {
+            this.completeRemainingMs = Math.max(80, this.completeEndsAt - this.pausedAt);
+            clearTimeout(this.completeTimerId);
+            this.completeTimerId = null;
+          }
+          this.render();
+        },
+
+        resume() {
+          if (!this.isPaused) return;
+          this.isPaused = false;
+          const now = performance.now();
+          if (this.turnStartAt > 0 && this.pausedAt > 0) {
+            this.turnStartAt += Math.max(0, now - this.pausedAt);
+          }
+          this.pausedAt = 0;
+          if (this.solved && this.completeRemainingMs > 0) {
+            this.scheduleCompletion(this.completeRemainingMs);
+          }
+          this.render();
+        },
+
+        toggleWord(word) {
+          if (!this.remainingWords.includes(word)) return;
+          const existingIdx = this.selectedWords.indexOf(word);
+          if (existingIdx !== -1) {
+            this.selectedWords.splice(existingIdx, 1);
+            this.render();
+            return;
+          }
+          if (this.selectedWords.length >= 4) {
+            setStatus('כבר בחרתם 4 מילים — לחצו על "בדוק קבוצה" או בטלו מילה אחת.', 'warn');
+            return;
+          }
+          this.selectedWords.push(word);
+          this.render();
+        },
+
+        clearSelection() {
+          if (this.selectedWords.length === 0) return;
+          this.selectedWords = [];
+          setStatus('הבחירה נוקתה — בחרו 4 מילים שיש להן מכנה משותף.');
+          this.render();
+        },
+
+        shuffleRemaining() {
+          this.remainingWords = shuffleArray(this.remainingWords);
+          setStatus('המילים עורבבו מחדש לנוחיותכם.');
+          this.render();
+        },
+
+        applyHint() {
+          if (!this.currentPuzzle) return;
+          const solvedTitles = new Set(this.solvedGroups.map((g) => g.title));
+          const unsolvedGroups = this.currentPuzzle.groups.filter((g) => !solvedTitles.has(g.title));
+          if (unsolvedGroups.length === 0) return;
+
+          let targetGroup = this.activeHintGroupTitle
+            ? unsolvedGroups.find((g) => g.title === this.activeHintGroupTitle)
+            : null;
+
+          if (!targetGroup) {
+            targetGroup = unsolvedGroups[0];
+            this.activeHintGroupTitle = targetGroup.title;
+            this.activeHintStage = 1;
+            this.hintsUsed += 1;
+          } else if (this.activeHintStage < 2) {
+            this.activeHintStage = 2;
+            this.hintsUsed += 1;
+            const availableFromGroup = targetGroup.words.filter((w) => this.remainingWords.includes(w));
+            this.selectedWords = availableFromGroup.slice(0, 2);
+          } else {
+            // Already at stage 2 for this group: re-highlight 2 words cleanly without extra charge
+            const availableFromGroup = targetGroup.words.filter((w) => this.remainingWords.includes(w));
+            this.selectedWords = availableFromGroup.slice(0, 2);
+          }
+
+          this.render();
+        },
+
+        submitSelection() {
+          if (this.selectedWords.length !== 4 || !this.currentPuzzle) return;
+
+          const rt = Math.max(200, performance.now() - (this.turnStartAt || performance.now()));
+          this.reactionTimes.push(rt);
+          this.turnStartAt = performance.now();
+
+          const selSet = new Set(this.selectedWords);
+          const solvedTitles = new Set(this.solvedGroups.map((g) => g.title));
+          const unsolvedGroups = this.currentPuzzle.groups.filter((g) => !solvedTitles.has(g.title));
+
+          let matchedGroup = null;
+          let bestOverlap = 0;
+
+          unsolvedGroups.forEach((g) => {
+            let overlap = 0;
+            g.words.forEach((w) => {
+              if (selSet.has(w)) overlap += 1;
+            });
+            if (overlap > bestOverlap) bestOverlap = overlap;
+            if (overlap === 4) matchedGroup = g;
+          });
+
+          if (matchedGroup) {
+            this.solvedGroups.push(matchedGroup);
+            const matchedWordsSet = new Set(matchedGroup.words);
+            this.remainingWords = this.remainingWords.filter((w) => !matchedWordsSet.has(w));
+            this.selectedWords = [];
+
+            if (this.activeHintGroupTitle === matchedGroup.title) {
+              this.activeHintGroupTitle = null;
+              this.activeHintStage = 0;
+            }
+
+            if (this.solvedGroups.length >= 4) {
+              this.solved = true;
+              setStatus('✓ מצוין! מצאתם את כל 4 הקבוצות בהצלחה!', 'ok');
+              this.render();
+              this.scheduleCompletion(COMPLETE_DELAY_MS);
+            } else {
+              setStatus(
+                '✓ כל הכבוד! מצאתם את הקבוצה "' + matchedGroup.title + '" (' + this.solvedGroups.length + ' מתוך 4).',
+                'ok'
+              );
+              this.render();
+            }
+            return;
+          }
+
+          this.mistakes += 1;
+          if (bestOverlap === 3) {
+            setStatus('קרוב מאוד! 3 מתוך 4 המילים שייכות לאותה קבוצה.', 'warn');
+          } else {
+            setStatus('המילים האלה אינן מאותה קבוצה — נסו צירוף אחר או לחצו על רמז.', 'warn');
+          }
+          this.render();
+        },
+
+        scheduleCompletion(delayMs) {
+          this.clearTimers();
+          this.completeRemainingMs = delayMs;
+          this.completeEndsAt = performance.now() + delayMs;
+          this.completeTimerId = setTimeout(() => {
+            this.completeTimerId = null;
+            this.completeRemainingMs = 0;
+            this.completeEndsAt = 0;
+            if (this.isPaused) return;
+            const extraNote = 'קבוצות שנמצאו: 4 / 4 • ניסיונות שגויים: ' + this.mistakes + ' • רמזים שנוצלו: ' + this.hintsUsed;
+            completeSession(this, extraNote);
+          }, delayMs);
+        },
+
+        onInput(event) {
+          if (this.isPaused || this.solved) return;
+          if (!event || typeof event !== 'object') return;
+
+          if (event.type === 'toggle') {
+            this.toggleWord(String(event.word || ''));
+          } else if (event.type === 'submit') {
+            this.submitSelection();
+          } else if (event.type === 'clear') {
+            this.clearSelection();
+          } else if (event.type === 'shuffle') {
+            this.shuffleRemaining();
+          } else if (event.type === 'hint') {
+            this.applyHint();
+          }
+        },
+
+        getResult() {
+          const solvedCount = this.solvedGroups.length;
+          const totalAttempts = solvedCount + this.mistakes;
+          const accuracy = totalAttempts > 0 ? Math.round((solvedCount / totalAttempts) * 100) : 100;
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+
+          const basePerGroup = 200 + this.level * 25;
+          const mistakeBonus = this.mistakes === 0 ? 150 : Math.max(0, 100 - this.mistakes * 25);
+          const rawScore = solvedCount * basePerGroup + (solvedCount === 4 ? mistakeBonus : 0) - this.hintsUsed * 25;
+          const score = solvedCount > 0 ? Math.max(100, rawScore) : 0;
+
+          return {
+            accuracy,
+            avgReactionMs,
+            score,
+            levelDelta: computeLevelDelta(accuracy, this.level)
+          };
+        },
+
+        render() {
+          const curRes = this.getResult();
+          setHud([
+            'רמה: ' + this.level,
+            'קבוצות: ' + this.solvedGroups.length + ' / 4',
+            'טעויות: ' + this.mistakes,
+            'ניקוד: ' + curRes.score
+          ]);
+
+          // Render solved group banners
+          solvedListEl.innerHTML = '';
+          this.solvedGroups.forEach((group, idx) => {
+            const tierIdx = typeof group.tier === 'number' ? group.tier : (idx % 4);
+            const symbol = group.symbol || TIER_SYMBOLS[tierIdx % 4];
+            const banner = document.createElement('div');
+            banner.className = 'wc-solved-banner wc-tier-' + tierIdx;
+            banner.setAttribute('data-group-title', group.title);
+            banner.innerHTML =
+              '<div class="wc-solved-header">' +
+                '<span class="wc-tier-badge" aria-hidden="true">' + symbol + '</span>' +
+                '<span>' + group.title + '</span>' +
+              '</div>' +
+              '<div class="wc-solved-words">' + group.words.join(' • ') + '</div>';
+            solvedListEl.appendChild(banner);
+          });
+
+          // Render selection counter & dots
+          selectedCountEl.textContent = 'נבחרו ' + this.selectedWords.length + ' מתוך 4';
+          let dotsHtml = '';
+          for (let i = 0; i < 4; i++) {
+            dotsHtml += '<span class="wc-dot' + (i < this.selectedWords.length ? ' filled' : '') + '"></span>';
+          }
+          selectedDotsEl.innerHTML = dotsHtml;
+
+          // Render remaining word tiles
+          const selSet = new Set(this.selectedWords);
+          const interactive = !this.isPaused && !this.solved;
+          gridEl.innerHTML = '';
+
+          this.remainingWords.forEach((word) => {
+            const isSelected = selSet.has(word);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'wc-tile' + (isSelected ? ' selected' : '');
+            btn.dataset.word = word;
+            btn.disabled = !interactive;
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            btn.setAttribute('aria-label', isSelected ? word + ' (נבחר)' : word);
+            btn.innerHTML =
+              (isSelected ? '<span class="wc-tile-check" aria-hidden="true">✓</span>' : '') +
+              '<span class="wc-tile-word">' + word + '</span>';
+            btn.addEventListener('click', () => this.onInput({ type: 'toggle', word }));
+            gridEl.appendChild(btn);
+          });
+
+          // Render hint banner
+          if (this.activeHintGroupTitle && this.currentPuzzle) {
+            const hintedGroup = this.currentPuzzle.groups.find((g) => g.title === this.activeHintGroupTitle);
+            if (hintedGroup) {
+              hintBannerEl.style.display = 'block';
+              if (this.activeHintStage >= 2) {
+                hintBannerEl.textContent =
+                  '💡 רמז (שלב 2): סימנו עבורכם 2 מילים מהקבוצה "' + hintedGroup.title + '" — מצאו את 2 המילים הנוספות!';
+              } else {
+                hintBannerEl.textContent =
+                  '💡 רמז: אחת הקבוצות היא "' + hintedGroup.title + '" — לחצו שוב על 💡 רמז כדי לסמן 2 מילים מתוכה.';
+              }
+            } else {
+              hintBannerEl.style.display = 'none';
+              hintBannerEl.textContent = '';
+            }
+          } else {
+            hintBannerEl.style.display = 'none';
+            hintBannerEl.textContent = '';
+          }
+
+          // Action buttons state
+          btnSubmitEl.disabled = !interactive || this.selectedWords.length !== 4;
+          btnClearEl.disabled = !interactive || this.selectedWords.length === 0;
+          btnShuffleEl.disabled = !interactive || this.remainingWords.length <= 1;
+          btnHintEl.disabled = !interactive || this.solvedGroups.length >= 4;
+        }
+      };
+
+      btnSubmitEl.addEventListener('click', () => game.onInput({ type: 'submit' }));
+      btnClearEl.addEventListener('click', () => game.onInput({ type: 'clear' }));
+      btnShuffleEl.addEventListener('click', () => game.onInput({ type: 'shuffle' }));
+      btnHintEl.addEventListener('click', () => game.onInput({ type: 'hint' }));
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>
