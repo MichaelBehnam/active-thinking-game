@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מגדלי התכנון — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --danger: #a61b2b;
+      --danger-soft: #fde8ea;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --tol-slot-h: 50px;
+      --tol-ball-size: 46px;
+      --tol-goal-slot-h: 40px;
+      --tol-goal-ball-size: 36px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      overflow-wrap: break-word;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.98);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* ---------------- Instructions Inline Example ---------------- */
+    .tol-demo-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .tol-demo-step {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 150px;
+      flex: 1 1 155px;
+      max-width: 240px;
+    }
+
+    .tol-demo-step-title {
+      font-size: 0.84em;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .tol-demo-pegs {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding: 6px 8px 0;
+      width: 100%;
+    }
+
+    .tol-demo-peg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .tol-demo-rod {
+      width: 34px;
+      border-radius: 8px 8px 0 0;
+      background: #e9dfd0;
+      border: 1.5px solid #b8aa93;
+      border-bottom: none;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 2px;
+      padding: 3px 2px;
+    }
+
+    .tol-demo-rod.cap-3 { height: 96px; }
+    .tol-demo-rod.cap-2 { height: 66px; }
+    .tol-demo-rod.cap-1 { height: 36px; }
+
+    .tol-demo-base {
+      width: 100%;
+      height: 7px;
+      background: #6b5b47;
+      border-radius: 4px;
+    }
+
+    .tol-demo-num {
+      font-size: 0.72em;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .tol-demo-arrow {
+      font-size: 1.4em;
+      font-weight: 800;
+      color: var(--primary);
+      flex: 0 0 auto;
+    }
+
+    .tol-mini-ball {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      border: 2px solid #00000044;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Tower of London Play Layout ---------------- */
+    .tol-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .tol-board-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tol-goal-card {
+      background: #eef6fb;
+      border-color: #93c5fd;
+    }
+
+    .tol-board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tol-board-title {
+      margin: 0;
+      font-size: 1.04em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .tol-board-sub {
+      font-size: 0.82em;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .tol-board {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .tol-goal-board {
+      background: #ffffff;
+      border-color: #bfdbfe;
+      padding: 14px 10px 10px;
+      flex: 1 1 auto;
+      align-items: end;
+    }
+
+    .tol-peg-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      background: transparent;
+      border: 3px solid transparent;
+      border-radius: 14px;
+      padding: 8px 4px 10px;
+      min-width: 56px;
+      min-height: 180px;
+      width: 100%;
+      color: var(--ink);
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      position: relative;
+    }
+
+    .tol-peg-btn:hover:not(:disabled) {
+      background: #f5efe4;
+      border-color: #a89984;
+    }
+
+    .tol-peg-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .tol-peg-btn:disabled {
+      cursor: default;
+    }
+
+    .tol-peg-btn.is-selected {
+      background: #fef3c7;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    .tol-peg-btn.is-target-ready:hover:not(:disabled) {
+      background: #e0f2eb;
+      border-color: var(--success);
+    }
+
+    .tol-peg-btn.is-full-target {
+      opacity: 0.92;
+    }
+
+    .tol-peg-btn.hint-from {
+      background: #fef3c7;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+    }
+
+    .tol-peg-btn.hint-to {
+      background: #d1fae5;
+      border-color: #1b6b52;
+      box-shadow: 0 0 0 3px rgba(27, 107, 82, 0.25);
+    }
+
+    .tol-lifted-slot {
+      height: calc(var(--tol-ball-size) + 12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .tol-peg-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .tol-peg-rod-wrap {
+      position: relative;
+      width: 66px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .tol-peg-rod {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 100%;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(90deg, #8c785d 0%, #bfa98b 50%, #7d6a50 100%);
+      border: 2px solid #594936;
+      border-bottom: none;
+      z-index: 1;
+    }
+
+    .tol-slot-guides {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 4px 0 2px;
+      gap: 4px;
+    }
+
+    .tol-slot-cell {
+      width: var(--tol-ball-size);
+      height: var(--tol-ball-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .tol-slot-cell::before {
+      content: '';
+      position: absolute;
+      width: calc(var(--tol-ball-size) - 10px);
+      height: calc(var(--tol-ball-size) - 10px);
+      border-radius: 50%;
+      border: 2px dashed rgba(90, 75, 56, 0.25);
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .tol-slot-cell.has-ball::before {
+      display: none;
+    }
+
+    .tol-peg-base {
+      width: 92%;
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #7c674d 0%, #584734 100%);
+      border: 2px solid #3f3223;
+      position: relative;
+      z-index: 3;
+    }
+
+    .tol-peg-label {
+      font-size: 0.78em;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.25;
+      direction: rtl;
+    }
+
+    .tol-peg-cap-tag {
+      display: block;
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .tol-hint-pill {
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72em;
+      font-weight: 800;
+      direction: rtl;
+      visibility: hidden;
+    }
+
+    .tol-peg-btn.hint-from .tol-hint-pill {
+      visibility: visible;
+      background: #fde68a;
+      color: #78350f;
+      border: 1.5px solid #d97706;
+    }
+
+    .tol-peg-btn.hint-to .tol-hint-pill {
+      visibility: visible;
+      background: #a7f3d0;
+      color: #064e3b;
+      border: 1.5px solid #1b6b52;
+    }
+
+    /* Goal Board Pegs (compact static reference) */
+    .tol-goal-peg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 4px 2px;
+      min-width: 0;
+    }
+
+    .tol-goal-rod-wrap {
+      position: relative;
+      width: 52px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .tol-goal-peg .tol-peg-rod {
+      width: 12px;
+    }
+
+    .tol-goal-peg .tol-slot-guides {
+      padding: 3px 0 2px;
+      gap: 3px;
+    }
+
+    .tol-goal-peg .tol-slot-cell {
+      width: var(--tol-goal-ball-size);
+      height: var(--tol-goal-ball-size);
+    }
+
+    .tol-goal-peg .tol-slot-cell::before {
+      width: calc(var(--tol-goal-ball-size) - 8px);
+      height: calc(var(--tol-goal-ball-size) - 8px);
+    }
+
+    .tol-goal-peg .tol-peg-base {
+      height: 10px;
+      width: 88%;
+    }
+
+    /* ---------------- High-Contrast Multi-Cue Balls ---------------- */
+    .tol-ball {
+      width: var(--tol-ball-size);
+      height: var(--tol-ball-size);
+      border-radius: 50%;
+      position: relative;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 22px;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28), inset 0 -4px 6px rgba(0, 0, 0, 0.22);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .tol-ball.goal-ball {
+      width: var(--tol-goal-ball-size);
+      height: var(--tol-goal-ball-size);
+      font-size: 18px;
+    }
+
+    .tol-ball.lifted {
+      transform: translateY(-2px) scale(1.06);
+      box-shadow:
+        0 0 0 4px #ffffff,
+        0 0 0 8px #d97706,
+        0 10px 18px rgba(0, 0, 0, 0.3);
+      animation: tolFloat 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes tolFloat {
+      from { transform: translateY(-1px) scale(1.05); }
+      to   { transform: translateY(-5px) scale(1.07); }
+    }
+
+    .tol-ball-letter {
+      position: relative;
+      z-index: 2;
+    }
+
+    .tol-ball-symbol {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 10px;
+      line-height: 1;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 1px 3px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tol-ball.goal-ball .tol-ball-symbol {
+      font-size: 8px;
+      bottom: 1px;
+      right: 2px;
+      padding: 1px 2px;
+    }
+
+    /* Color + border + inner pattern distinctions */
+    .tol-ball-A {
+      background: radial-gradient(circle at 32% 28%, #ef4444 0%, #c81e1e 68%, #991b1b 100%);
+      border: 3px solid #7f1d1d;
+    }
+
+    .tol-ball-B {
+      background: radial-gradient(circle at 32% 28%, #3b82f6 0%, #1d4ed8 68%, #1e3a8a 100%);
+      border: 3px dashed #eff6ff;
+      outline: 2.5px solid #1e3a8a;
+    }
+
+    .tol-ball-C {
+      background: radial-gradient(circle at 32% 28%, #14b8a6 0%, #0f766e 68%, #134e4a 100%);
+      border: 4px double #f0fdfa;
+      outline: 2px solid #134e4a;
+    }
+
+    .tol-ball-D {
+      background: radial-gradient(circle at 32% 28%, #f59e0b 0%, #b45309 68%, #78350f 100%);
+      border: 3px dotted #fef3c7;
+      outline: 2.5px solid #78350f;
+    }
+
+    /* Action Buttons & Keyboard Tip */
+    .tol-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .tol-actions .btn {
+      min-height: 56px;
+      flex: 0 1 auto;
+    }
+
+    .tol-kbd-tip {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 0.82em;
+      color: var(--ink-muted);
+    }
+
+    /* High Contrast Overrides */
+    html[data-contrast="high"] .tol-board-card {
+      background: #ffffff;
+      border-color: #000000;
+    }
+    html[data-contrast="high"] .tol-goal-card {
+      background: #f0f7ff;
+      border-color: #000000;
+    }
+    html[data-contrast="high"] .tol-board {
+      border-color: #000000;
+    }
+    html[data-contrast="high"] .tol-peg-rod {
+      background: #222222;
+      border-color: #000000;
+    }
+    html[data-contrast="high"] .tol-peg-base {
+      background: #000000;
+      border-color: #000000;
+    }
+    html[data-contrast="high"] .tol-slot-cell::before {
+      border-color: #000000;
+      background: #ffffff;
+    }
+    html[data-contrast="high"] .tol-peg-btn.is-selected {
+      background: #fef08a;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px #000000;
+    }
+    html[data-contrast="high"] .tol-ball {
+      box-shadow: 0 2px 0 #000000;
+      text-shadow: 0 1px 3px #000000;
+    }
+    html[data-contrast="high"] .tol-ball.lifted {
+      box-shadow: 0 0 0 4px #ffffff, 0 0 0 8px #000000;
+    }
+
+    @media (max-width: 859px) {
+      .tol-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .tol-goal-card {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --tol-slot-h: 42px;
+        --tol-ball-size: 38px;
+        --tol-goal-slot-h: 34px;
+        --tol-goal-ball-size: 30px;
+      }
+
+      .card-panel { padding: 14px 10px; }
+      .game-title { font-size: 24px; }
+
+      .tol-board-card {
+        padding: 10px 8px;
+        gap: 8px;
+      }
+
+      .tol-board {
+        gap: 6px;
+        padding: 10px 6px 8px;
+      }
+
+      .tol-peg-btn {
+        min-width: 48px;
+        min-height: 140px;
+        padding: 6px 2px 8px;
+        gap: 4px;
+      }
+
+      .tol-peg-rod-wrap {
+        width: 52px;
+      }
+
+      .tol-goal-rod-wrap {
+        width: 44px;
+      }
+
+      .tol-ball {
+        font-size: 18px;
+      }
+
+      .tol-ball.goal-ball {
+        font-size: 15px;
+      }
+
+      .tol-peg-label {
+        font-size: 0.72em;
+      }
+
+      .tol-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .tol-actions .btn {
+        width: 100%;
+        min-height: 48px !important;
+        padding: 8px 8px !important;
+        font-size: 0.88em !important;
+      }
+
+      #btnResetRound {
+        grid-column: 1 / -1;
+      }
+
+      .tol-kbd-tip {
+        display: none;
+      }
+
+      .tol-demo-step {
+        min-width: 0;
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+
+      .tol-demo-arrow {
+        transform: rotate(-90deg);
+      }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">מגדלי התכנון</h1>
+        <span class="skill-badge">היגיון ופתרון בעיות • גמישות מחשבתית</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">משחק תכנון קלאסי ונעים למחשבה צלולה: העבירו את הכדורים בין שלושת העמודים, כדור אחד בכל פעם, עד שתגיעו לסידור של <strong>"היעד להרכבה"</strong> במינימום צעדים.</p>
+      <ul class="rules-list">
+        <li><span>לחצו על עמוד שיש בו כדורים כדי <strong>להרים</strong> את הכדור העליון שבראשו.</span></li>
+        <li><span>לחצו על עמוד אחר כדי <strong>להניח</strong> עליו את הכדור. שימו לב: לכל עמוד יש מגבלת גובה (למשל עד 3, עד 2 או עד 1).</span></li>
+        <li><span>אפשר ללחוץ שוב על אותו עמוד כדי להחזיר את הכדור למקומו (בלי לבזבז צעד), או להשתמש ב-<strong>בטל צעד</strong> וב-<strong>רמז</strong>.</span></li>
+        <li><span>בכל משחק מחכים לכם <strong>3 שלבים קצרים</strong> — שחקו בנחת ובלי לחץ זמן.</span></li>
+      </ul>
+
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה (2 צעדים):</p>
+        <div class="tol-demo-flow" aria-hidden="true">
+          <div class="tol-demo-step">
+            <div class="tol-demo-step-title">התחלה</div>
+            <div class="tol-demo-pegs">
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-3">
+                  <span class="tol-mini-ball tol-ball-A">א</span>
+                  <span class="tol-mini-ball tol-ball-B">ב</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">1</div>
+              </div>
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-2">
+                  <span class="tol-mini-ball tol-ball-C">ג</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">2</div>
+              </div>
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-1"></div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tol-demo-arrow" aria-hidden="true">←</div>
+
+          <div class="tol-demo-step">
+            <div class="tol-demo-step-title">צעד 1: ב׳ מעמוד 1 אל 3</div>
+            <div class="tol-demo-pegs">
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-3">
+                  <span class="tol-mini-ball tol-ball-A">א</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">1</div>
+              </div>
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-2">
+                  <span class="tol-mini-ball tol-ball-C">ג</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">2</div>
+              </div>
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-1">
+                  <span class="tol-mini-ball tol-ball-B">ב</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tol-demo-arrow" aria-hidden="true">←</div>
+
+          <div class="tol-demo-step">
+            <div class="tol-demo-step-title">צעד 2 (היעד!): א׳ מעמוד 1 אל 2</div>
+            <div class="tol-demo-pegs">
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-3"></div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">1</div>
+              </div>
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-2">
+                  <span class="tol-mini-ball tol-ball-C">ג</span>
+                  <span class="tol-mini-ball tol-ball-A">א</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">2</div>
+              </div>
+              <div class="tol-demo-peg">
+                <div class="tol-demo-rod cap-1">
+                  <span class="tol-mini-ball tol-ball-B">ב</span>
+                </div>
+                <div class="tol-demo-base"></div>
+                <div class="tol-demo-num">3</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+          <div id="tolLayout" class="tol-layout">
+            <div class="tol-board-card tol-play-card">
+              <div class="tol-board-head">
+                <h2 class="tol-board-title">הלוח שלכם</h2>
+                <span class="tol-board-sub">לחצו על עמוד להרמה או להנחה</span>
+              </div>
+              <div id="tolPlayBoard" class="tol-board" dir="ltr" role="group" aria-label="הלוח שלכם — שלושה עמודים למשחק"></div>
+            </div>
+
+            <div class="tol-board-card tol-goal-card">
+              <div class="tol-board-head">
+                <h2 class="tol-board-title">🎯 היעד להרכבה</h2>
+                <span class="tol-board-sub">הסידור המבוקש</span>
+              </div>
+              <div id="tolGoalBoard" class="tol-board tol-goal-board" dir="ltr" aria-label="היעד להרכבה"></div>
+            </div>
+          </div>
+
+          <div class="tol-actions">
+            <button id="btnUndo" class="btn btn-secondary" type="button">↩ בטל צעד</button>
+            <button id="btnHint" class="btn btn-secondary" type="button">💡 רמז</button>
+            <button id="btnResetRound" class="btn btn-secondary" type="button">🔄 התחל שלב מחדש</button>
+          </div>
+          <p class="tol-kbd-tip">טיפ למחשב: אפשר להקיש <span dir="ltr">1</span>, <span dir="ltr">2</span> או <span dir="ltr">3</span> לבחירת עמוד, ו-<span dir="ltr">Ctrl+Z</span> לביטול צעד.</p>
+        </div>
+
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = 'tower-of-london';
+      const GAME_SKILLS = ['problemSolving', 'flexibility'];
+      const TOTAL_ROUNDS = 3;
+      const ROUND_ADVANCE_DELAY_MS = 900;
+
+      const BALL_DEFS = {
+        A: { id: 'A', letter: 'א', name: 'כדור א (אדום)', symbol: '★' },
+        B: { id: 'B', letter: 'ב', name: 'כדור ב (כחול)', symbol: '◆' },
+        C: { id: 'C', letter: 'ג', name: 'כדור ג (ירוק)', symbol: '▲' },
+        D: { id: 'D', letter: 'ד', name: 'כדור ד (זהב)', symbol: '■' }
+      };
+
+      const LEVEL_CONFIGS = {
+        1:  { level: 1,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 2, label: 'רמה 1 — מתחילים (3 כדורים, 2 צעדים)' },
+        2:  { level: 2,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 3, label: 'רמה 2 — קל (3 כדורים, 3 צעדים)' },
+        3:  { level: 3,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 4, label: 'רמה 3 — קל–בינוני (3 כדורים, 4 צעדים)' },
+        4:  { level: 4,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 4, label: 'רמה 4 — בינוני (3 כדורים, 4 צעדים)' },
+        5:  { level: 5,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 5, label: 'רמה 5 — בינוני+ (3 כדורים, 5 צעדים)' },
+        6:  { level: 6,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 5, label: 'רמה 6 — מתקדם (3 כדורים, 5 צעדים)' },
+        7:  { level: 7,  balls: ['A', 'B', 'C'],      capacities: [3, 2, 1], minMoves: 6, label: 'רמה 7 — מתקדם+ (3 כדורים, 6 צעדים)' },
+        8:  { level: 8,  balls: ['A', 'B', 'C', 'D'], capacities: [3, 3, 2], minMoves: 5, label: 'רמה 8 — מאתגר (4 כדורים, 5 צעדים)' },
+        9:  { level: 9,  balls: ['A', 'B', 'C', 'D'], capacities: [3, 3, 2], minMoves: 6, label: 'רמה 9 — מאתגר+ (4 כדורים, 6 צעדים)' },
+        10: { level: 10, balls: ['A', 'B', 'C', 'D'], capacities: [4, 3, 2], minMoves: 7, label: 'רמה 10 — מומחה (4 כדורים, 7 צעדים)' }
+      };
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function clonePegs(pegs) {
+        return pegs.map((p) => p.slice());
+      }
+
+      function encodePegs(pegs) {
+        return pegs.map((p) => p.join(',')).join('|');
+      }
+
+      function pegsEqual(a, b) {
+        if (!a || !b || a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+          if (a[i].length !== b[i].length) return false;
+          for (let j = 0; j < a[i].length; j++) {
+            if (a[i][j] !== b[i][j]) return false;
+          }
+        }
+        return true;
+      }
+
+      /**
+       * Exact BFS shortest-path solver between startPegs and goalPegs
+       * respecting peg height capacities.
+       */
+      function bfsShortestPath(startPegs, goalPegs, capacities) {
+        if (!Array.isArray(startPegs) || !Array.isArray(goalPegs) || !Array.isArray(capacities)) {
+          return { distance: -1, firstMove: null };
+        }
+        const startKey = encodePegs(startPegs);
+        const goalKey = encodePegs(goalPegs);
+        if (startKey === goalKey) return { distance: 0, firstMove: null };
+
+        const visited = new Set([startKey]);
+        const queue = [{ pegs: clonePegs(startPegs), dist: 0, firstMove: null }];
+        let head = 0;
+
+        while (head < queue.length) {
+          const cur = queue[head++];
+          for (let from = 0; from < cur.pegs.length; from++) {
+            if (cur.pegs[from].length === 0) continue;
+            for (let to = 0; to < cur.pegs.length; to++) {
+              if (from === to) continue;
+              if (cur.pegs[to].length >= capacities[to]) continue;
+
+              const nextPegs = clonePegs(cur.pegs);
+              nextPegs[to].push(nextPegs[from].pop());
+              const nextKey = encodePegs(nextPegs);
+              if (visited.has(nextKey)) continue;
+              visited.add(nextKey);
+
+              const firstMove = cur.firstMove || { from, to };
+              if (nextKey === goalKey) {
+                return { distance: cur.dist + 1, firstMove };
+              }
+              queue.push({ pegs: nextPegs, dist: cur.dist + 1, firstMove });
+            }
+          }
+        }
+        return { distance: -1, firstMove: null };
+      }
+
+      function solveMinMoves(startPegs, goalPegs, capacities) {
+        return bfsShortestPath(startPegs, goalPegs, capacities).distance;
+      }
+
+      const statesCache = new Map();
+
+      function getAllValidStates(balls, capacities) {
+        const cacheKey = balls.join('') + ':' + capacities.join(',');
+        if (statesCache.has(cacheKey)) return statesCache.get(cacheKey);
+
+        const seed = capacities.map(() => []);
+        let bi = 0;
+        for (let p = 0; p < capacities.length && bi < balls.length; p++) {
+          while (seed[p].length < capacities[p] && bi < balls.length) {
+            seed[p].push(balls[bi++]);
+          }
+        }
+
+        const visited = new Set([encodePegs(seed)]);
+        const states = [seed];
+        let head = 0;
+
+        while (head < states.length) {
+          const cur = states[head++];
+          for (let from = 0; from < cur.length; from++) {
+            if (cur[from].length === 0) continue;
+            for (let to = 0; to < cur.length; to++) {
+              if (from === to || cur[to].length >= capacities[to]) continue;
+              const next = clonePegs(cur);
+              next[to].push(next[from].pop());
+              const key = encodePegs(next);
+              if (!visited.has(key)) {
+                visited.add(key);
+                states.push(next);
+              }
+            }
+          }
+        }
+
+        statesCache.set(cacheKey, states);
+        return states;
+      }
+
+      function findStatesAtExactDistance(goalPegs, capacities, targetDist) {
+        const goalKey = encodePegs(goalPegs);
+        const visited = new Set([goalKey]);
+        const queue = [{ pegs: clonePegs(goalPegs), dist: 0 }];
+        const matches = [];
+        let head = 0;
+
+        while (head < queue.length) {
+          const cur = queue[head++];
+          if (cur.dist === targetDist) {
+            matches.push(cur.pegs);
+            continue;
+          }
+          for (let from = 0; from < cur.pegs.length; from++) {
+            if (cur.pegs[from].length === 0) continue;
+            for (let to = 0; to < cur.pegs.length; to++) {
+              if (from === to || cur.pegs[to].length >= capacities[to]) continue;
+              const next = clonePegs(cur.pegs);
+              next[to].push(next[from].pop());
+              const key = encodePegs(next);
+              if (!visited.has(key)) {
+                visited.add(key);
+                queue.push({ pegs: next, dist: cur.dist + 1 });
+              }
+            }
+          }
+        }
+        return matches;
+      }
+
+      function generateRoundPuzzle(config, usedSignatures) {
+        const allStates = shuffleArray(getAllValidStates(config.balls, config.capacities));
+        for (let gi = 0; gi < allStates.length; gi++) {
+          const goal = allStates[gi];
+          const goalKey = encodePegs(goal);
+          const candidates = shuffleArray(
+            findStatesAtExactDistance(goal, config.capacities, config.minMoves)
+          );
+          for (let si = 0; si < candidates.length; si++) {
+            const start = candidates[si];
+            const startKey = encodePegs(start);
+            if (startKey === goalKey) continue;
+            const sig = startKey + '->' + goalKey;
+            if (usedSignatures.has(sig)) continue;
+            if (solveMinMoves(start, goal, config.capacities) === config.minMoves) {
+              usedSignatures.add(sig);
+              return {
+                start: clonePegs(start),
+                goal: clonePegs(goal),
+                minMoves: config.minMoves
+              };
+            }
+          }
+        }
+        // Fallback ignoring usedSignatures if exhausted (never happens for 3 rounds)
+        for (let gi = 0; gi < allStates.length; gi++) {
+          const goal = allStates[gi];
+          const candidates = findStatesAtExactDistance(goal, config.capacities, config.minMoves);
+          if (candidates.length > 0) {
+            return {
+              start: clonePegs(candidates[0]),
+              goal: clonePegs(goal),
+              minMoves: config.minMoves
+            };
+          }
+        }
+        return {
+          start: [['A', 'B'], ['C'], []],
+          goal: [[], ['C', 'A'], ['B']],
+          minMoves: 2
+        };
+      }
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const playBoardEl = document.getElementById('tolPlayBoard');
+      const goalBoardEl = document.getElementById('tolGoalBoard');
+      const btnUndoEl = document.getElementById('btnUndo');
+      const btnHintEl = document.getElementById('btnHint');
+      const btnResetRoundEl = document.getElementById('btnResetRound');
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach((s) => s.classList.toggle('active', s === el));
+      }
+
+      function formatReactionSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatReactionSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatReactionSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! תכנון מדויק, חשיבה צלולה וביצוע נהדר.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מצוין ורגוע! השלמתם את כל המגדלים בהצלחה.';
+        } else {
+          dom.resultsPraise.textContent = 'כל הכבוד על ההתמדה! השלמתם את כל השלבים בקצב הנוח לכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם תכנון מושלם!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      function createBallElement(ballId, extraClass) {
+        const def = BALL_DEFS[ballId] || BALL_DEFS.A;
+        const el = document.createElement('span');
+        el.className = 'tol-ball tol-ball-' + def.id + (extraClass ? ' ' + extraClass : '');
+        el.setAttribute('data-ball', def.id);
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML =
+          '<span class="tol-ball-letter">' + def.letter + '</span>' +
+          '<span class="tol-ball-symbol">' + def.symbol + '</span>';
+        return el;
+      }
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        round: 1,
+        totalRounds: TOTAL_ROUNDS,
+        pegs: [[], [], []],
+        startPegs: [[], [], []],
+        goal: [[], [], []],
+        capacities: [3, 2, 1],
+        moves: 0,
+        minMoves: 2,
+        selectedPeg: null,
+        hintsUsed: 0,
+        hintMove: null,
+        undoStack: [],
+        sessionPuzzles: [],
+        roundResults: [],
+        reactionTimes: [],
+        lastMoveAt: 0,
+        pausedAt: 0,
+        roundSolved: false,
+        sessionFinished: false,
+        isPaused: false,
+        advanceTimerId: null,
+        advanceEndsAt: 0,
+        advanceRemainingMs: 0,
+
+        solveMinMoves,
+
+        getOptimalNextMove() {
+          const res = bfsShortestPath(this.pegs, this.goal, this.capacities);
+          return res.firstMove;
+        },
+
+        clearTimers() {
+          if (this.advanceTimerId) {
+            clearTimeout(this.advanceTimerId);
+            this.advanceTimerId = null;
+          }
+          this.advanceEndsAt = 0;
+          this.advanceRemainingMs = 0;
+        },
+
+        cleanup() {
+          this.clearTimers();
+        },
+
+        init(level) {
+          this.clearTimers();
+          this.level = clampLevel(level);
+          const cfg = LEVEL_CONFIGS[this.level];
+          this.capacities = cfg.capacities.slice();
+          this.round = 1;
+          this.totalRounds = TOTAL_ROUNDS;
+          this.hintsUsed = 0;
+          this.roundResults = [];
+          this.reactionTimes = [];
+          this.sessionFinished = false;
+          this.isPaused = false;
+          this.pausedAt = 0;
+
+          const usedSignatures = new Set();
+          this.sessionPuzzles = [];
+          for (let r = 0; r < this.totalRounds; r++) {
+            this.sessionPuzzles.push(generateRoundPuzzle(cfg, usedSignatures));
+          }
+
+          this.loadRound(1);
+        },
+
+        loadRound(roundNum) {
+          this.clearTimers();
+          this.round = roundNum;
+          const puz = this.sessionPuzzles[roundNum - 1];
+          this.startPegs = clonePegs(puz.start);
+          this.pegs = clonePegs(puz.start);
+          this.goal = clonePegs(puz.goal);
+          this.minMoves = puz.minMoves;
+          this.moves = 0;
+          this.selectedPeg = null;
+          this.hintMove = null;
+          this.undoStack = [];
+          this.roundSolved = false;
+          this.lastMoveAt = performance.now();
+
+          setStatus('שלב ' + this.round + ' מתוך ' + this.totalRounds + ': לחצו על עמוד כדי להרים את הכדור העליון.');
+          this.render();
+        },
+
+        start() {
+          this.lastMoveAt = performance.now();
+          this.render();
+        },
+
+        pause() {
+          if (this.isPaused || this.sessionFinished) return;
+          this.isPaused = true;
+          this.pausedAt = performance.now();
+          if (this.advanceTimerId) {
+            this.advanceRemainingMs = Math.max(80, this.advanceEndsAt - this.pausedAt);
+            clearTimeout(this.advanceTimerId);
+            this.advanceTimerId = null;
+          }
+          this.render();
+        },
+
+        resume() {
+          if (!this.isPaused) return;
+          this.isPaused = false;
+          const now = performance.now();
+          if (this.lastMoveAt > 0 && this.pausedAt > 0) {
+            this.lastMoveAt += Math.max(0, now - this.pausedAt);
+          }
+          this.pausedAt = 0;
+          if (this.roundSolved && this.advanceRemainingMs > 0) {
+            this.scheduleNextStep(this.advanceRemainingMs);
+          }
+          this.render();
+        },
+
+        scheduleNextStep(delayMs) {
+          this.clearTimers();
+          this.advanceRemainingMs = delayMs;
+          this.advanceEndsAt = performance.now() + delayMs;
+          this.advanceTimerId = setTimeout(() => {
+            this.advanceTimerId = null;
+            this.advanceRemainingMs = 0;
+            this.advanceEndsAt = 0;
+            if (this.isPaused) return;
+
+            if (this.round < this.totalRounds) {
+              this.loadRound(this.round + 1);
+            } else {
+              this.sessionFinished = true;
+              const totalMoves = this.roundResults.reduce((s, r) => s + r.moves, 0);
+              const totalMin = this.roundResults.reduce((s, r) => s + r.minMoves, 0);
+              const extraNote =
+                'צעדים שבוצעו: ' + totalMoves + ' (מינימום אופטימלי: ' + totalMin + ') • רמזים: ' + this.hintsUsed;
+              completeSession(this, extraNote);
+            }
+          }, delayMs);
+        },
+
+        handlePegTap(pegIdx) {
+          if (pegIdx < 0 || pegIdx >= this.pegs.length) return;
+
+          if (this.selectedPeg === null) {
+            if (this.pegs[pegIdx].length === 0) {
+              setStatus('העמוד ריק — בחרו עמוד שיש בו כדורים.', 'warn');
+              return;
+            }
+            this.selectedPeg = pegIdx;
+            const topBall = this.pegs[pegIdx][this.pegs[pegIdx].length - 1];
+            const def = BALL_DEFS[topBall] || BALL_DEFS.A;
+            setStatus('הרמתם את כדור ' + def.letter + ' — בחרו עמוד יעד להנחה.');
+            this.render();
+            return;
+          }
+
+          if (this.selectedPeg === pegIdx) {
+            this.selectedPeg = null;
+            setStatus('הכדור הוחזר למקומו (ללא צעד).');
+            this.render();
+            return;
+          }
+
+          const from = this.selectedPeg;
+          const to = pegIdx;
+
+          if (this.pegs[to].length >= this.capacities[to]) {
+            setStatus('העמוד מלא — בחרו עמוד אחר.', 'warn');
+            return;
+          }
+
+          this.undoStack.push({
+            pegs: clonePegs(this.pegs),
+            moves: this.moves
+          });
+
+          const movedBall = this.pegs[from].pop();
+          this.pegs[to].push(movedBall);
+          this.moves += 1;
+          this.selectedPeg = null;
+          this.hintMove = null;
+
+          this.reactionTimes.push(Math.max(150, performance.now() - (this.lastMoveAt || performance.now())));
+          this.lastMoveAt = performance.now();
+
+          if (pegsEqual(this.pegs, this.goal)) {
+            this.roundSolved = true;
+            this.roundResults.push({
+              round: this.round,
+              moves: this.moves,
+              minMoves: this.minMoves
+            });
+            setStatus(
+              this.round < this.totalRounds
+                ? '✓ כל הכדורים במקום! עוברים לשלב הבא...'
+                : '✓ כל הכדורים במקום! מסיימים את האימון...',
+              'ok'
+            );
+            this.render();
+            this.scheduleNextStep(ROUND_ADVANCE_DELAY_MS);
+            return;
+          }
+
+          const def = BALL_DEFS[movedBall] || BALL_DEFS.A;
+          setStatus('הועבר כדור ' + def.letter + ' מעמוד ' + (from + 1) + ' אל עמוד ' + (to + 1) + '.');
+          this.render();
+        },
+
+        undo() {
+          if (this.undoStack.length === 0) return;
+          const prev = this.undoStack.pop();
+          this.pegs = clonePegs(prev.pegs);
+          this.moves = prev.moves;
+          this.selectedPeg = null;
+          this.hintMove = null;
+          setStatus('הצעד האחרון בוטל.');
+          this.render();
+        },
+
+        resetRound() {
+          if (this.moves === 0 && this.selectedPeg === null && this.hintMove === null) return;
+          this.pegs = clonePegs(this.startPegs);
+          this.moves = 0;
+          this.selectedPeg = null;
+          this.hintMove = null;
+          this.undoStack = [];
+          setStatus('השלב אופס להתחלה — אפשר לתכנן מחדש בנחת.');
+          this.render();
+        },
+
+        applyHint() {
+          const opt = this.getOptimalNextMove();
+          if (!opt) return;
+          this.hintsUsed += 1;
+          this.selectedPeg = null;
+          this.hintMove = opt;
+          setStatus(
+            'רמז: העבירו את הכדור שבראש עמוד ' + (opt.from + 1) + ' אל עמוד ' + (opt.to + 1) + '.'
+          );
+          this.render();
+        },
+
+        onInput(event) {
+          if (this.isPaused || this.roundSolved || this.sessionFinished) return;
+          if (!event || typeof event !== 'object') return;
+
+          if (event.type === 'peg') {
+            this.handlePegTap(Number(event.peg));
+          } else if (event.type === 'undo') {
+            this.undo();
+          } else if (event.type === 'hint') {
+            this.applyHint();
+          } else if (event.type === 'reset') {
+            this.resetRound();
+          } else if (event.type === 'cancel') {
+            if (this.selectedPeg !== null) {
+              this.selectedPeg = null;
+              setStatus('הכדור הוחזר למקומו.');
+              this.render();
+            }
+          }
+        },
+
+        getResult() {
+          const completed = this.roundResults.length;
+          const totalMin = this.roundResults.reduce((s, r) => s + r.minMoves, 0);
+          const totalMoves = this.roundResults.reduce((s, r) => s + r.moves, 0);
+
+          let accuracy = 100;
+          if (completed > 0 && totalMoves > 0) {
+            const rawEff = Math.round((totalMin / Math.max(totalMin, totalMoves)) * 100);
+            accuracy = Math.max(40, Math.min(100, rawEff - this.hintsUsed * 4));
+          } else if (completed === 0) {
+            accuracy = 50;
+          }
+
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+
+          const extraMoves = Math.max(0, totalMoves - totalMin);
+          const optimalRounds = this.roundResults.filter((r) => r.moves <= r.minMoves).length;
+          const rawScore =
+            completed * (150 + this.level * 20) +
+            optimalRounds * 35 -
+            extraMoves * 12 -
+            this.hintsUsed * 15;
+          const score = completed > 0 ? Math.max(100, rawScore) : 0;
+
+          return {
+            accuracy,
+            avgReactionMs,
+            score,
+            levelDelta: computeLevelDelta(accuracy, this.level)
+          };
+        },
+
+        renderBoardGoal() {
+          goalBoardEl.innerHTML = '';
+          const maxCap = Math.max(...this.capacities);
+
+          for (let i = 0; i < 3; i++) {
+            const cap = this.capacities[i];
+            const stack = this.goal[i];
+
+            const col = document.createElement('div');
+            col.className = 'tol-goal-peg';
+
+            const stage = document.createElement('div');
+            stage.className = 'tol-peg-stage';
+            stage.style.minHeight = 'calc(var(--tol-goal-slot-h) * ' + maxCap + ' + 14px)';
+
+            const rodWrap = document.createElement('div');
+            rodWrap.className = 'tol-goal-rod-wrap';
+            rodWrap.style.height = 'calc(var(--tol-goal-slot-h) * ' + cap + ' + 10px)';
+
+            const rod = document.createElement('div');
+            rod.className = 'tol-peg-rod';
+            rodWrap.appendChild(rod);
+
+            const guides = document.createElement('div');
+            guides.className = 'tol-slot-guides';
+            for (let s = 0; s < cap; s++) {
+              const cell = document.createElement('div');
+              const ballId = stack[s];
+              cell.className = 'tol-slot-cell' + (ballId ? ' has-ball' : '');
+              if (ballId) {
+                cell.appendChild(createBallElement(ballId, 'goal-ball'));
+              }
+              guides.appendChild(cell);
+            }
+            rodWrap.appendChild(guides);
+            stage.appendChild(rodWrap);
+
+            const base = document.createElement('div');
+            base.className = 'tol-peg-base';
+            stage.appendChild(base);
+
+            const label = document.createElement('div');
+            label.className = 'tol-peg-label';
+            label.innerHTML = 'עמוד ' + (i + 1) + '<span class="tol-peg-cap-tag">(עד ' + cap + ')</span>';
+
+            col.appendChild(stage);
+            col.appendChild(label);
+            goalBoardEl.appendChild(col);
+          }
+        },
+
+        renderPlayBoard() {
+          playBoardEl.innerHTML = '';
+          const maxCap = Math.max(...this.capacities);
+          const interactive = !this.isPaused && !this.roundSolved && !this.sessionFinished;
+
+          for (let i = 0; i < 3; i++) {
+            const cap = this.capacities[i];
+            const stack = this.pegs[i];
+            const isSelected = this.selectedPeg === i;
+            const isHintFrom = this.hintMove && this.hintMove.from === i;
+            const isHintTo = this.hintMove && this.hintMove.to === i;
+            const isFull = stack.length >= cap;
+            const isTargetReady = this.selectedPeg !== null && this.selectedPeg !== i && !isFull;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.peg = String(i);
+            btn.disabled = !interactive;
+            btn.className =
+              'tol-peg-btn' +
+              (isSelected ? ' is-selected' : '') +
+              (isTargetReady ? ' is-target-ready' : '') +
+              (this.selectedPeg !== null && this.selectedPeg !== i && isFull ? ' is-full-target' : '') +
+              (isHintFrom ? ' hint-from' : '') +
+              (isHintTo ? ' hint-to' : '');
+
+            const stackNames = stack.length > 0
+              ? stack.map((id) => BALL_DEFS[id].letter).join(', ')
+              : 'ריק';
+            btn.setAttribute(
+              'aria-label',
+              'עמוד ' + (i + 1) + ' (מקסימום ' + cap + ' כדורים). כרגע: ' + stackNames +
+              (isSelected ? ' — הכדור העליון מורם' : '')
+            );
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+            const liftedSlot = document.createElement('div');
+            liftedSlot.className = 'tol-lifted-slot';
+            if (isSelected && stack.length > 0) {
+              const liftedBallId = stack[stack.length - 1];
+              liftedSlot.appendChild(createBallElement(liftedBallId, 'lifted'));
+            }
+
+            const stage = document.createElement('div');
+            stage.className = 'tol-peg-stage';
+            stage.style.minHeight = 'calc(var(--tol-slot-h) * ' + maxCap + ' + 16px)';
+
+            const rodWrap = document.createElement('div');
+            rodWrap.className = 'tol-peg-rod-wrap';
+            rodWrap.style.height = 'calc(var(--tol-slot-h) * ' + cap + ' + 12px)';
+
+            const rod = document.createElement('div');
+            rod.className = 'tol-peg-rod';
+            rodWrap.appendChild(rod);
+
+            const guides = document.createElement('div');
+            guides.className = 'tol-slot-guides';
+            const visibleCount = isSelected ? Math.max(0, stack.length - 1) : stack.length;
+            for (let s = 0; s < cap; s++) {
+              const cell = document.createElement('div');
+              const ballId = s < visibleCount ? stack[s] : null;
+              cell.className = 'tol-slot-cell' + (ballId ? ' has-ball' : '');
+              if (ballId) {
+                cell.appendChild(createBallElement(ballId));
+              }
+              guides.appendChild(cell);
+            }
+            rodWrap.appendChild(guides);
+            stage.appendChild(rodWrap);
+
+            const base = document.createElement('div');
+            base.className = 'tol-peg-base';
+            stage.appendChild(base);
+
+            const label = document.createElement('div');
+            label.className = 'tol-peg-label';
+            label.innerHTML = 'עמוד ' + (i + 1) + ' <span class="tol-peg-cap-tag">(עד ' + cap + ')</span>';
+
+            const hintPill = document.createElement('span');
+            hintPill.className = 'tol-hint-pill';
+            if (isHintFrom) hintPill.textContent = 'הרימו מכאן ▲';
+            else if (isHintTo) hintPill.textContent = 'הניחו כאן ▼';
+            else hintPill.textContent = '—';
+
+            btn.appendChild(liftedSlot);
+            btn.appendChild(stage);
+            btn.appendChild(label);
+            btn.appendChild(hintPill);
+
+            btn.addEventListener('click', () => this.onInput({ type: 'peg', peg: i }));
+            playBoardEl.appendChild(btn);
+          }
+        },
+
+        render() {
+          setHud([
+            'רמה: ' + this.level,
+            'שלב: ' + this.round + ' / ' + this.totalRounds,
+            'צעדים: ' + this.moves,
+            'יעד אופטימלי: ' + this.minMoves
+          ]);
+
+          this.renderPlayBoard();
+          this.renderBoardGoal();
+
+          const interactive = !this.isPaused && !this.roundSolved && !this.sessionFinished;
+          btnUndoEl.disabled = !interactive || this.undoStack.length === 0;
+          btnHintEl.disabled = !interactive;
+          btnResetRoundEl.disabled = !interactive || (this.moves === 0 && this.selectedPeg === null && this.hintMove === null);
+        }
+      };
+
+      btnUndoEl.addEventListener('click', () => game.onInput({ type: 'undo' }));
+      btnHintEl.addEventListener('click', () => game.onInput({ type: 'hint' }));
+      btnResetRoundEl.addEventListener('click', () => game.onInput({ type: 'reset' }));
+
+      document.addEventListener('keydown', (e) => {
+        if (!dom.screenPlay.classList.contains('active') || game.isPaused || game.roundSolved || game.sessionFinished) return;
+
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'ז')) {
+          e.preventDefault();
+          game.onInput({ type: 'undo' });
+          return;
+        }
+
+        if (e.key === '1' || e.key === '2' || e.key === '3') {
+          e.preventDefault();
+          game.onInput({ type: 'peg', peg: Number(e.key) - 1 });
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          game.onInput({ type: 'cancel' });
+        }
+      });
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>
