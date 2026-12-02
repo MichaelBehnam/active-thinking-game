@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מבט רחב — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --danger: #a61b2b;
+      --danger-soft: #fde8ea;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.98);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* ---------------- UFOV Demo Diagram (Instructions) ---------------- */
+    .ufov-demo-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .ufov-demo-field {
+      direction: ltr;
+      position: relative;
+      width: 174px;
+      height: 174px;
+      flex: 0 0 174px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      box-shadow: inset 0 0 0 10px rgba(27, 73, 101, 0.06);
+    }
+
+    .ufov-demo-ring {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 2px dashed #94a3b8;
+      pointer-events: none;
+    }
+
+    .ufov-demo-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .ufov-demo-slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      border: 2px solid #94a3b8;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ufov-demo-slot.demo-star {
+      width: 40px;
+      height: 40px;
+      background: #fef0c7;
+      border: 3px solid #d97706;
+      color: #78350f;
+      font-size: 15px;
+      gap: 1px;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+    }
+
+    .ufov-demo-steps {
+      flex: 1 1 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ufov-demo-step {
+      background: var(--surface);
+      border: 2px solid #b8d8cb;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.94em;
+      line-height: 1.45;
+    }
+
+    /* ---------------- UFOV Gameplay Stage ---------------- */
+    .ufov-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .ufov-field {
+      direction: ltr;
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #ffffff 0%, #f8f4ec 68%, #efe7d6 100%);
+      border: 3px solid var(--primary);
+      box-shadow: 0 10px 26px rgba(27, 73, 101, 0.12), inset 0 0 0 10px rgba(27, 73, 101, 0.05);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .ufov-radar-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .ufov-center-hub {
+      direction: rtl;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      z-index: 4;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ufov-center-hub.phase-fixation {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .ufov-center-hub.phase-flash {
+      background: #ffffff;
+      border-color: var(--primary);
+      border-width: 4px;
+      box-shadow: 0 0 0 6px rgba(27, 73, 101, 0.14);
+    }
+
+    .ufov-center-hub.phase-prompt {
+      background: var(--warn-soft);
+      border-color: #d97706;
+    }
+
+    .ufov-center-hub.feedback-ok {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #115e59;
+    }
+
+    .ufov-center-hub.feedback-reveal {
+      background: var(--warn-soft);
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    .ufov-fixation-dot {
+      font-size: 32px;
+      line-height: 1;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .ufov-center-icon {
+      font-size: 46px;
+      line-height: 1.05;
+    }
+
+    .ufov-center-label {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    .ufov-slot {
+      direction: rtl;
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2.5px solid #7c6f5e;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      z-index: 5;
+      box-shadow: 0 3px 8px rgba(31, 26, 20, 0.12);
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ufov-slot:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+
+    .ufov-slot.slot-selectable {
+      cursor: pointer;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(27, 73, 101, 0.22);
+    }
+
+    .ufov-slot.slot-selectable:hover {
+      background: #cce2f2;
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    .ufov-slot.slot-selectable:active {
+      transform: translate(-50%, -50%) scale(0.97);
+    }
+
+    .ufov-slot-num {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink-muted);
+    }
+
+    .ufov-slot-sym {
+      font-size: 28px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ufov-slot.slot-target-flash {
+      background: #fef3c7;
+      border: 3px solid #d97706;
+      box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.22);
+    }
+
+    .ufov-slot.slot-distractor-flash {
+      background: #ece7dc;
+      border-color: #64748b;
+      color: #475569;
+    }
+
+    .ufov-slot.slot-correct {
+      background: var(--success-soft);
+      border: 3px solid var(--success);
+      color: #115e59;
+      box-shadow: 0 0 0 5px rgba(27, 107, 82, 0.22);
+    }
+
+    .ufov-slot.slot-reveal {
+      background: #fef3c7;
+      border: 3px solid #d97706;
+      color: #78350f;
+      box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.22);
+    }
+
+    .ufov-slot.slot-picked-miss {
+      background: #f5efe6;
+      border: 3px dashed #9a4d06;
+      color: #78350f;
+    }
+
+    /* Center Choice Buttons */
+    .ufov-panel-box {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ufov-step-title {
+      margin: 0;
+      font-size: 0.96em;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .ufov-choices {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .ufov-choice-btn {
+      min-height: 66px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #64748b;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 3px 0 rgba(31, 26, 20, 0.14);
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ufov-choice-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .ufov-choice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .ufov-choice-btn.selected-choice {
+      opacity: 1;
+      background: var(--primary-soft);
+      border: 3px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .ufov-choice-btn.choice-correct {
+      opacity: 1;
+      background: var(--success-soft);
+      border: 3px solid var(--success);
+      color: #115e59;
+    }
+
+    .ufov-choice-btn.choice-miss {
+      opacity: 1;
+      background: var(--warn-soft);
+      border: 3px dashed #d97706;
+      color: #78350f;
+    }
+
+    .ufov-choice-icon {
+      font-size: 1.45em;
+      line-height: 1;
+    }
+
+    .ufov-action-row {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .ufov-next-btn {
+      min-height: 60px !important;
+      min-width: 220px;
+      background: var(--success) !important;
+      border-color: var(--success) !important;
+      color: #ffffff !important;
+    }
+
+    .ufov-next-btn:hover:not(:disabled) {
+      background: #134f3c !important;
+    }
+
+    .ufov-pace-btn {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35 !important;
+      font-size: 0.9em !important;
+    }
+
+    .ufov-pace-btn.pace-active {
+      background: var(--success-soft) !important;
+      border-color: var(--success) !important;
+      color: #115e59 !important;
+    }
+
+    /* High Contrast overrides */
+    html[data-contrast="high"] .ufov-field,
+    html[data-contrast="high"] .ufov-demo-field {
+      background: #ffffff;
+      border-color: #000000;
+      border-width: 4px;
+      box-shadow: none;
+    }
+
+    html[data-contrast="high"] .ufov-center-hub {
+      background: #ffffff;
+      border-color: #000000;
+      border-width: 3px;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-center-hub.feedback-ok {
+      background: #d7f2e8;
+      border-color: #0b533d;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-center-hub.feedback-reveal,
+    html[data-contrast="high"] .ufov-center-hub.phase-prompt {
+      background: #fde047;
+      border-color: #000000;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-slot {
+      background: #ffffff;
+      border-color: #000000;
+      border-width: 3px;
+      color: #000000;
+      box-shadow: none;
+    }
+
+    html[data-contrast="high"] .ufov-slot-num {
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-slot.slot-selectable {
+      background: #dcecf8;
+      border-color: #0b3b60;
+    }
+
+    html[data-contrast="high"] .ufov-slot.slot-target-flash,
+    html[data-contrast="high"] .ufov-slot.slot-reveal {
+      background: #fde047;
+      border-color: #000000;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-slot.slot-correct {
+      background: #d7f2e8;
+      border-color: #0b533d;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-choice-btn {
+      background: #ffffff;
+      border-color: #000000;
+      border-width: 3px;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .ufov-choice-btn.selected-choice {
+      background: #dcecf8;
+      border-color: #0b3b60;
+    }
+
+    html[data-contrast="high"] .ufov-choice-btn.choice-correct {
+      background: #d7f2e8;
+      border-color: #0b533d;
+    }
+
+    html[data-contrast="high"] .ufov-choice-btn.choice-miss {
+      background: #fde047;
+      border-color: #000000;
+    }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 14px 10px; }
+      .game-title { font-size: 24px; }
+
+      .ufov-demo-wrap {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .ufov-field {
+        max-width: min(88vw, 336px);
+      }
+
+      .ufov-center-hub {
+        width: 92px;
+        height: 92px;
+      }
+
+      .ufov-center-icon {
+        font-size: 34px;
+      }
+
+      .ufov-center-label {
+        font-size: 13px;
+      }
+
+      .ufov-slot {
+        width: 52px;
+        height: 52px;
+      }
+
+      .ufov-slot-num {
+        font-size: 13px;
+      }
+
+      .ufov-slot-sym {
+        font-size: 22px;
+      }
+
+      .ufov-choices {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .ufov-choice-btn {
+        min-height: 54px;
+        padding: 8px 8px;
+        font-size: 0.92em;
+        gap: 6px;
+      }
+
+      .ufov-next-btn,
+      .ufov-pace-btn {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">מבט רחב</h1>
+        <span class="skill-badge">זריזות ראייה וקשב</span>
+        <span class="mode-badge">מצב נינוח — מתקדמים בקצב שלכם</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">אימון מוכח להרחבת שדה הראייה ולשיפור חלוקת הקשב (שיטת <span dir="ltr">UFOV</span>). ממקדים מבט במרכז, מבחינים גם במה שמופיע בצד — ועונים בנחת ובלי לחץ בין הסיבובים.</p>
+      <ul class="rules-list">
+        <li><span>התמקדו במרכז העיגול: לזמן קצר יופיע <strong>סמל אחד במרכז</strong> (כמו רכב 🚗 או משאית 🚚) ובמקביל יופיע <strong>כוכב ⭐</strong> באחת מ-<span dir="ltr">8</span> העמדות שבהיקף.</span></li>
+        <li><span><strong>שלב 1:</strong> בחרו מה היה הסמל שהופיע במרכז.</span></li>
+        <li><span><strong>שלב 2:</strong> לחצו על העמדה בהיקף (<span dir="ltr">1–8</span>) שבה הופיע הכוכב ⭐. ברמות מתקדמות יופיעו משולשים אפורים (<span dir="ltr">▲</span>) להסחה — התעלמו מהם וחפשו רק את הכוכב!</span></li>
+        <li><span><strong>בלי לחץ:</strong> בין הסיבובים ממתינים עד שתלחצו על ״לסיבוב הבא״, ואפשר גם להפעיל ״קצב רגוע יותר״ לתוספת זמן בצפייה.</span></li>
+      </ul>
+
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div class="ufov-demo-wrap">
+          <div class="ufov-demo-field" aria-hidden="true">
+            <div class="ufov-demo-ring"></div>
+            <div class="ufov-demo-center">🚗</div>
+            <div class="ufov-demo-slot" style="left:50%;top:13%;">1</div>
+            <div class="ufov-demo-slot demo-star" style="left:76.2%;top:23.8%;"><span>2</span><span>⭐</span></div>
+            <div class="ufov-demo-slot" style="left:87%;top:50%;">3</div>
+            <div class="ufov-demo-slot" style="left:76.2%;top:76.2%;">4</div>
+            <div class="ufov-demo-slot" style="left:50%;top:87%;">5</div>
+            <div class="ufov-demo-slot" style="left:23.8%;top:76.2%;">6</div>
+            <div class="ufov-demo-slot" style="left:13%;top:50%;">7</div>
+            <div class="ufov-demo-slot" style="left:23.8%;top:23.8%;">8</div>
+          </div>
+          <div class="ufov-demo-steps">
+            <div class="ufov-demo-step"><strong>שלב 1:</strong> במרכז העיגול הופיע <strong>🚗 רכב</strong> ← בוחרים בכפתור <strong>״🚗 רכב״</strong>.</div>
+            <div class="ufov-demo-step"><strong>שלב 2:</strong> בהיקף הופיע הכוכב <strong>⭐</strong> בעמדה <strong>2</strong> ← לוחצים על עמדה <strong>2</strong> בטבעת החיצונית.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+          <div class="ufov-stage">
+            <div id="ufovField" class="ufov-field" dir="ltr" role="group" aria-label="שדה ראייה מעגלי עם 8 עמדות היקפיות ומרכז">
+              <svg class="ufov-radar-svg" viewBox="0 0 400 400" aria-hidden="true">
+                <circle cx="200" cy="200" r="152" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6" />
+                <circle cx="200" cy="200" r="98" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+                <line x1="200" y1="48" x2="200" y2="352" stroke="#e2e8f0" stroke-width="1.5" />
+                <line x1="48" y1="200" x2="352" y2="200" stroke="#e2e8f0" stroke-width="1.5" />
+                <line x1="92" y1="92" x2="308" y2="308" stroke="#e2e8f0" stroke-width="1.5" />
+                <line x1="308" y1="92" x2="92" y2="308" stroke="#e2e8f0" stroke-width="1.5" />
+              </svg>
+              <div id="ufovCenterHub" class="ufov-center-hub" aria-live="polite"></div>
+              <div id="ufovSlotsLayer"></div>
+            </div>
+
+            <div class="ufov-panel-box">
+              <p id="ufovStepTitle" class="ufov-step-title">בחרו את הסמל שהופיע במרכז:</p>
+              <div id="ufovCenterChoices" class="ufov-choices" role="group" aria-label="בחירת סמל מרכזי"></div>
+            </div>
+
+            <div class="ufov-action-row">
+              <button id="btnNextTrial" class="btn btn-primary ufov-next-btn" type="button" style="display:none;">לסיבוב הבא ←</button>
+              <button id="btnRelaxedPace" class="btn btn-secondary ufov-pace-btn" type="button" aria-pressed="false">🐢 קצב רגוע יותר: כבוי (+0.6 שנ׳)</button>
+            </div>
+          </div>
+        </div>
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = 'ufov-focus';
+      const GAME_SKILLS = ['speed', 'attention'];
+      const FIXATION_MS = 650;
+      const RELAXED_BONUS_MS = 600;
+      const TOTAL_SLOTS = 8;
+
+      const CENTER_SYMBOLS = [
+        { id: 'car',   icon: '🚗', label: 'רכב' },
+        { id: 'truck', icon: '🚚', label: 'משאית' },
+        { id: 'bus',   icon: '🚌', label: 'אוטובוס' },
+        { id: 'bike',  icon: '🚲', label: 'אופניים' }
+      ];
+
+      /* 8 compass slot positions (1=top clockwise to 8=top-left) on a 38% radius circle */
+      const SLOT_POSITIONS = Array.from({ length: TOTAL_SLOTS }, (_, idx) => {
+        const slot = idx + 1;
+        const angleRad = ((-90 + idx * 45) * Math.PI) / 180;
+        const radiusPct = 38;
+        return {
+          slot,
+          leftPct: +(50 + radiusPct * Math.cos(angleRad)).toFixed(2),
+          topPct: +(50 + radiusPct * Math.sin(angleRad)).toFixed(2)
+        };
+      });
+
+      const LEVEL_CONFIGS = {
+        1:  { level: 1,  rounds: 6,  exposureMs: 2000, choicesCount: 2, distractors: 0, label: 'רמה 1 — 6 סיבובים, חשיפה רגועה (2.0 שנ׳), 2 סמלים וללא מסיחים' },
+        2:  { level: 2,  rounds: 6,  exposureMs: 1600, choicesCount: 2, distractors: 0, label: 'רמה 2 — 6 סיבובים, חשיפה של 1.6 שנ׳, 2 סמלים וללא מסיחים' },
+        3:  { level: 3,  rounds: 6,  exposureMs: 1350, choicesCount: 2, distractors: 2, label: 'רמה 3 — 6 סיבובים, 1.35 שנ׳, 2 סמלים + 2 משולשי הסחה' },
+        4:  { level: 4,  rounds: 7,  exposureMs: 1150, choicesCount: 2, distractors: 3, label: 'רמה 4 — 7 סיבובים, 1.15 שנ׳, 2 סמלים + 3 משולשי הסחה' },
+        5:  { level: 5,  rounds: 7,  exposureMs: 950,  choicesCount: 3, distractors: 4, label: 'רמה 5 — 7 סיבובים, 0.95 שנ׳, 3 סמלים + 4 משולשי הסחה' },
+        6:  { level: 6,  rounds: 8,  exposureMs: 820,  choicesCount: 3, distractors: 5, label: 'רמה 6 — 8 סיבובים, 0.82 שנ׳, 3 סמלים + 5 משולשי הסחה' },
+        7:  { level: 7,  rounds: 8,  exposureMs: 700,  choicesCount: 3, distractors: 6, label: 'רמה 7 — 8 סיבובים, 0.70 שנ׳, 3 סמלים + 6 משולשי הסחה' },
+        8:  { level: 8,  rounds: 8,  exposureMs: 600,  choicesCount: 4, distractors: 6, label: 'רמה 8 — 8 סיבובים, 0.60 שנ׳, 4 סמלים + 6 משולשי הסחה' },
+        9:  { level: 9,  rounds: 9,  exposureMs: 520,  choicesCount: 4, distractors: 7, label: 'רמה 9 — 9 סיבובים, 0.52 שנ׳, 4 סמלים + 7 משולשי הסחה' },
+        10: { level: 10, rounds: 10, exposureMs: 450,  choicesCount: 4, distractors: 7, label: 'רמה 10 — 10 סיבובים, 0.45 שנ׳, 4 סמלים + 7 משולשי הסחה' }
+      };
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i];
+          arr[i] = arr[j];
+          arr[j] = t;
+        }
+        return arr;
+      }
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      function buildTrials(config) {
+        const activeSymbols = CENTER_SYMBOLS.slice(0, config.choicesCount);
+        const trials = [];
+        let lastSlot = -1;
+
+        for (let i = 0; i < config.rounds; i++) {
+          const sym = activeSymbols[Math.floor(Math.random() * activeSymbols.length)];
+          const slotCandidates = [];
+          for (let s = 1; s <= TOTAL_SLOTS; s++) {
+            if (s !== lastSlot) slotCandidates.push(s);
+          }
+          const peripheralIndex = slotCandidates[Math.floor(Math.random() * slotCandidates.length)];
+          lastSlot = peripheralIndex;
+
+          const otherSlots = [];
+          for (let s = 1; s <= TOTAL_SLOTS; s++) {
+            if (s !== peripheralIndex) otherSlots.push(s);
+          }
+          const distractors = shuffleArray(otherSlots).slice(0, config.distractors);
+          trials.push({
+            centerId: sym.id,
+            peripheralIndex,
+            distractors
+          });
+        }
+        return trials;
+      }
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const centerHubEl = document.getElementById('ufovCenterHub');
+      const slotsLayerEl = document.getElementById('ufovSlotsLayer');
+      const stepTitleEl = document.getElementById('ufovStepTitle');
+      const choicesEl = document.getElementById('ufovCenterChoices');
+      const btnNextTrial = document.getElementById('btnNextTrial');
+      const btnRelaxedPace = document.getElementById('btnRelaxedPace');
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach((s) => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(2).replace(/\.?0+$/, '') + ' שנ׳';
+      }
+
+      function formatReactionSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatReactionSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatReactionSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! חדות ראייה וזיהוי מדויק ומרשים.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מוצלח ונעים! ממשיכים להרחיב את שדה הראייה.';
+        } else {
+          dom.resultsPraise.textContent = 'כל הכבוד על ההתמדה! הרמה מתאימה את עצמה לקצב הנוח שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      function getSymbolById(id) {
+        return CENTER_SYMBOLS.find((s) => s.id === id) || CENTER_SYMBOLS[0];
+      }
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        round: 0,
+        totalRounds: 6,
+        phase: 'ready',
+        trials: [],
+        currentTrial: null,
+        exposureMs: 2000,
+        relaxedPace: false,
+        trialAnswers: {
+          centerId: null,
+          peripheralSlot: null,
+          centerCorrect: false,
+          peripheralCorrect: false
+        },
+        score: 0,
+        correctChecks: 0,
+        totalChecks: 0,
+        perfectRounds: 0,
+        reactionTimes: [],
+        solved: false,
+        isPaused: false,
+
+        phaseTimerId: null,
+        phaseTimerEndsAt: 0,
+        phaseTimerRemainingMs: 0,
+        phaseTimerKind: null,
+        answerStartAt: 0,
+        pausedAt: 0,
+        endTimerId: null,
+
+        clearTimers() {
+          if (this.phaseTimerId) {
+            clearTimeout(this.phaseTimerId);
+            this.phaseTimerId = null;
+          }
+          if (this.endTimerId) {
+            clearTimeout(this.endTimerId);
+            this.endTimerId = null;
+          }
+        },
+
+        cleanup() {
+          this.clearTimers();
+          this.phaseTimerRemainingMs = 0;
+          this.phaseTimerKind = null;
+        },
+
+        recomputeExposureMs() {
+          this.exposureMs = this.config.exposureMs + (this.relaxedPace ? RELAXED_BONUS_MS : 0);
+        },
+
+        schedulePhaseTimer(kind, delayMs) {
+          if (this.phaseTimerId) {
+            clearTimeout(this.phaseTimerId);
+            this.phaseTimerId = null;
+          }
+          this.phaseTimerKind = kind;
+          this.phaseTimerRemainingMs = delayMs;
+          this.phaseTimerEndsAt = performance.now() + delayMs;
+          this.phaseTimerId = setTimeout(() => {
+            this.phaseTimerId = null;
+            this.phaseTimerRemainingMs = 0;
+            this.phaseTimerKind = null;
+            if (this.isPaused || this.solved) return;
+            if (kind === 'fixation') {
+              this.enterFlashPhase();
+            } else if (kind === 'flash') {
+              this.enterAnswerCenterPhase();
+            }
+          }, delayMs);
+        },
+
+        init(level) {
+          this.clearTimers();
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.recomputeExposureMs();
+          this.totalRounds = this.config.rounds;
+          this.round = 0;
+          this.phase = 'ready';
+          this.trials = buildTrials(this.config);
+          this.currentTrial = this.trials[0] || null;
+          this.trialAnswers = {
+            centerId: null,
+            peripheralSlot: null,
+            centerCorrect: false,
+            peripheralCorrect: false
+          };
+          this.score = 0;
+          this.correctChecks = 0;
+          this.totalChecks = 0;
+          this.perfectRounds = 0;
+          this.reactionTimes = [];
+          this.solved = false;
+          this.isPaused = false;
+          this.phaseTimerRemainingMs = 0;
+          this.phaseTimerKind = null;
+          this.answerStartAt = 0;
+          this.pausedAt = 0;
+          setStatus('התמקדו במרכז העיגול...');
+          this.render();
+        },
+
+        start() {
+          this.beginRound(1);
+        },
+
+        beginRound(roundNum) {
+          this.clearTimers();
+          this.round = roundNum;
+          this.currentTrial = this.trials[roundNum - 1];
+          this.trialAnswers = {
+            centerId: null,
+            peripheralSlot: null,
+            centerCorrect: false,
+            peripheralCorrect: false
+          };
+          this.phase = 'fixation';
+          this.recomputeExposureMs();
+          setStatus('התמקדו במרכז העיגול — מיד יופיע הבזק...');
+          this.render();
+          this.schedulePhaseTimer('fixation', FIXATION_MS);
+        },
+
+        enterFlashPhase() {
+          this.phase = 'flash';
+          this.recomputeExposureMs();
+          setStatus('שימו לב למרכז ולכוכב ⭐ בהיקף!');
+          this.render();
+          this.schedulePhaseTimer('flash', this.exposureMs);
+        },
+
+        enterAnswerCenterPhase() {
+          this.phase = 'answer-center';
+          this.answerStartAt = performance.now();
+          setStatus('שלב 1 מתוך 2: מה הופיע במרכז?');
+          this.render();
+        },
+
+        pause() {
+          if (this.isPaused || this.solved) return;
+          this.isPaused = true;
+          this.pausedAt = performance.now();
+          if (this.phaseTimerId) {
+            this.phaseTimerRemainingMs = Math.max(80, this.phaseTimerEndsAt - this.pausedAt);
+            clearTimeout(this.phaseTimerId);
+            this.phaseTimerId = null;
+          }
+          this.render();
+        },
+
+        resume() {
+          if (!this.isPaused) return;
+          this.isPaused = false;
+          const now = performance.now();
+          if (this.answerStartAt > 0 && this.pausedAt > 0) {
+            this.answerStartAt += Math.max(0, now - this.pausedAt);
+          }
+          this.pausedAt = 0;
+          if (!this.solved && this.phaseTimerKind && this.phaseTimerRemainingMs > 0) {
+            this.schedulePhaseTimer(this.phaseTimerKind, this.phaseTimerRemainingMs);
+          }
+          this.render();
+        },
+
+        onInput(event) {
+          if (!event || this.isPaused || this.solved) return;
+
+          if (event.type === 'toggleRelaxed') {
+            this.relaxedPace = !this.relaxedPace;
+            this.recomputeExposureMs();
+            this.render();
+            return;
+          }
+
+          if (event.type === 'center' && this.phase === 'answer-center') {
+            const chosenId = String(event.centerId || '');
+            const activeIds = CENTER_SYMBOLS.slice(0, this.config.choicesCount).map((s) => s.id);
+            if (!activeIds.includes(chosenId)) return;
+
+            this.trialAnswers.centerId = chosenId;
+            this.trialAnswers.centerCorrect = (chosenId === this.currentTrial.centerId);
+            this.phase = 'answer-peripheral';
+            setStatus('שלב 2 מתוך 2: היכן הופיע הכוכב ⭐ בהיקף?');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'peripheral' && this.phase === 'answer-peripheral') {
+            const slot = Number(event.slot);
+            if (!Number.isInteger(slot) || slot < 1 || slot > TOTAL_SLOTS) return;
+
+            const rt = Math.max(150, performance.now() - (this.answerStartAt || performance.now()));
+            this.reactionTimes.push(rt);
+
+            this.trialAnswers.peripheralSlot = slot;
+            this.trialAnswers.peripheralCorrect = (slot === this.currentTrial.peripheralIndex);
+
+            this.totalChecks += 2;
+            if (this.trialAnswers.centerCorrect) this.correctChecks += 1;
+            if (this.trialAnswers.peripheralCorrect) this.correctChecks += 1;
+            if (this.trialAnswers.centerCorrect && this.trialAnswers.peripheralCorrect) {
+              this.perfectRounds += 1;
+            }
+
+            const roundPoints =
+              (this.trialAnswers.centerCorrect ? 50 : 0) +
+              (this.trialAnswers.peripheralCorrect ? 70 : 0) +
+              (this.trialAnswers.centerCorrect && this.trialAnswers.peripheralCorrect ? (30 + this.level * 5) : 0);
+            this.score += roundPoints;
+
+            this.phase = 'feedback';
+            const trueSym = getSymbolById(this.currentTrial.centerId);
+            if (this.trialAnswers.centerCorrect && this.trialAnswers.peripheralCorrect) {
+              setStatus('✓ מצוין! זיהיתם גם את סמל ה' + trueSym.label + ' במרכז וגם את הכוכב ⭐ בעמדה ' + this.currentTrial.peripheralIndex + '.', 'ok');
+            } else {
+              setStatus('כמעט! במרכז הופיע ' + trueSym.icon + ' ' + trueSym.label + ' והכוכב ⭐ היה בעמדה ' + this.currentTrial.peripheralIndex + ' — ממשיכים בנחת.', 'warn');
+            }
+            this.render();
+            return;
+          }
+
+          if (event.type === 'next' && this.phase === 'feedback') {
+            if (this.round < this.totalRounds) {
+              this.beginRound(this.round + 1);
+            } else {
+              this.finishSession();
+            }
+          }
+        },
+
+        finishSession() {
+          if (this.solved) return;
+          this.solved = true;
+          this.phase = 'complete';
+          this.clearTimers();
+          setStatus('✓ כל הכבוד! סיימתם את כל ' + this.totalRounds + ' הסיבובים.', 'ok');
+          this.render();
+          const summaryNote = 'סיבובים מושלמים: ' + this.perfectRounds + ' מתוך ' + this.totalRounds + ' • זמן חשיפה: ' + formatSeconds(this.exposureMs);
+          completeSession(this, summaryNote);
+        },
+
+        getResult() {
+          const accuracy = this.totalChecks > 0
+            ? Math.round((this.correctChecks / this.totalChecks) * 100)
+            : 0;
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const score = Math.max(0, this.score);
+          return {
+            accuracy,
+            avgReactionMs,
+            score,
+            levelDelta: computeLevelDelta(accuracy, this.level)
+          };
+        },
+
+        render() {
+          const displayRound = Math.max(1, this.round || 1);
+          const accPct = this.totalChecks > 0 ? Math.round((this.correctChecks / this.totalChecks) * 100) : 100;
+          setHud([
+            'רמה: ' + this.level,
+            'סיבוב: ' + displayRound + ' / ' + this.totalRounds,
+            'ניקוד: ' + this.score,
+            'דיוק: ' + (this.totalChecks > 0 ? accPct + '%' : '—'),
+            'חשיפה: ' + formatSeconds(this.exposureMs)
+          ]);
+
+          // Render Center Hub
+          centerHubEl.className = 'ufov-center-hub';
+          if (this.phase === 'ready' || this.phase === 'fixation') {
+            centerHubEl.classList.add('phase-fixation');
+            centerHubEl.innerHTML = '<span class="ufov-fixation-dot" aria-hidden="true">●</span><span class="ufov-center-label">התמקדו כאן</span>';
+          } else if (this.phase === 'flash' && this.currentTrial) {
+            const sym = getSymbolById(this.currentTrial.centerId);
+            centerHubEl.classList.add('phase-flash');
+            centerHubEl.innerHTML = '<span class="ufov-center-icon" aria-hidden="true">' + sym.icon + '</span><span class="ufov-center-label">' + sym.label + '</span>';
+          } else if (this.phase === 'answer-center') {
+            centerHubEl.classList.add('phase-prompt');
+            centerHubEl.innerHTML = '<span class="ufov-center-icon" aria-hidden="true">❓</span><span class="ufov-center-label">מה במרכז?</span>';
+          } else if (this.phase === 'answer-peripheral') {
+            const picked = getSymbolById(this.trialAnswers.centerId);
+            centerHubEl.innerHTML = '<span class="ufov-center-icon" aria-hidden="true">' + picked.icon + '</span><span class="ufov-center-label">בחרתם: ' + picked.label + '</span>';
+          } else if ((this.phase === 'feedback' || this.phase === 'complete') && this.currentTrial) {
+            const trueSym = getSymbolById(this.currentTrial.centerId);
+            centerHubEl.classList.add(this.trialAnswers.centerCorrect ? 'feedback-ok' : 'feedback-reveal');
+            centerHubEl.innerHTML =
+              '<span class="ufov-center-icon" aria-hidden="true">' + trueSym.icon + '</span>' +
+              '<span class="ufov-center-label">' + (this.trialAnswers.centerCorrect ? '✓ ' : '') + trueSym.label + '</span>';
+          }
+
+          // Render 8 Peripheral Slots
+          slotsLayerEl.innerHTML = '';
+          const canSelectSlot = !this.isPaused && !this.solved && this.phase === 'answer-peripheral';
+          for (let i = 0; i < SLOT_POSITIONS.length; i++) {
+            const pos = SLOT_POSITIONS[i];
+            const slotNum = pos.slot;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.slot = String(slotNum);
+            btn.style.left = pos.leftPct + '%';
+            btn.style.top = pos.topPct + '%';
+
+            let cls = 'ufov-slot';
+            let symText = '';
+            let ariaNote = '';
+
+            if (this.phase === 'flash' && this.currentTrial) {
+              if (slotNum === this.currentTrial.peripheralIndex) {
+                cls += ' slot-target-flash';
+                symText = '⭐';
+                ariaNote = 'כוכב מטרה';
+              } else if (this.currentTrial.distractors.includes(slotNum)) {
+                cls += ' slot-distractor-flash';
+                symText = '▲';
+                ariaNote = 'משולש הסחה';
+              }
+            } else if (this.phase === 'answer-peripheral') {
+              cls += ' slot-selectable';
+            } else if ((this.phase === 'feedback' || this.phase === 'complete') && this.currentTrial) {
+              const isTrueTarget = slotNum === this.currentTrial.peripheralIndex;
+              const isUserPick = slotNum === this.trialAnswers.peripheralSlot;
+              if (isTrueTarget && this.trialAnswers.peripheralCorrect) {
+                cls += ' slot-correct';
+                symText = '⭐';
+                ariaNote = 'תשובה נכונה';
+              } else if (isTrueTarget) {
+                cls += ' slot-reveal';
+                symText = '⭐';
+                ariaNote = 'המיקום הנכון של הכוכב';
+              } else if (isUserPick) {
+                cls += ' slot-picked-miss';
+                symText = '✕';
+                ariaNote = 'הבחירה שלכם';
+              }
+            }
+
+            btn.className = cls;
+            btn.disabled = !canSelectSlot;
+            btn.setAttribute('aria-label', 'עמדה ' + slotNum + (ariaNote ? ' — ' + ariaNote : ''));
+            btn.innerHTML = symText
+              ? '<span class="ufov-slot-num">' + slotNum + '</span><span class="ufov-slot-sym" aria-hidden="true">' + symText + '</span>'
+              : '<span class="ufov-slot-num">' + slotNum + '</span>';
+
+            if (canSelectSlot) {
+              btn.addEventListener('click', () => this.onInput({ type: 'peripheral', slot: slotNum }));
+            }
+            slotsLayerEl.appendChild(btn);
+          }
+
+          // Render Center Choice Buttons
+          const activeSymbols = CENTER_SYMBOLS.slice(0, this.config.choicesCount);
+          const canSelectCenter = !this.isPaused && !this.solved && this.phase === 'answer-center';
+          if (this.phase === 'answer-center') {
+            stepTitleEl.textContent = 'שלב 1 מתוך 2 — מה הופיע במרכז?';
+          } else if (this.phase === 'answer-peripheral') {
+            stepTitleEl.textContent = 'שלב 2 מתוך 2 — לחצו על מיקום הכוכב ⭐ בהיקף (1–8):';
+          } else if (this.phase === 'feedback') {
+            stepTitleEl.textContent = 'סיימתם את הסיבוב — לחצו להמשך כשנוח לכם:';
+          } else {
+            stepTitleEl.textContent = 'הביטו במרכז העיגול ושימו לב גם להיקף:';
+          }
+
+          choicesEl.innerHTML = '';
+          for (let i = 0; i < activeSymbols.length; i++) {
+            const sym = activeSymbols[i];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.centerId = sym.id;
+            let cls = 'ufov-choice-btn';
+            const isPicked = this.trialAnswers.centerId === sym.id;
+            const isTrue = this.currentTrial && this.currentTrial.centerId === sym.id;
+
+            if (this.phase === 'answer-peripheral' && isPicked) {
+              cls += ' selected-choice';
+            } else if ((this.phase === 'feedback' || this.phase === 'complete')) {
+              if (isTrue) cls += ' choice-correct';
+              else if (isPicked) cls += ' choice-miss';
+            }
+
+            btn.className = cls;
+            btn.disabled = !canSelectCenter;
+            btn.innerHTML = '<span class="ufov-choice-icon" aria-hidden="true">' + sym.icon + '</span><span>' + sym.label + '</span>';
+            btn.addEventListener('click', () => this.onInput({ type: 'center', centerId: sym.id }));
+            choicesEl.appendChild(btn);
+          }
+
+          // Next Round button & Relaxed Pace toggle
+          if (this.phase === 'feedback' && !this.solved) {
+            btnNextTrial.style.display = 'inline-flex';
+            btnNextTrial.disabled = this.isPaused;
+            btnNextTrial.textContent = this.round < this.totalRounds ? 'לסיבוב הבא ←' : 'לסיכום המשחק ←';
+          } else {
+            btnNextTrial.style.display = 'none';
+          }
+
+          btnRelaxedPace.setAttribute('aria-pressed', this.relaxedPace ? 'true' : 'false');
+          btnRelaxedPace.classList.toggle('pace-active', this.relaxedPace);
+          btnRelaxedPace.disabled = this.isPaused || this.solved;
+          btnRelaxedPace.textContent = this.relaxedPace
+            ? '🐢 קצב רגוע יותר: פעיל (' + formatSeconds(this.exposureMs) + ')'
+            : '🐢 קצב רגוע יותר: כבוי (' + formatSeconds(this.exposureMs) + ')';
+        }
+      };
+
+      btnNextTrial.addEventListener('click', () => game.onInput({ type: 'next' }));
+      btnRelaxedPace.addEventListener('click', () => game.onInput({ type: 'toggleRelaxed' }));
+
+      document.addEventListener('keydown', (e) => {
+        if (!dom.screenPlay.classList.contains('active') || game.isPaused || game.solved) return;
+
+        if (game.phase === 'answer-peripheral' && /^[1-8]$/.test(e.key)) {
+          e.preventDefault();
+          game.onInput({ type: 'peripheral', slot: Number(e.key) });
+          return;
+        }
+
+        if (game.phase === 'feedback' && e.key === 'Enter' && document.activeElement !== btnRelaxedPace) {
+          e.preventDefault();
+          game.onInput({ type: 'next' });
+        }
+      });
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>

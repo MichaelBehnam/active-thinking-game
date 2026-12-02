@@ -286,12 +286,17 @@ test.describe('Classic 9x9 Sudoku — games/sudoku.html', () => {
     errTracker.expectNoErrors();
   });
 
-  test('appears in index.html catalog (53 games) and opens cleanly from search', async ({ page }) => {
+  test('appears in index.html catalog and opens cleanly from search', async ({ page }) => {
     const errTracker = trackPageErrors(page);
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page);
 
-    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText('53');
+    const catalogCount = await page.evaluate(() => {
+      const cat = (window as unknown as { ActiveThinkingCatalog?: unknown[] }).ActiveThinkingCatalog;
+      return Array.isArray(cat) ? cat.length : 0;
+    });
+    expect(catalogCount).toBeGreaterThanOrEqual(54);
+    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText(String(catalogCount));
     await page.locator('#searchInput').fill('סודוקו');
 
     await expect(page.locator('.game-card', { hasText: 'סודוקו סמלים' })).toBeVisible();
