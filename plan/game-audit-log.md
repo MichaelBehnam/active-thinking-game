@@ -178,3 +178,17 @@ Branch: `feat/audit-and-fix-games` (unmerged — pending user review before any 
   - Rebuilt into a color-coded 5×5 Monopoly perimeter loop (responsive 2-column ordered layout on mobile) with central City Park hub, live 3D pip die, numbered street cards, and Finish/New Game buttons.
   - Wrapped all math expressions and number sequences in LTR-isolated spans (`.ltr-math`), guaranteed 4 strictly unique answer options, added low-cash earning challenges (+₪50), and added `ended` + `endTimer` safety.
 - **Test**: `tests/thinking-city.spec.ts` (verifies 16 squares, 3D die, LTR-isolated math, 4 strictly unique answer buttons, rolling/answering/buying properties to completion & Play Again across desktop + mobile).
+
+---
+
+## Phase 2 — New Game Addition
+
+### 2.1 Classic 9×9 Sudoku (`games/sudoku.html`) — Added & Verified ✅
+- **Branch**: `feat/classic-sudoku` (unmerged — pending user review before merge to `master` and push to remote).
+- **Design & Engine**:
+  - Classic 9×9 Sudoku (`1–9`) with a bitmask MRV backtracking generator & uniqueness counter (`countSolutions`) guaranteeing strictly 1 unique solution across all 10 levels (Levels 1–4 verified solvable via Naked/Hidden Singles alone; Levels 5–10 scale up to challenging boards).
+  - Senior-friendly dual-platform UX: RTL Hebrew interface with strict `dir="ltr"` 9×9 grid & numpad, high-contrast warm palette + `senior-theme.css` (`א` / `א+` / `א++` & `WCAG AAA` high-contrast support), clear 3×3 borders, alternating box tinting, distinct underlined givens vs. blue user digits, row/column/box & same-digit highlighting, conflict indicators (`!` + red highlight + gentle Hebrew warning), Pencil Notes (`3×3` mini-grid inside cells with auto-cleanup and Undo restoration), Smart Logical Hints (wrong-cell fix, Naked Single, Hidden Single), full keyboard navigation (`Arrows`, `1–9`, `N`, `Backspace`, `Ctrl+Z`), and responsive Desktop (2-column + 3×3 numpad) & Mobile (`5×2` thumb-zone numpad + 2-column actions) layouts.
+- **AI Playtest Findings & Fixes**:
+  - Live desktop & mobile browser playtesting caught a flex-wrapping issue in `#screen-instructions .rules-list li` where `senior-theme.css`'s `display: flex` split inline `<strong>` / `<span dir="ltr">` elements onto separate vertical lines; wrapped rule text inside a single `<span>` per `<li>`.
+  - Refined conflict `'!'` badge padding, kept `#suSelectedText` single-line, and streamlined mobile HUD chips so the entire 9×9 board and `5×2` numpad appear together cleanly on `390×844` mobile screens.
+- **Test**: `tests/sudoku.spec.ts` (verifies unique-solution 9×9 grids across Levels 1/5/10, LTR ordering, `>= 48px` touch targets, `xlarge` font + `high` contrast with 0 horizontal overflow, pause/resume, conflict detection on both colliding cells, pencil notes + auto-clean + Undo restoration, keyboard input, smart logical hint, full UI completion to results & Play Again, and `index.html` catalog integration across desktop + mobile).

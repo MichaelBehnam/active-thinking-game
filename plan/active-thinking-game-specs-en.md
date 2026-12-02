@@ -189,7 +189,7 @@ interface Game {
 
 **Goal:** Assemble a picture. **Flow:** A picture of an animal is cut into shuffled pieces. The user drags each piece to its place. **Difficulty:** Number of pieces (4 to 36), rotations, and a hint image that disappears. **Scoring:** Time and number of moves.
 
-## Bonus games (16 games)
+## Bonus games (17 games)
 
 Classic enjoyment games that do not count toward training scores. The site offers one per day for free. Most are well-known games with open-source libraries available, so the specs here are short. You can ask the AI for a full implementation based on the standard rules.
 
@@ -211,6 +211,7 @@ Classic enjoyment games that do not count toward training scores. The site offer
 - **Light Beam Puzzle (פאזל קרן אור):** A board with a light source, mirrors and targets. The user rotates or places mirrors so that the beam hits every target.
 - **Sokoban (סוקובאן):** Push boxes onto target squares on a grid. The character only pushes, never pulls. Include undo and level reset. Levels can be generated from a text file.
 - **Symbol Sudoku (סודוקו סמלים):** Sudoku with symbols instead of digits (for example 6 symbols on a 6×6 board). Generate a board with a unique solution and check conflicts in real time.
+- **Classic Sudoku (סודוקו קלאסי):** Classic 9×9 Sudoku with digits 1–9, strictly unique solution generation, 10 gradual difficulty levels (Naked/Hidden Singles for beginners up to challenging boards), pencil candidate notes with auto-cleanup, smart logical hints, optional real-time conflict highlighting, undo, full keyboard and touch support for desktop and mobile, and senior-friendly large typography & high-contrast mode.
 ### Matching and connecting games
 
 - **Emoji Drop (אמוג׳י דרופ):** A board of emoji. Swap two neighbors, and when a line of 4 or more identical emoji forms they disappear and the board refills. Bonus for chains.
