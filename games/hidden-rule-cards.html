@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הכלל הנסתר — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --danger: #a61b2b;
+      --danger-soft: #fde8ea;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      overflow-wrap: break-word;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+    .status-banner.shift { background: var(--primary-soft); border-color: var(--primary); color: #123449; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.98);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* ---------------- Instructions Demo ---------------- */
+    .hrc-demo-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hrc-demo-source-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hrc-demo-branches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 12px;
+    }
+
+    .hrc-demo-branch {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hrc-demo-card {
+      width: 92px;
+      min-height: 70px;
+      flex: 0 0 92px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .hrc-demo-text {
+      font-size: 0.86em;
+      line-height: 1.45;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    /* ---------------- Hidden Rule Cards Play Stage ---------------- */
+    .hrc-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .hrc-section-label {
+      margin: 0;
+      font-size: 0.94em;
+      font-weight: 800;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .hrc-ref-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hrc-ref-card {
+      position: relative;
+      min-height: 126px;
+      min-width: 0;
+      width: 100%;
+      padding: 12px 10px 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(31, 26, 20, 0.08);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .hrc-ref-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #f8fbfe;
+      box-shadow: 0 7px 18px rgba(27, 73, 101, 0.16);
+    }
+
+    .hrc-ref-card:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .hrc-ref-card:disabled {
+      cursor: default;
+    }
+
+    /* Distinct card border styles (must work for both ref cards & active card) */
+    .card-border-solid {
+      border: 4px solid #334155;
+    }
+    .card-border-dashed {
+      border: 4px dashed #334155;
+    }
+    .card-border-double {
+      border: 7px double #334155;
+    }
+    .card-border-dotted {
+      border: 5px dotted #334155;
+    }
+
+    .hrc-ref-card.feedback-ok {
+      background: var(--success-soft);
+      box-shadow: 0 0 0 5px rgba(27, 107, 82, 0.28);
+    }
+
+    .hrc-ref-card.feedback-miss {
+      background: var(--warn-soft);
+      box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.32);
+    }
+
+    .hrc-ref-badge {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 0.72em;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .hrc-ref-card.feedback-ok .hrc-ref-badge {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .hrc-ref-card.feedback-miss .hrc-ref-badge {
+      background: #d97706;
+      border-color: #9a4d06;
+      color: #ffffff;
+    }
+
+    .hrc-card-svg {
+      width: 100%;
+      max-width: 150px;
+      height: 78px;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .hrc-card-caption {
+      font-size: 0.78em;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+
+    /* Active incoming card area */
+    .hrc-active-zone {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hrc-prompt {
+      margin: 0;
+      font-size: 1.02em;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .hrc-active-card {
+      width: min(100%, 248px);
+      min-height: 138px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .hrc-active-card .hrc-card-svg {
+      max-width: 186px;
+      height: 104px;
+    }
+
+    .hrc-active-card.state-ok {
+      background: var(--success-soft);
+      box-shadow: 0 0 0 5px rgba(27, 107, 82, 0.25);
+    }
+
+    .hrc-active-card.state-miss {
+      background: var(--warn-soft);
+      box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.28);
+    }
+
+    .hrc-controls-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .hrc-streak-pill {
+      min-height: 52px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      font-size: 0.94em;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .hrc-streak-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+    }
+
+    .hrc-streak-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      display: inline-block;
+    }
+
+    .hrc-streak-dot.filled {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .hrc-hint-btn {
+      min-height: 54px !important;
+      padding: 10px 20px !important;
+    }
+
+    .hrc-hint-banner {
+      width: 100%;
+      max-width: 680px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: #fef9c3;
+      border: 2px solid #d97706;
+      color: #713f12;
+      font-size: 0.96em;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* High Contrast overrides */
+    html[data-contrast="high"] .card-border-solid { border: 4px solid #000000; }
+    html[data-contrast="high"] .card-border-dashed { border: 4px dashed #000000; }
+    html[data-contrast="high"] .card-border-double { border: 7px double #000000; }
+    html[data-contrast="high"] .card-border-dotted { border: 5px dotted #000000; }
+
+    html[data-contrast="high"] .hrc-ref-card,
+    html[data-contrast="high"] .hrc-active-card,
+    html[data-contrast="high"] .hrc-demo-branch,
+    html[data-contrast="high"] .hrc-demo-card {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: none;
+    }
+
+    html[data-contrast="high"] .hrc-ref-card.feedback-ok,
+    html[data-contrast="high"] .hrc-active-card.state-ok {
+      background: #d7f2e8;
+      box-shadow: 0 0 0 4px #0b533d;
+    }
+
+    html[data-contrast="high"] .hrc-ref-card.feedback-miss,
+    html[data-contrast="high"] .hrc-active-card.state-miss {
+      background: #fde047;
+      box-shadow: 0 0 0 4px #000000;
+    }
+
+    html[data-contrast="high"] .hrc-hint-banner {
+      background: #fde047;
+      border-color: #000000;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .status-banner.shift {
+      background: #dcecf8;
+      border-color: #0b3b60;
+      color: #000000;
+    }
+
+    @media (max-width: 640px) {
+      .card-panel { padding: 14px 10px; }
+      .game-title { font-size: 24px; }
+
+      .hrc-demo-branches {
+        grid-template-columns: 1fr;
+      }
+
+      .hrc-demo-branch {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .hrc-ref-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .hrc-ref-card {
+        min-height: 104px;
+        padding: 10px 6px 8px;
+        gap: 6px;
+      }
+
+      .hrc-card-svg {
+        height: 64px;
+      }
+
+      .hrc-card-caption {
+        font-size: 0.72em;
+      }
+
+      .hrc-active-zone {
+        padding: 12px 10px 14px;
+      }
+
+      .hrc-active-card {
+        width: min(100%, 220px);
+        min-height: 118px;
+        padding: 10px 12px;
+      }
+
+      .hrc-active-card .hrc-card-svg {
+        height: 86px;
+      }
+
+      .hrc-streak-pill,
+      .hrc-hint-btn {
+        width: 100%;
+      }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">הכלל הנסתר</h1>
+        <span class="skill-badge">גמישות מחשבתית ופתרון בעיות</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">בראש הלוח מונחים 4 קלפי ייחוס קבועים, ובכל תור מופיע קלף חדש למטה. עליכם לגלות מהו הכלל הסודי שלפיו ממיינים כעת — וללחוץ על הקלף המתאים למעלה.</p>
+      <ul class="rules-list">
+        <li><span>התבוננו בקלף המופיע למטה ובדקו איזו תכונה משותפת לו ולאחד מ-4 הקלפים שלמעלה: <strong>צורה</strong>, <strong>צבע ומילוי</strong>, <strong>כמות</strong> או <strong>סוג מסגרת</strong> (ברמות המתקדמות).</span></li>
+        <li><span>לחצו על הקלף שלמעלה שלדעתכם מתאים לכלל הפעיל — תקבלו משוב מיידי שיעזור לכם להבין אם זו התכונה הנכונה.</span></li>
+        <li><span>לאחר רצף של התאמות נכונות, <strong>הכלל מתחלף</strong>! ברמות 1–4 תופיע הודעה ברורה כשהכלל משתנה, וברמות 5–10 תגלו את השינוי בעצמכם.</span></li>
+        <li><span><strong>בלי לחץ:</strong> אין שעון עצר, ואפשר ללחוץ בכל רגע על <strong>💡 רמז</strong> כדי לראות מהו הכלל הפעיל כעת.</span></li>
+      </ul>
+
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div class="hrc-demo-wrap">
+          <div class="hrc-demo-source-row">
+            <div id="demoSourceCard" class="hrc-demo-card card-border-solid" aria-hidden="true"></div>
+            <div class="hrc-demo-text">
+              <strong>הקלף שלמטה:</strong> 2 משולשים כחולים (מילוי נקודות).<br />
+              לאיזה קלף למעלה הוא שייך? זה תלוי בכלל הפעיל:
+            </div>
+          </div>
+          <div class="hrc-demo-branches">
+            <div class="hrc-demo-branch">
+              <div id="demoShapeMatch" class="hrc-demo-card card-border-solid" aria-hidden="true"></div>
+              <div class="hrc-demo-text">
+                <strong>✓ כשהכלל הוא צורה:</strong><br />
+                בוחרים בקלף עם <strong>משולש</strong> (גם אם הוא 1 אדום עם פסים).
+              </div>
+            </div>
+            <div class="hrc-demo-branch">
+              <div id="demoCountMatch" class="hrc-demo-card card-border-solid" aria-hidden="true"></div>
+              <div class="hrc-demo-text">
+                <strong>✓ כשהכלל הוא כמות:</strong><br />
+                בוחרים בקלף עם <strong>2 פריטים</strong> (כמו 2 כוכבים צהובים-כתומים).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+          <div class="hrc-stage">
+            <p class="hrc-section-label">4 קלפי הייחוס — לחצו על הקלף המתאים לפי הכלל הנסתר:</p>
+            <div id="refCardsGrid" class="hrc-ref-grid" role="group" aria-label="ארבעה קלפי ייחוס קבועים"></div>
+
+            <div class="hrc-active-zone">
+              <p id="activeCardPrompt" class="hrc-prompt">לאיזה קלף למעלה שייך הקלף הזה?</p>
+              <div id="activeCardBox" class="hrc-active-card card-border-solid" role="region" aria-labelledby="activeCardPrompt" aria-live="polite"></div>
+            </div>
+
+            <div class="hrc-controls-row">
+              <div id="streakPill" class="hrc-streak-pill" aria-live="polite"></div>
+              <button id="btnHint" class="btn btn-secondary hrc-hint-btn" type="button">💡 רמז</button>
+            </div>
+            <div id="hintBanner" class="hrc-hint-banner" role="note" aria-live="polite" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו קלף בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן תגובה ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = 'hidden-rule-cards';
+      const GAME_SKILLS = ['flexibility', 'problemSolving'];
+      const FEEDBACK_DELAY_MS = 650;
+
+      const REFERENCE_CARDS = [
+        { index: 0, count: 1, shape: 'circle',   color: 'red',   border: 'solid' },
+        { index: 1, count: 2, shape: 'triangle', color: 'blue',  border: 'dashed' },
+        { index: 2, count: 3, shape: 'square',   color: 'green', border: 'double' },
+        { index: 3, count: 4, shape: 'star',     color: 'amber', border: 'dotted' }
+      ];
+
+      const SHAPE_META = {
+        circle:   { he: 'עיגול' },
+        triangle: { he: 'משולש' },
+        square:   { he: 'ריבוע' },
+        star:     { he: 'כוכב' }
+      };
+
+      const COLOR_META = {
+        red:   { he: 'אדום',       patternDesc: 'פסים',   stroke: '#7f1d1d', fill: '#c81e1e', bg: '#fee2e2' },
+        blue:  { he: 'כחול',       patternDesc: 'נקודות', stroke: '#1e3a8a', fill: '#1d4ed8', bg: '#dbeafe' },
+        green: { he: 'ירוק',       patternDesc: 'רשת',    stroke: '#14532d', fill: '#15803d', bg: '#dcfce7' },
+        amber: { he: 'צהוב-כתום',  patternDesc: 'מלא',    stroke: '#78350f', fill: '#f59e0b', bg: '#f59e0b' }
+      };
+
+      const BORDER_META = {
+        solid:  { he: 'מסגרת רגילה',    shortHe: 'רגילה' },
+        dashed: { he: 'מסגרת מקווקוות', shortHe: 'מקווקוות' },
+        double: { he: 'מסגרת כפולה',    shortHe: 'כפולה' },
+        dotted: { he: 'מסגרת מנוקדת',   shortHe: 'מנוקדת' }
+      };
+
+      const RULE_META = {
+        shape:  { he: 'צורה',         hint: 'צורה (עיגול / משולש / ריבוע / כוכב)' },
+        color:  { he: 'צבע ומילוי',   hint: 'צבע ומילוי (אדום-פסים / כחול-נקודות / ירוק-רשת / צהוב-כתום-מלא)' },
+        count:  { he: 'כמות',         hint: 'כמות (1 / 2 / 3 / 4)' },
+        border: { he: 'מסגרת',        hint: 'מסגרת (רגילה / מקווקוות / כפולה / מנוקדת)' }
+      };
+
+      const LEVEL_CONFIGS = {
+        1:  { level: 1,  availableRules: ['shape', 'count'],                    announcedShifts: true,  streakToShift: 4, totalTrials: 12, label: 'רמה 1 — 2 תכונות (צורה וכמות), מעברי כלל מוכרזים, רצף 4, 12 קלפים' },
+        2:  { level: 2,  availableRules: ['shape', 'count'],                    announcedShifts: true,  streakToShift: 4, totalTrials: 14, label: 'רמה 2 — 2 תכונות (צורה וכמות), מעברי כלל מוכרזים, רצף 4, 14 קלפים' },
+        3:  { level: 3,  availableRules: ['shape', 'color', 'count'],           announcedShifts: true,  streakToShift: 4, totalTrials: 16, label: 'רמה 3 — 3 תכונות (צורה, צבע ומילוי, כמות), מעברים מוכרזים, רצף 4, 16 קלפים' },
+        4:  { level: 4,  availableRules: ['shape', 'color', 'count'],           announcedShifts: true,  streakToShift: 4, totalTrials: 16, label: 'רמה 4 — 3 תכונות (צורה, צבע ומילוי, כמות), מעברים מוכרזים, רצף 4, 16 קלפים' },
+        5:  { level: 5,  availableRules: ['shape', 'color', 'count'],           announcedShifts: false, streakToShift: 4, totalTrials: 18, label: 'רמה 5 — 3 תכונות, הכלל מתחלף בשקט, רצף 4, 18 קלפים' },
+        6:  { level: 6,  availableRules: ['shape', 'color', 'count'],           announcedShifts: false, streakToShift: 4, totalTrials: 20, label: 'רמה 6 — 3 תכונות, הכלל מתחלף בשקט, רצף 4, 20 קלפים' },
+        7:  { level: 7,  availableRules: ['shape', 'color', 'count'],           announcedShifts: false, streakToShift: 5, totalTrials: 20, label: 'רמה 7 — 3 תכונות, הכלל מתחלף בשקט, רצף 5, 20 קלפים' },
+        8:  { level: 8,  availableRules: ['shape', 'color', 'count', 'border'], announcedShifts: false, streakToShift: 5, totalTrials: 20, label: 'רמה 8 — 4 תכונות (+ מסגרת), מעברים שקטים, רצף 5, 20 קלפים' },
+        9:  { level: 9,  availableRules: ['shape', 'color', 'count', 'border'], announcedShifts: false, streakToShift: 5, totalTrials: 22, label: 'רמה 9 — 4 תכונות (+ מסגרת), מעברים שקטים, רצף 5, 22 קלפים' },
+        10: { level: 10, availableRules: ['shape', 'color', 'count', 'border'], announcedShifts: false, streakToShift: 5, totalTrials: 24, label: 'רמה 10 — 4 תכונות (+ מסגרת), מעברים שקטים, רצף 5, 24 קלפים' }
+      };
+
+      const ALL_ATTRS = ['shape', 'color', 'count', 'border'];
+      let svgPatternUid = 0;
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      function buildPatternDef(patId, colorKey) {
+        const meta = COLOR_META[colorKey];
+        if (colorKey === 'red') {
+          return (
+            '<pattern id="' + patId + '" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+              '<rect width="10" height="10" fill="' + meta.bg + '" />' +
+              '<line x1="0" y1="0" x2="0" y2="10" stroke="' + meta.fill + '" stroke-width="5" />' +
+            '</pattern>'
+          );
+        }
+        if (colorKey === 'blue') {
+          return (
+            '<pattern id="' + patId + '" width="12" height="12" patternUnits="userSpaceOnUse">' +
+              '<rect width="12" height="12" fill="' + meta.bg + '" />' +
+              '<circle cx="6" cy="6" r="3.4" fill="' + meta.fill + '" />' +
+            '</pattern>'
+          );
+        }
+        if (colorKey === 'green') {
+          return (
+            '<pattern id="' + patId + '" width="10" height="10" patternUnits="userSpaceOnUse">' +
+              '<rect width="10" height="10" fill="' + meta.bg + '" />' +
+              '<path d="M 10 0 L 0 0 0 10" fill="none" stroke="' + meta.fill + '" stroke-width="2.6" />' +
+            '</pattern>'
+          );
+        }
+        return (
+          '<pattern id="' + patId + '" width="10" height="10" patternUnits="userSpaceOnUse">' +
+            '<rect width="10" height="10" fill="' + meta.fill + '" />' +
+          '</pattern>'
+        );
+      }
+
+      function buildShapeMarkup(shapeKey, cx, cy, r, patId, strokeColor) {
+        const fillAttr = 'url(#' + patId + ')';
+        const common = 'fill="' + fillAttr + '" stroke="' + strokeColor + '" stroke-width="3" stroke-linejoin="round"';
+        if (shapeKey === 'circle') {
+          return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" ' + common + ' />';
+        }
+        if (shapeKey === 'triangle') {
+          const topY = (cy - r).toFixed(1);
+          const botY = (cy + r * 0.85).toFixed(1);
+          const leftX = (cx - r * 0.96).toFixed(1);
+          const rightX = (cx + r * 0.96).toFixed(1);
+          return '<polygon points="' + cx + ',' + topY + ' ' + leftX + ',' + botY + ' ' + rightX + ',' + botY + '" ' + common + ' />';
+        }
+        if (shapeKey === 'square') {
+          const side = +(r * 1.72).toFixed(1);
+          const x = +(cx - side / 2).toFixed(1);
+          const y = +(cy - side / 2).toFixed(1);
+          return '<rect x="' + x + '" y="' + y + '" width="' + side + '" height="' + side + '" rx="4" ' + common + ' />';
+        }
+        // 5-point star
+        const outerR = r * 1.08;
+        const innerR = r * 0.48;
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const angle = (-90 + i * 36) * Math.PI / 180;
+          const rad = i % 2 === 0 ? outerR : innerR;
+          pts.push((cx + rad * Math.cos(angle)).toFixed(1) + ',' + (cy + rad * Math.sin(angle)).toFixed(1));
+        }
+        return '<polygon points="' + pts.join(' ') + '" ' + common + ' />';
+      }
+
+      function buildCardSvg(card) {
+        svgPatternUid += 1;
+        const patId = 'hrcPat_' + svgPatternUid + '_' + card.color;
+        const colorMeta = COLOR_META[card.color] || COLOR_META.red;
+        const count = card.count;
+        let coords = [];
+        let radius = 22;
+
+        if (count === 1) {
+          coords = [[80, 55]];
+          radius = 30;
+        } else if (count === 2) {
+          coords = [[48, 55], [112, 55]];
+          radius = 23;
+        } else if (count === 3) {
+          coords = [[80, 31], [46, 81], [114, 81]];
+          radius = 19;
+        } else {
+          coords = [[48, 31], [112, 31], [48, 81], [112, 81]];
+          radius = 18;
+        }
+
+        const shapesSvg = coords
+          .map(([cx, cy]) => buildShapeMarkup(card.shape, cx, cy, radius, patId, colorMeta.stroke))
+          .join('');
+
+        return (
+          '<svg class="hrc-card-svg" viewBox="0 0 160 110" aria-hidden="true">' +
+            '<defs>' + buildPatternDef(patId, card.color) + '</defs>' +
+            shapesSvg +
+          '</svg>'
+        );
+      }
+
+      function describeCardHe(card, includeBorder) {
+        const parts = [
+          card.count + ' ' + SHAPE_META[card.shape].he,
+          COLOR_META[card.color].he + ' (' + COLOR_META[card.color].patternDesc + ')'
+        ];
+        if (includeBorder) {
+          parts.push(BORDER_META[card.border].he);
+        }
+        return parts.join(' • ');
+      }
+
+      function buildRefCaption(card, includeBorder) {
+        const base = card.count + ' • ' + COLOR_META[card.color].he + ' • ' + SHAPE_META[card.shape].he;
+        return includeBorder ? (base + ' • ' + BORDER_META[card.border].shortHe) : base;
+      }
+
+      /**
+       * Generate a stimulus card whose `activeRule` matches one reference card uniquely,
+       * while every other attribute points to a different reference card so discovery is unambiguous.
+       */
+      function generateStimulusCard(activeRule, availableRules, prevCard) {
+        const candidateTargets = [0, 1, 2, 3];
+        const prevTargetIdx = prevCard
+          ? REFERENCE_CARDS.findIndex((r) => r[activeRule] === prevCard[activeRule])
+          : -1;
+        const preferredTargets = candidateTargets.filter((idx) => idx !== prevTargetIdx);
+        const targetPool = preferredTargets.length > 0 ? preferredTargets : candidateTargets;
+        const targetIdx = targetPool[Math.floor(Math.random() * targetPool.length)];
+
+        const otherPool = shuffleArray(candidateTargets.filter((idx) => idx !== targetIdx));
+        const otherAttrs = ALL_ATTRS.filter((a) => a !== activeRule);
+
+        const attrSourceIndex = {};
+        attrSourceIndex[activeRule] = targetIdx;
+        for (let i = 0; i < otherAttrs.length; i++) {
+          const attr = otherAttrs[i];
+          if (attr === 'border' && !availableRules.includes('border')) {
+            // Keep border neutral on levels where border is not an active attribute
+            attrSourceIndex[attr] = 0;
+          } else {
+            attrSourceIndex[attr] = otherPool[i % otherPool.length];
+          }
+        }
+
+        // If border is inactive and targetIdx happens to be 0, shift border to 1 so even inactive border doesn't match targetIdx
+        if (!availableRules.includes('border') && targetIdx === 0) {
+          attrSourceIndex.border = 1;
+        }
+
+        return {
+          count:  REFERENCE_CARDS[attrSourceIndex.count].count,
+          shape:  REFERENCE_CARDS[attrSourceIndex.shape].shape,
+          color:  REFERENCE_CARDS[attrSourceIndex.color].color,
+          border: REFERENCE_CARDS[attrSourceIndex.border].border
+        };
+      }
+
+      function renderDemoCards() {
+        const demoSource = document.getElementById('demoSourceCard');
+        const demoShape = document.getElementById('demoShapeMatch');
+        const demoCount = document.getElementById('demoCountMatch');
+        if (demoSource) demoSource.innerHTML = buildCardSvg({ count: 2, shape: 'triangle', color: 'blue', border: 'solid' });
+        if (demoShape)  demoShape.innerHTML  = buildCardSvg({ count: 1, shape: 'triangle', color: 'red', border: 'solid' });
+        if (demoCount)  demoCount.innerHTML  = buildCardSvg({ count: 2, shape: 'star', color: 'amber', border: 'solid' });
+      }
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const refCardsGridEl = document.getElementById('refCardsGrid');
+      const activeCardBoxEl = document.getElementById('activeCardBox');
+      const streakPillEl = document.getElementById('streakPill');
+      const btnHintEl = document.getElementById('btnHint');
+      const hintBannerEl = document.getElementById('hintBanner');
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach((s) => s.classList.toggle('active', s === el));
+      }
+
+      function formatReactionSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+        renderDemoCards();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatReactionSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatReactionSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! גמישות מחשבתית חדה וזיהוי כללים מדויק להפליא.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון מצוין ונעים! הצלחתם להסתגל לשינויי הכללים בקצב רגוע.';
+        } else {
+          dom.resultsPraise.textContent = 'כל הכבוד על ההתמדה! בכל משחק מתנסים עוד קצת והרמה מותאמת עבורכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול נוח ומדויק.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        activeRule: 'shape',
+        availableRules: ['shape', 'count'],
+        referenceCards: REFERENCE_CARDS,
+        currentCard: null,
+        trialIndex: 0,
+        totalTrials: 12,
+        streak: 0,
+        streakToShift: 4,
+        shiftsCompleted: 0,
+        hintsUsed: 0,
+
+        correctCount: 0,
+        attemptsCount: 0,
+        score: 0,
+        reactionTimes: [],
+        solved: false,
+        isPaused: false,
+
+        isTransitioning: false,
+        lastPickedRefIndex: -1,
+        lastOutcome: null,
+        hintShownForTrial: false,
+        announcedShiftPending: false,
+        trialStartAt: 0,
+        pausedAt: 0,
+        transitionTimerId: null,
+        transitionEndsAt: 0,
+        transitionRemainingMs: 0,
+
+        clearTimers() {
+          if (this.transitionTimerId) {
+            clearTimeout(this.transitionTimerId);
+            this.transitionTimerId = null;
+          }
+          this.transitionEndsAt = 0;
+          this.transitionRemainingMs = 0;
+        },
+
+        cleanup() {
+          this.clearTimers();
+          this.isTransitioning = false;
+        },
+
+        getMatchingRefIndex() {
+          if (!this.currentCard) return -1;
+          return this.referenceCards.findIndex((ref) => ref[this.activeRule] === this.currentCard[this.activeRule]);
+        },
+
+        pickNextRule(currentRule) {
+          const others = this.availableRules.filter((r) => r !== currentRule);
+          if (others.length === 0) return currentRule;
+          return others[Math.floor(Math.random() * others.length)];
+        },
+
+        init(level) {
+          this.clearTimers();
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.availableRules = this.config.availableRules.slice();
+          this.activeRule = this.availableRules[0];
+          this.streakToShift = this.config.streakToShift;
+          this.totalTrials = this.config.totalTrials;
+          this.trialIndex = 0;
+          this.streak = 0;
+          this.shiftsCompleted = 0;
+          this.hintsUsed = 0;
+          this.correctCount = 0;
+          this.attemptsCount = 0;
+          this.score = 0;
+          this.reactionTimes = [];
+          this.solved = false;
+          this.isPaused = false;
+          this.isTransitioning = false;
+          this.lastPickedRefIndex = -1;
+          this.lastOutcome = null;
+          this.hintShownForTrial = false;
+          this.announcedShiftPending = false;
+          this.pausedAt = 0;
+
+          this.currentCard = generateStimulusCard(this.activeRule, this.availableRules, null);
+          this.trialStartAt = performance.now();
+          setStatus('גלו את הכלל הנסתר: בחרו למעלה את הקלף המתאים לקלף שלמטה.');
+          this.render();
+        },
+
+        start() {
+          this.trialStartAt = performance.now();
+          this.render();
+        },
+
+        scheduleNextTrial(delayMs) {
+          this.clearTimers();
+          this.isTransitioning = true;
+          this.transitionRemainingMs = delayMs;
+          this.transitionEndsAt = performance.now() + delayMs;
+          this.transitionTimerId = setTimeout(() => {
+            this.transitionTimerId = null;
+            this.transitionRemainingMs = 0;
+            this.transitionEndsAt = 0;
+            if (this.isPaused || this.solved) return;
+            this.advanceTrial();
+          }, delayMs);
+        },
+
+        advanceTrial() {
+          this.isTransitioning = false;
+          this.lastPickedRefIndex = -1;
+          this.lastOutcome = null;
+          this.hintShownForTrial = false;
+          this.trialIndex += 1;
+
+          if (this.trialIndex >= this.totalTrials) {
+            this.finishSession();
+            return;
+          }
+
+          this.currentCard = generateStimulusCard(this.activeRule, this.availableRules, this.currentCard);
+          this.trialStartAt = performance.now();
+
+          if (this.announcedShiftPending) {
+            this.announcedShiftPending = false;
+            setStatus('🔄 שימו לב! הכלל התחלף — גלו את הכלל החדש', 'shift');
+          } else {
+            setStatus('בחרו את הקלף שלמעלה שמתאים לכלל הפעיל כרגע.');
+          }
+          this.render();
+        },
+
+        pause() {
+          if (this.isPaused || this.solved) return;
+          this.isPaused = true;
+          this.pausedAt = performance.now();
+          if (this.transitionTimerId) {
+            this.transitionRemainingMs = Math.max(80, this.transitionEndsAt - this.pausedAt);
+            clearTimeout(this.transitionTimerId);
+            this.transitionTimerId = null;
+          }
+          this.render();
+        },
+
+        resume() {
+          if (!this.isPaused) return;
+          this.isPaused = false;
+          const now = performance.now();
+          if (this.trialStartAt > 0 && this.pausedAt > 0) {
+            this.trialStartAt += Math.max(0, now - this.pausedAt);
+          }
+          this.pausedAt = 0;
+          if (!this.solved && this.isTransitioning && this.transitionRemainingMs > 0) {
+            this.scheduleNextTrial(this.transitionRemainingMs);
+          }
+          this.render();
+        },
+
+        buildMismatchMessage(pickedCard) {
+          const matchedActiveAttrs = this.availableRules.filter(
+            (attr) => attr !== this.activeRule && pickedCard[attr] === this.currentCard[attr]
+          );
+          const otherSuggestions = this.availableRules
+            .filter((attr) => !matchedActiveAttrs.includes(attr))
+            .map((attr) => RULE_META[attr].he);
+
+          if (matchedActiveAttrs.length > 0) {
+            const chosenRuleHe = RULE_META[matchedActiveAttrs[0]].he;
+            const suggestionText = otherSuggestions.length > 0
+              ? otherSuggestions.join(' או ')
+              : 'תכונה אחרת';
+            return 'לא לפי התכונה הזו (בחרתם התאמה לפי ' + chosenRuleHe + ') — נסו תכונה אחרת כמו ' + suggestionText + '.';
+          }
+          const availableList = this.availableRules.map((attr) => RULE_META[attr].he).join(', ');
+          return 'הקלף שבחרתם אינו מתאים לפי הכלל הפעיל — בדקו התאמה לפי ' + availableList + '.';
+        },
+
+        onInput(event) {
+          if (this.isPaused || this.solved) return;
+
+          if (event && event.type === 'hint') {
+            if (this.isTransitioning) return;
+            if (!this.hintShownForTrial) {
+              this.hintsUsed += 1;
+              this.hintShownForTrial = true;
+            }
+            this.render();
+            return;
+          }
+
+          if (this.isTransitioning) return;
+
+          let refIndex = -1;
+          if (typeof event === 'number') {
+            refIndex = event;
+          } else if (event && event.type === 'choose') {
+            refIndex = Number(event.refIndex);
+          } else if (event && typeof event.refIndex !== 'undefined') {
+            refIndex = Number(event.refIndex);
+          }
+
+          if (!Number.isInteger(refIndex) || refIndex < 0 || refIndex >= this.referenceCards.length) return;
+
+          const rt = Math.max(150, performance.now() - (this.trialStartAt || performance.now()));
+          this.reactionTimes.push(rt);
+          this.attemptsCount += 1;
+          this.lastPickedRefIndex = refIndex;
+
+          const matchingIdx = this.getMatchingRefIndex();
+          const isMatch = refIndex === matchingIdx;
+
+          if (isMatch) {
+            this.correctCount += 1;
+            this.streak += 1;
+            this.lastOutcome = 'ok';
+
+            let points = 100 + this.level * 15 + this.streak * 10;
+            let shiftedNow = false;
+
+            if (this.streak >= this.streakToShift) {
+              this.shiftsCompleted += 1;
+              this.streak = 0;
+              this.activeRule = this.pickNextRule(this.activeRule);
+              points += 120;
+              shiftedNow = true;
+              if (this.config.announcedShifts && this.trialIndex + 1 < this.totalTrials) {
+                this.announcedShiftPending = true;
+              }
+            }
+
+            this.score += points;
+
+            if (shiftedNow && this.config.announcedShifts && this.trialIndex + 1 < this.totalTrials) {
+              setStatus('✓ מצוין! השלמתם רצף של ' + this.streakToShift + ' — שימו לב, הכלל מתחלף עכשיו!', 'shift');
+            } else {
+              setStatus('✓ כל הכבוד! התאמה מדויקת! רצף הצלחות: ' + this.streak + ' / ' + this.streakToShift, 'ok');
+            }
+          } else {
+            this.streak = 0;
+            this.lastOutcome = 'miss';
+            const pickedCard = this.referenceCards[refIndex];
+            setStatus(this.buildMismatchMessage(pickedCard), 'warn');
+          }
+
+          this.render();
+          this.scheduleNextTrial(FEEDBACK_DELAY_MS);
+        },
+
+        finishSession() {
+          if (this.solved) return;
+          this.solved = true;
+          this.isTransitioning = false;
+          this.clearTimers();
+          setStatus('✓ כל הכבוד! סיימתם את כל ' + this.totalTrials + ' הקלפים.', 'ok');
+          this.render();
+          const extraNote = 'מעברי כלל שהושלמו: ' + this.shiftsCompleted + ' • רמזים שנוצלו: ' + this.hintsUsed;
+          completeSession(this, extraNote);
+        },
+
+        getResult() {
+          const accuracy = this.attemptsCount > 0
+            ? Math.round((this.correctCount / this.attemptsCount) * 100)
+            : 0;
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const adjustedScore = Math.max(0, this.score - this.hintsUsed * 20);
+          return {
+            accuracy,
+            avgReactionMs,
+            score: adjustedScore,
+            levelDelta: computeLevelDelta(accuracy, this.level)
+          };
+        },
+
+        render() {
+          const displayTrial = Math.min(this.trialIndex + 1, this.totalTrials);
+          const includeBorderText = this.availableRules.includes('border');
+
+          setHud([
+            'רמה: ' + this.level,
+            'קלף: ' + displayTrial + ' / ' + this.totalTrials,
+            'רצף: ' + this.streak + ' / ' + this.streakToShift,
+            'מעברי כלל: ' + this.shiftsCompleted,
+            'ניקוד: ' + Math.max(0, this.score - this.hintsUsed * 20)
+          ]);
+
+          // Render 4 Fixed Reference Cards
+          refCardsGridEl.innerHTML = '';
+          const canChoose = !this.isPaused && !this.solved && !this.isTransitioning;
+
+          for (let i = 0; i < this.referenceCards.length; i++) {
+            const card = this.referenceCards[i];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.refIndex = String(i);
+            btn.disabled = !canChoose;
+
+            let cls = 'hrc-ref-card card-border-' + card.border;
+            let badgeText = String(i + 1);
+
+            if (this.lastPickedRefIndex === i) {
+              if (this.lastOutcome === 'ok') {
+                cls += ' feedback-ok';
+                badgeText = '✓';
+              } else if (this.lastOutcome === 'miss') {
+                cls += ' feedback-miss';
+                badgeText = '✕';
+              }
+            }
+
+            btn.className = cls;
+            btn.setAttribute(
+              'aria-label',
+              'קלף ייחוס ' + (i + 1) + ': ' + describeCardHe(card, true)
+            );
+            btn.innerHTML =
+              '<span class="hrc-ref-badge" aria-hidden="true">' + badgeText + '</span>' +
+              buildCardSvg(card) +
+              '<span class="hrc-card-caption">' + buildRefCaption(card, includeBorderText) + '</span>';
+
+            btn.addEventListener('click', () => this.onInput({ type: 'choose', refIndex: i }));
+            refCardsGridEl.appendChild(btn);
+          }
+
+          // Render Active Incoming Card
+          if (this.currentCard) {
+            let activeCls = 'hrc-active-card card-border-' + this.currentCard.border;
+            if (this.lastOutcome === 'ok') activeCls += ' state-ok';
+            else if (this.lastOutcome === 'miss') activeCls += ' state-miss';
+
+            activeCardBoxEl.className = activeCls;
+            activeCardBoxEl.setAttribute(
+              'aria-label',
+              'קלף למיון: ' + describeCardHe(this.currentCard, includeBorderText)
+            );
+            activeCardBoxEl.innerHTML = buildCardSvg(this.currentCard);
+          }
+
+          // Render Streak Pill with visual dots
+          let dotsHtml = '<span class="hrc-streak-dots" aria-hidden="true">';
+          for (let d = 0; d < this.streakToShift; d++) {
+            dotsHtml += '<span class="hrc-streak-dot' + (d < this.streak ? ' filled' : '') + '"></span>';
+          }
+          dotsHtml += '</span>';
+          streakPillEl.innerHTML = '<span>רצף הצלחות: ' + this.streak + ' / ' + this.streakToShift + '</span>' + dotsHtml;
+
+          // Hint Button & Hint Banner
+          btnHintEl.disabled = !canChoose;
+          if (this.hintShownForTrial) {
+            hintBannerEl.style.display = 'block';
+            hintBannerEl.textContent = '💡 רמז: הכלל הפעיל כרגע הוא לפי ' + RULE_META[this.activeRule].hint;
+          } else {
+            hintBannerEl.style.display = 'none';
+            hintBannerEl.textContent = '';
+          }
+        }
+      };
+
+      btnHintEl.addEventListener('click', () => game.onInput({ type: 'hint' }));
+
+      document.addEventListener('keydown', (e) => {
+        if (!dom.screenPlay.classList.contains('active') || game.isPaused || game.solved || game.isTransitioning) return;
+        if (/^[1-4]$/.test(e.key)) {
+          e.preventDefault();
+          game.onInput({ type: 'choose', refIndex: Number(e.key) - 1 });
+        }
+      });
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        if (typeof game.pause === 'function') game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        if (typeof game.resume === 'function') game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        if (typeof game.cleanup === 'function') game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>
