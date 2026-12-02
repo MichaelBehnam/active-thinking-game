@@ -256,14 +256,24 @@ test.describe('Word Connections (קבוצות מילים) — games/word-connect
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page);
 
-    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText('56');
-    await expect(page.locator('.filter-btn[data-filter="problemSolving"]')).toContainText('10');
+    const counts = await page.evaluate(() => {
+      const cat = (window as unknown as { ActiveThinkingCatalog?: Array<{ cat: string }> }).ActiveThinkingCatalog || [];
+      return {
+        total: cat.length,
+        problemSolving: cat.filter((g) => g.cat === 'problemSolving').length
+      };
+    });
+    expect(counts.total).toBeGreaterThanOrEqual(56);
+    expect(counts.problemSolving).toBeGreaterThanOrEqual(10);
+    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText(String(counts.total));
+    await expect(page.locator('.filter-btn[data-filter="problemSolving"]')).toContainText(String(counts.problemSolving));
     await page.locator('.filter-btn[data-filter="problemSolving"]').click();
     await page.locator('#searchInput').fill('קבוצות מילים');
 
     const card = page.locator('.game-card', { hasText: 'קבוצות מילים' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('#56');
+    await expect(card.locator('.new-tag')).toContainText('חדש');
 
     await card.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/word-connections\.html$/);

@@ -303,14 +303,24 @@ test.describe('Rummikub — games/rummikub.html', () => {
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page);
 
-    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText('58');
-    await expect(page.locator('.filter-btn[data-filter="bonus"]')).toContainText('18');
+    const counts = await page.evaluate(() => {
+      const cat = (window as unknown as { ActiveThinkingCatalog?: Array<{ cat: string }> }).ActiveThinkingCatalog || [];
+      return {
+        total: cat.length,
+        bonus: cat.filter((g) => g.cat === 'bonus').length
+      };
+    });
+    expect(counts.total).toBeGreaterThanOrEqual(58);
+    expect(counts.bonus).toBeGreaterThanOrEqual(18);
+    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText(String(counts.total));
+    await expect(page.locator('.filter-btn[data-filter="bonus"]')).toContainText(String(counts.bonus));
     await page.locator('.filter-btn[data-filter="bonus"]').click();
     await page.locator('#searchInput').fill('רמיקוב');
 
     const card = page.locator('.game-card', { hasText: 'רמיקוב' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('#58');
+    await expect(card.locator('.new-tag')).toContainText('חדש');
 
     await card.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/rummikub\.html$/);

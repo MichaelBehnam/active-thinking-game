@@ -209,13 +209,24 @@ test.describe('UFOV Focus (מבט רחב) — games/ufov-focus.html', () => {
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page);
 
-    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText('54');
+    const counts = await page.evaluate(() => {
+      const cat = (window as unknown as { ActiveThinkingCatalog?: Array<{ cat: string }> }).ActiveThinkingCatalog || [];
+      return {
+        total: cat.length,
+        speed: cat.filter((g) => g.cat === 'speed').length
+      };
+    });
+    expect(counts.total).toBeGreaterThanOrEqual(54);
+    expect(counts.speed).toBeGreaterThanOrEqual(4);
+    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText(String(counts.total));
+    await expect(page.locator('.filter-btn[data-filter="speed"]')).toContainText(String(counts.speed));
     await page.locator('.filter-btn[data-filter="speed"]').click();
     await page.locator('#searchInput').fill('מבט רחב');
 
     const ufovCard = page.locator('.game-card', { hasText: 'מבט רחב' });
     await expect(ufovCard).toBeVisible();
     await expect(ufovCard).toContainText('#54');
+    await expect(ufovCard.locator('.new-tag')).toContainText('חדש');
 
     await ufovCard.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/ufov-focus\.html$/);

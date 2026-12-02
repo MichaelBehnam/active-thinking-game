@@ -317,14 +317,24 @@ test.describe('Tower of London (מגדלי התכנון) — games/tower-of-lond
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page);
 
-    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText('57');
-    await expect(page.locator('.filter-btn[data-filter="problemSolving"]')).toContainText('11');
+    const counts = await page.evaluate(() => {
+      const cat = (window as unknown as { ActiveThinkingCatalog?: Array<{ cat: string }> }).ActiveThinkingCatalog || [];
+      return {
+        total: cat.length,
+        problemSolving: cat.filter((g) => g.cat === 'problemSolving').length
+      };
+    });
+    expect(counts.total).toBeGreaterThanOrEqual(57);
+    expect(counts.problemSolving).toBeGreaterThanOrEqual(11);
+    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText(String(counts.total));
+    await expect(page.locator('.filter-btn[data-filter="problemSolving"]')).toContainText(String(counts.problemSolving));
     await page.locator('.filter-btn[data-filter="problemSolving"]').click();
     await page.locator('#searchInput').fill('מגדלי התכנון');
 
     const card = page.locator('.game-card', { hasText: 'מגדלי התכנון' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('#57');
+    await expect(card.locator('.new-tag')).toContainText('חדש');
 
     await card.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/tower-of-london\.html$/);

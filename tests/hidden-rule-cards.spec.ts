@@ -211,14 +211,24 @@ test.describe('Hidden Rule Cards (הכלל הנסתר) — games/hidden-rule-car
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await assertNoHorizontalOverflow(page);
 
-    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText('55');
-    await expect(page.locator('.filter-btn[data-filter="flexibility"]')).toContainText('3');
+    const counts = await page.evaluate(() => {
+      const cat = (window as unknown as { ActiveThinkingCatalog?: Array<{ cat: string }> }).ActiveThinkingCatalog || [];
+      return {
+        total: cat.length,
+        flexibility: cat.filter((g) => g.cat === 'flexibility').length
+      };
+    });
+    expect(counts.total).toBeGreaterThanOrEqual(55);
+    expect(counts.flexibility).toBeGreaterThanOrEqual(3);
+    await expect(page.locator('.filter-btn[data-filter="all"]')).toContainText(String(counts.total));
+    await expect(page.locator('.filter-btn[data-filter="flexibility"]')).toContainText(String(counts.flexibility));
     await page.locator('.filter-btn[data-filter="flexibility"]').click();
     await page.locator('#searchInput').fill('הכלל הנסתר');
 
     const card = page.locator('.game-card', { hasText: 'הכלל הנסתר' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('#55');
+    await expect(card.locator('.new-tag')).toContainText('חדש');
 
     await card.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/hidden-rule-cards\.html$/);
