@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>רמיקוב — אימון חשיבה אקטיבית</title>
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --danger: #a61b2b;
+      --danger-soft: #fde8ea;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --rk-red: #b91c1c;
+      --rk-blue: #1d4ed8;
+      --rk-orange: #b45309;
+      --rk-black: #111827;
+      --rk-joker: #5b2e91;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .rk-demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .rk-demo-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .rk-demo-label {
+      font-weight: 800;
+      font-size: 0.92em;
+      color: var(--ink);
+    }
+
+    .rk-demo-tiles {
+      direction: ltr;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      overflow-wrap: break-word;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 300px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.98);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 22px; max-width: 520px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .result-box-label { font-size: 19px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid #93c5fd;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+
+    .history-section { margin-top: 22px; padding-top: 18px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 12px; font-size: 22px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 19px; background: #ffffff; }
+    .history-table th, .history-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: center; }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* ---------------- Rummikub Layout & Tactile Tiles ---------------- */
+    .rk-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .rk-opponent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .rk-info-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .rk-pill.is-ok {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #0b533d;
+    }
+
+    .rk-pill.is-warn {
+      background: var(--warn-soft);
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    .rk-pill.is-turn {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Table Surface */
+    .rk-table-panel {
+      background: linear-gradient(180deg, #f5efe2 0%, #ede3cf 100%);
+      border: 2.5px solid #bfa988;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 175px;
+      min-width: 0;
+    }
+
+    .rk-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rk-section-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .rk-section-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .rk-table-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .rk-table-empty {
+      width: 100%;
+      padding: 26px 16px;
+      text-align: center;
+      border: 2px dashed #b49f7d;
+      border-radius: 12px;
+      background: rgba(255, 253, 249, 0.72);
+      color: var(--ink-muted);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .rk-set-card {
+      background: var(--surface);
+      border: 2.5px solid #a89984;
+      border-radius: 14px;
+      padding: 10px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      box-shadow: 0 3px 0 rgba(90, 75, 56, 0.12);
+    }
+
+    .rk-set-card.is-incomplete {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .rk-set-card.is-hint-target {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(27, 107, 82, 0.25);
+      background: #f0fdf4;
+    }
+
+    .rk-set-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rk-set-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--success-soft);
+      color: #0b533d;
+      border: 1.5px solid #86c7b1;
+    }
+
+    .rk-set-badge.is-invalid {
+      background: var(--warn-soft);
+      color: #78350f;
+      border-color: #d97706;
+    }
+
+    .rk-add-btn {
+      min-height: 48px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .rk-add-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .rk-add-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: #94a3b8;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+    }
+
+    .rk-set-tiles {
+      direction: ltr;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      max-width: 100%;
+    }
+
+    /* Staging Tray */
+    .rk-staging-panel {
+      display: none;
+      background: var(--warn-soft);
+      border: 2.5px solid #d97706;
+      border-radius: 14px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rk-staging-panel.active {
+      display: flex;
+    }
+
+    .rk-staging-tiles {
+      direction: ltr;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Player Rack */
+    .rk-rack-panel {
+      background: linear-gradient(180deg, #f3e8d2 0%, #e7d7b9 100%);
+      border: 3px solid #9c8259;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rk-rack-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rk-sort-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rk-sort-btn {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 2px solid #64748b;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .rk-sort-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .rk-rack-tiles {
+      direction: ltr;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 76px;
+      padding: 8px;
+      background: rgba(255, 253, 249, 0.72);
+      border: 2px solid #c9b593;
+      border-radius: 12px;
+      width: 100%;
+    }
+
+    /* Tactile Rummikub Tile */
+    .rk-tile {
+      position: relative;
+      min-width: 56px;
+      min-height: 70px;
+      width: 56px;
+      height: 70px;
+      padding: 4px 2px;
+      border-radius: 11px;
+      border: 2.5px solid #8c7a60;
+      background: linear-gradient(180deg, #ffffff 0%, #f8f2e4 100%);
+      box-shadow: 0 4px 0 #b8a68a, 0 2px 6px rgba(31, 26, 20, 0.14);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      flex: 0 0 auto;
+    }
+
+    .rk-tile.rk-table-tile {
+      min-width: 54px;
+      min-height: 68px;
+      width: 54px;
+      height: 68px;
+    }
+
+    .rk-tile.rk-demo-tile {
+      min-width: 52px;
+      min-height: 64px;
+      width: 52px;
+      height: 64px;
+      cursor: default;
+    }
+
+    .rk-tile:hover:not(:disabled):not(.rk-demo-tile) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .rk-tile:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .rk-tile-num {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .rk-tile-suit {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .rk-tile.color-red { color: var(--rk-red); }
+    .rk-tile.color-red .rk-tile-suit { font-size: 18px; line-height: 0.85; }
+    .rk-tile.color-blue { color: var(--rk-blue); }
+    .rk-tile.color-orange { color: var(--rk-orange); }
+    .rk-tile.color-black { color: var(--rk-black); }
+    .rk-tile.color-joker {
+      color: var(--rk-joker);
+      background: linear-gradient(180deg, #faf5ff 0%, #efe8fa 100%);
+      border-color: #7c3aed;
+    }
+
+    .rk-tile-check {
+      display: none;
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .rk-tile.is-selected {
+      transform: translateY(-6px);
+      border-color: #d97706;
+      border-width: 3px;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.28), 0 6px 0 #b45309;
+    }
+
+    .rk-tile.is-selected .rk-tile-check {
+      display: inline-flex;
+    }
+
+    .rk-tile.is-hinted {
+      border-color: var(--success);
+      border-width: 3px;
+      background: #ecfdf5;
+      box-shadow: 0 0 0 3px rgba(27, 107, 82, 0.35), 0 4px 0 #1b6b52;
+    }
+
+    .rk-tile.is-hinted::after {
+      content: '★';
+      position: absolute;
+      top: -7px;
+      left: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+
+    /* Action Bar */
+    .rk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .rk-actions .btn {
+      flex: 1 1 175px;
+      min-height: 56px;
+      padding: 10px 14px;
+      font-size: 19px;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .rk-tip-note {
+      margin: 0;
+      padding: 10px 14px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* High Contrast Overrides */
+    html[data-contrast="high"] {
+      --rk-red: #990000;
+      --rk-blue: #003399;
+      --rk-orange: #7c2d12;
+      --rk-black: #000000;
+      --rk-joker: #4c1d95;
+    }
+
+    html[data-contrast="high"] .rk-table-panel,
+    html[data-contrast="high"] .rk-rack-panel {
+      background: #ffffff;
+      border-color: #000000;
+    }
+
+    html[data-contrast="high"] .rk-rack-tiles {
+      background: #f5f5f5;
+      border-color: #000000;
+    }
+
+    html[data-contrast="high"] .rk-set-card {
+      background: #ffffff;
+      border-color: #000000;
+    }
+
+    html[data-contrast="high"] .rk-tile {
+      background: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 3px 0 #000000;
+    }
+
+    html[data-contrast="high"] .rk-tile.is-selected {
+      background: #fef08a;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px #000000, 0 5px 0 #000000;
+    }
+
+    html[data-contrast="high"] .rk-tile.is-selected .rk-tile-check {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    html[data-contrast="high"] .rk-tile.is-hinted {
+      background: #bbf7d0;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px #000000;
+    }
+
+    html[data-contrast="high"] .rk-add-btn {
+      background: #ffffff;
+      color: #000000;
+      border-color: #000000;
+    }
+
+    /* Mobile Responsive <= 640px */
+    @media (max-width: 640px) {
+      .card-panel { padding: 14px 10px; }
+      .game-title { font-size: 24px; }
+
+      .rk-opponent-bar {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .rk-pill {
+        font-size: 15px;
+        padding: 5px 9px;
+      }
+
+      .rk-table-panel,
+      .rk-rack-panel {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .rk-section-title {
+        font-size: 18px;
+      }
+
+      .rk-section-sub {
+        font-size: 14px;
+      }
+
+      .rk-set-card {
+        padding: 8px;
+        width: 100%;
+      }
+
+      .rk-add-btn {
+        min-height: 48px;
+        padding: 6px 10px;
+        font-size: 15px;
+      }
+
+      .rk-sort-btn {
+        min-height: 48px;
+        padding: 6px 10px;
+        font-size: 15px;
+        flex: 1 1 auto;
+      }
+
+      .rk-rack-tiles {
+        gap: 6px;
+        padding: 6px;
+      }
+
+      .rk-tile,
+      .rk-tile.rk-table-tile {
+        min-width: 48px;
+        min-height: 58px;
+        width: 48px;
+        height: 58px;
+        border-radius: 9px;
+      }
+
+      .rk-tile-num {
+        font-size: 24px;
+      }
+
+      .rk-tile-suit {
+        font-size: 12px;
+      }
+
+      .rk-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .rk-actions .btn {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px !important;
+        padding: 8px 8px !important;
+        font-size: 16px !important;
+      }
+
+      .rk-actions .btn.rk-span-full {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">רמיקוב</h1>
+        <span class="skill-badge">פנאי והנאה — אסטרטגיה ומספרים</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading" style="margin-top:0;font-size:26px;">איך משחקים?</h2>
+      <p class="instructions-intro">המשחק הישראלי האהוב מול המחשב! המטרה היא להניח על השולחן סדרות וקבוצות חוקיות ולרוקן את הכן שלכם לפני שהמחשב מסיים את שלו.</p>
+      <ul class="rules-list">
+        <li><span><strong>שני סוגי צירופים חוקיים (לפחות 3 אריחים):</strong> <strong>סדרה</strong> — מספרים עוקבים באותו צבע וסמל (למשל <span dir="ltr">4▲ 5▲ 6▲</span>), או <strong>קבוצה</strong> — אותו מספר בצבעים וסמלים שונים (למשל <span dir="ltr">7● 7▲ 7■</span>).</span></li>
+        <li><span><strong>פתיחה ידידותית (רמות 1–2) מול קלאסית (רמות 3–10):</strong> ברמות 1–2 אפשר לפתוח עם כל סדרה או קבוצה תקינה ללא מינימום נקודות. ברמות 3–10 הפתיחה הראשונה דורשת סך של <strong>30 נקודות</strong> לפחות מהכן שלכם, ומתווספים גם 2 אריחי ג׳וקר (<span dir="ltr">★</span>).</span></li>
+        <li><span><strong>שליטה פשוטה בלחיצה:</strong> לחצו על אריחים בכן כדי לסמן אותם (<span dir="ltr">✓</span>), ואז לחצו <strong>➕ הנח סדרה חדשה</strong> או <strong>+ הוסף לכאן</strong> על שורה קיימת בשולחן, ולבסוף <strong>✓ סיים תור</strong>.</span></li>
+        <li><span><strong>נתקעתם או התחרטתם?</strong> לחצו <strong>↩ בטל מהלכי תור</strong> כדי להחזיר את התור להתחלה, <strong>💡 רמז</strong> להצעה ממוקדת, או <strong>🃏 קח אריח מהקופה</strong> כדי למשוך אריח ולהעביר תור.</span></li>
+      </ul>
+
+      <div class="example-box">
+        <p class="example-title">דוגמה קצרה להמחשה:</p>
+        <div class="rk-demo-grid">
+          <div class="rk-demo-card">
+            <div class="rk-demo-label">סדרה (אותו צבע, מספרים עוקבים):</div>
+            <div class="rk-demo-tiles" dir="ltr" aria-hidden="true">
+              <div class="rk-tile rk-demo-tile color-blue"><span class="rk-tile-num">4</span><span class="rk-tile-suit">▲</span></div>
+              <div class="rk-tile rk-demo-tile color-blue"><span class="rk-tile-num">5</span><span class="rk-tile-suit">▲</span></div>
+              <div class="rk-tile rk-demo-tile color-blue"><span class="rk-tile-num">6</span><span class="rk-tile-suit">▲</span></div>
+            </div>
+          </div>
+          <div class="rk-demo-card">
+            <div class="rk-demo-label">קבוצה (אותו מספר, צבעים שונים):</div>
+            <div class="rk-demo-tiles" dir="ltr" aria-hidden="true">
+              <div class="rk-tile rk-demo-tile color-red"><span class="rk-tile-num">7</span><span class="rk-tile-suit">●</span></div>
+              <div class="rk-tile rk-demo-tile color-blue"><span class="rk-tile-num">7</span><span class="rk-tile-suit">▲</span></div>
+              <div class="rk-tile rk-demo-tile color-black"><span class="rk-tile-num">7</span><span class="rk-tile-suit">■</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">התחל לשחק ▶</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+      <div id="instructionsHistoryWrap" class="history-section" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btnPause" class="btn btn-warn" type="button">הפסקה</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">מתחילים...</div>
+      <div class="stage-wrap">
+        <div id="gameStage">
+          <div class="rk-stage">
+            <div class="rk-opponent-bar">
+              <div class="rk-info-group">
+                <span id="rkAiCountPill" class="rk-pill">🤖 מחשב: 10 אריחים</span>
+                <span id="rkAiOpenPill" class="rk-pill">טרם פתח</span>
+                <span id="rkDeckPill" class="rk-pill">🂠 קופה: 84</span>
+              </div>
+              <div class="rk-info-group">
+                <span id="rkPlayerOpenPill" class="rk-pill">פתיחה חופשית</span>
+              </div>
+            </div>
+
+            <div class="rk-table-panel" aria-label="השולחן המשותף">
+              <div class="rk-section-head">
+                <h2 class="rk-section-title">השולחן המשותף</h2>
+                <span id="rkTableCount" class="rk-section-sub">0 סדרות על השולחן</span>
+              </div>
+              <div id="rkTable" class="rk-table-grid"></div>
+            </div>
+
+            <div id="rkStagingWrap" class="rk-staging-panel" aria-label="אריחים בתהליך שיבוץ מהשולחן">
+              <div class="rk-section-head">
+                <h3 class="rk-section-title" style="font-size:18px;">אריחים שהורמו מהשולחן לשיבוץ מחדש:</h3>
+                <span class="rk-section-sub">שבצו אותם בסדרה חדשה או קיימת לפני סיום התור</span>
+              </div>
+              <div id="rkStagingTray" class="rk-staging-tiles" dir="ltr"></div>
+            </div>
+
+            <div class="rk-rack-panel" aria-label="הכן שלכם">
+              <div class="rk-rack-head">
+                <div>
+                  <h2 id="rkRackTitle" class="rk-section-title">הכן שלכם</h2>
+                  <div id="rkSelectionInfo" class="rk-section-sub">לחצו על אריחים כדי לבחור</div>
+                </div>
+                <div class="rk-sort-group">
+                  <button id="btnSortNum" class="rk-sort-btn" type="button">🔢 מיון 123</button>
+                  <button id="btnSortColor" class="rk-sort-btn" type="button">🎨 מיון צבע</button>
+                </div>
+              </div>
+              <div id="rkRack" class="rk-rack-tiles" dir="ltr"></div>
+            </div>
+
+            <div class="rk-actions">
+              <button id="btnPlaceNewSet" class="btn btn-primary" type="button">➕ הנח סדרה חדשה</button>
+              <button id="btnEndTurn" class="btn btn-success" type="button">✓ סיים תור</button>
+              <button id="btnDrawTile" class="btn btn-secondary" type="button">🃏 קח אריח מהקופה</button>
+              <button id="btnUndoTurn" class="btn btn-secondary" type="button">↩ בטל מהלכי תור</button>
+              <button id="btnHint" class="btn btn-warn rk-span-full" type="button">💡 רמז</button>
+            </div>
+
+            <p class="rk-tip-note">לכל צבע יש גם צורה משלו: <span dir="ltr">●</span> אדום • <span dir="ltr">▲</span> כחול • <span dir="ltr">◆</span> כתום • <span dir="ltr">■</span> שחור • <span dir="ltr">★</span> ג׳וקר</p>
+          </div>
+        </div>
+
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה ולהמשיך מאותו מקום בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">סיכום המשחק</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">יעילות משחק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן מהלך ממוצע</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+      <div class="overlay-actions" style="justify-content:flex-start;">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary">חזרה לדף הבית</a>
+      </div>
+      <div id="resultsHistoryWrap" class="history-section">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן תגובה ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_ID = 'rummikub';
+      const GAME_SKILLS = ['problemSolving', 'flexibility'];
+      const COLORS = ['red', 'blue', 'orange', 'black'];
+      const COLOR_ORDER = { red: 0, blue: 1, orange: 2, black: 3, joker: 4 };
+      const COLOR_META = {
+        red:    { symbol: '●', he: 'אדום' },
+        blue:   { symbol: '▲', he: 'כחול' },
+        orange: { symbol: '◆', he: 'כתום' },
+        black:  { symbol: '■', he: 'שחור' },
+        joker:  { symbol: '★', he: 'ג׳וקר' }
+      };
+
+      const LEVEL_CONFIGS = {
+        1:  { level: 1,  handSize: 10, openingThreshold: 0,  jokers: 0, aiTier: 'beginner',     label: 'רמה 1 — מתחילים (פתיחה חופשית ללא 30 נק׳, 10 אריחים, ללא ג׳וקר)' },
+        2:  { level: 2,  handSize: 10, openingThreshold: 0,  jokers: 0, aiTier: 'beginner',     label: 'רמה 2 — קל מאוד (פתיחה חופשית, 10 אריחים, מחשב ידידותי)' },
+        3:  { level: 3,  handSize: 12, openingThreshold: 30, jokers: 2, aiTier: 'intermediate', label: 'רמה 3 — קלאסי קל (פתיחת 30 נק׳, 12 אריחים, כולל 2 ג׳וקרים)' },
+        4:  { level: 4,  handSize: 12, openingThreshold: 30, jokers: 2, aiTier: 'intermediate', label: 'רמה 4 — קל–בינוני (פתיחת 30 נק׳, מחשב מוסיף לשולחן)' },
+        5:  { level: 5,  handSize: 12, openingThreshold: 30, jokers: 2, aiTier: 'intermediate', label: 'רמה 5 — בינוני (פתיחת 30 נק׳, 12 אריחים, מהלכים מרובים)' },
+        6:  { level: 6,  handSize: 14, openingThreshold: 30, jokers: 2, aiTier: 'intermediate', label: 'רמה 6 — בינוני+ (14 אריחים מלאים, פתיחת 30 נק׳)' },
+        7:  { level: 7,  handSize: 14, openingThreshold: 30, jokers: 2, aiTier: 'intermediate', label: 'רמה 7 — מתקדם (14 אריחים, מחשב פעיל ומגוון)' },
+        8:  { level: 8,  handSize: 14, openingThreshold: 30, jokers: 2, aiTier: 'advanced',     label: 'רמה 8 — מאתגר (14 אריחים, מחשב חכם שממקסם סדרות)' },
+        9:  { level: 9,  handSize: 14, openingThreshold: 30, jokers: 2, aiTier: 'advanced',     label: 'רמה 9 — מומחה (14 אריחים, מחשב טקטי מתקדם)' },
+        10: { level: 10, handSize: 14, openingThreshold: 30, jokers: 2, aiTier: 'advanced',     label: 'רמה 10 — אלופים (14 אריחים, יריב מחשב חד ומלא)' }
+      };
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Number(lvl) || 1));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function cloneTile(t) {
+        return { id: t.id, num: t.num, color: t.color, isJoker: Boolean(t.isJoker) };
+      }
+
+      function cloneSets(sets) {
+        return sets.map((s) => s.map(cloneTile));
+      }
+
+      function isJokerTile(t) {
+        return Boolean(t && (t.isJoker || t.color === 'joker'));
+      }
+
+      function isStandardColor(color) {
+        return color === 'red' || color === 'blue' || color === 'orange' || color === 'black';
+      }
+
+      /**
+       * Validate a Rummikub meld (group or run), supporting up to 2 jokers.
+       */
+      function isValidSet(tiles) {
+        if (!Array.isArray(tiles) || tiles.length < 3 || tiles.length > 13) return false;
+        const nonJokers = [];
+        for (let i = 0; i < tiles.length; i++) {
+          const t = tiles[i];
+          if (!t) return false;
+          if (!isJokerTile(t)) {
+            if (!isStandardColor(t.color) || !Number.isInteger(t.num) || t.num < 1 || t.num > 13) {
+              return false;
+            }
+            nonJokers.push(t);
+          }
+        }
+        if (nonJokers.length === 0) return false;
+
+        // 1. Check Group: 3 or 4 tiles, same number, strictly distinct colors
+        if (tiles.length <= 4) {
+          const targetNum = nonJokers[0].num;
+          const colorSet = new Set();
+          let groupOk = true;
+          for (let i = 0; i < nonJokers.length; i++) {
+            if (nonJokers[i].num !== targetNum || colorSet.has(nonJokers[i].color)) {
+              groupOk = false;
+              break;
+            }
+            colorSet.add(nonJokers[i].color);
+          }
+          if (groupOk) return true;
+        }
+
+        // 2. Check Run: same color, strictly distinct numbers fitting consecutive window inside 1..13
+        const targetColor = nonJokers[0].color;
+        const numSet = new Set();
+        let minNum = 14;
+        let maxNum = 0;
+        for (let i = 0; i < nonJokers.length; i++) {
+          const t = nonJokers[i];
+          if (t.color !== targetColor || numSet.has(t.num)) {
+            return false;
+          }
+          numSet.add(t.num);
+          if (t.num < minNum) minNum = t.num;
+          if (t.num > maxNum) maxNum = t.num;
+        }
+        return (maxNum - minNum + 1) <= tiles.length;
+      }
+
+      function classifyValidSet(tiles) {
+        const nonJokers = tiles.filter((t) => !isJokerTile(t));
+        const jokers = tiles.filter((t) => isJokerTile(t));
+        if (tiles.length <= 4) {
+          const firstNum = nonJokers[0].num;
+          const colors = new Set(nonJokers.map((t) => t.color));
+          const sameNum = nonJokers.every((t) => t.num === firstNum) && colors.size === nonJokers.length;
+          if (sameNum && (nonJokers.length >= 2 || firstNum >= 12)) {
+            return { kind: 'group', nonJokers, jokers };
+          }
+        }
+        return { kind: 'run', nonJokers, jokers };
+      }
+
+      /**
+       * Sort a valid set into canonical left-to-right order (jokers placed in exact slots).
+       */
+      function sortSetCanonical(tiles) {
+        if (!isValidSet(tiles)) return tiles.slice();
+        const info = classifyValidSet(tiles);
+        if (info.kind === 'group') {
+          const sortedNon = info.nonJokers.slice().sort((a, b) => COLOR_ORDER[a.color] - COLOR_ORDER[b.color]);
+          return sortedNon.concat(info.jokers);
+        }
+        // Run canonical placement
+        const len = tiles.length;
+        const byNum = new Map();
+        let minNum = 14;
+        for (let i = 0; i < info.nonJokers.length; i++) {
+          const t = info.nonJokers[i];
+          byNum.set(t.num, t);
+          if (t.num < minNum) minNum = t.num;
+        }
+        const startNum = Math.min(minNum, 13 - len + 1);
+        const result = [];
+        let jIdx = 0;
+        for (let n = startNum; n < startNum + len; n++) {
+          if (byNum.has(n)) {
+            result.push(byNum.get(n));
+          } else if (jIdx < info.jokers.length) {
+            result.push(info.jokers[jIdx++]);
+          }
+        }
+        while (jIdx < info.jokers.length) {
+          result.push(info.jokers[jIdx++]);
+        }
+        return result;
+      }
+
+      function getSetPointValue(tiles) {
+        if (!isValidSet(tiles)) return 0;
+        const info = classifyValidSet(tiles);
+        if (info.kind === 'group') {
+          return info.nonJokers[0].num * tiles.length;
+        }
+        const len = tiles.length;
+        let minNum = 14;
+        for (let i = 0; i < info.nonJokers.length; i++) {
+          if (info.nonJokers[i].num < minNum) minNum = info.nonJokers[i].num;
+        }
+        const startNum = Math.min(minNum, 13 - len + 1);
+        let sum = 0;
+        for (let i = 0; i < len; i++) {
+          sum += startNum + i;
+        }
+        return sum;
+      }
+
+      function sumRackPoints(rack) {
+        let sum = 0;
+        for (let i = 0; i < rack.length; i++) {
+          sum += isJokerTile(rack[i]) ? 30 : rack[i].num;
+        }
+        return sum;
+      }
+
+      function formatTileText(t) {
+        if (isJokerTile(t)) return '★ ג׳וקר';
+        return t.num + COLOR_META[t.color].symbol;
+      }
+
+      function formatSetSummary(tiles) {
+        return sortSetCanonical(tiles).map(formatTileText).join(' ');
+      }
+
+      function buildDeck(jokerCount) {
+        const deck = [];
+        let nextId = 1;
+        for (let copy = 0; copy < 2; copy++) {
+          for (let c = 0; c < COLORS.length; c++) {
+            for (let num = 1; num <= 13; num++) {
+              deck.push({ id: nextId++, num, color: COLORS[c], isJoker: false });
+            }
+          }
+        }
+        for (let j = 0; j < jokerCount; j++) {
+          deck.push({ id: nextId++, num: 0, color: 'joker', isJoker: true });
+        }
+        return shuffleArray(deck);
+      }
+
+      function findAllCandidateMelds(rack) {
+        const candidates = [];
+        const seenKeys = new Set();
+        const jokers = rack.filter((t) => isJokerTile(t));
+
+        function pushCandidate(tiles) {
+          if (!isValidSet(tiles)) return;
+          const sorted = sortSetCanonical(tiles);
+          const key = sorted.map((t) => t.id).join(',');
+          if (seenKeys.has(key)) return;
+          seenKeys.add(key);
+          candidates.push({
+            tiles: sorted,
+            points: getSetPointValue(sorted),
+            jokerUsed: sorted.filter((t) => isJokerTile(t)).length
+          });
+        }
+
+        // 1. Groups by number (1..13)
+        for (let num = 1; num <= 13; num++) {
+          const perColor = [];
+          for (let c = 0; c < COLORS.length; c++) {
+            const found = rack.find((t) => !isJokerTile(t) && t.num === num && t.color === COLORS[c]);
+            if (found) perColor.push(found);
+          }
+          // 0-joker groups of 3 and 4
+          if (perColor.length >= 3) {
+            if (perColor.length === 3) {
+              pushCandidate(perColor);
+            } else {
+              pushCandidate(perColor);
+              for (let skip = 0; skip < 4; skip++) {
+                pushCandidate(perColor.filter((_, idx) => idx !== skip));
+              }
+            }
+          }
+          // 1-joker groups of 3 (2 colors + 1J) and 4 (3 colors + 1J)
+          if (jokers.length >= 1) {
+            if (perColor.length >= 2) {
+              for (let i = 0; i < perColor.length; i++) {
+                for (let j = i + 1; j < perColor.length; j++) {
+                  pushCandidate([perColor[i], perColor[j], jokers[0]]);
+                }
+              }
+            }
+            if (perColor.length >= 3) {
+              for (let i = 0; i < perColor.length; i++) {
+                for (let j = i + 1; j < perColor.length; j++) {
+                  for (let k = j + 1; k < perColor.length; k++) {
+                    pushCandidate([perColor[i], perColor[j], perColor[k], jokers[0]]);
+                  }
+                }
+              }
+            }
+          }
+          // 2-joker groups
+          if (jokers.length >= 2 && perColor.length >= 1) {
+            for (let i = 0; i < perColor.length; i++) {
+              pushCandidate([perColor[i], jokers[0], jokers[1]]);
+              for (let j = i + 1; j < perColor.length; j++) {
+                pushCandidate([perColor[i], perColor[j], jokers[0], jokers[1]]);
+              }
+            }
+          }
+        }
+
+        // 2. Runs by color
+        for (let c = 0; c < COLORS.length; c++) {
+          const color = COLORS[c];
+          const numMap = new Map();
+          for (let i = 0; i < rack.length; i++) {
+            const t = rack[i];
+            if (!isJokerTile(t) && t.color === color && !numMap.has(t.num)) {
+              numMap.set(t.num, t);
+            }
+          }
+          if (numMap.size === 0) continue;
+
+          for (let start = 1; start <= 11; start++) {
+            for (let end = start + 2; end <= 13; end++) {
+              const len = end - start + 1;
+              const picked = [];
+              let gaps = 0;
+              let hits = 0;
+              for (let n = start; n <= end; n++) {
+                if (numMap.has(n)) {
+                  picked.push(numMap.get(n));
+                  hits++;
+                } else {
+                  gaps++;
+                }
+              }
+              if (hits === 0 || gaps > jokers.length) continue;
+              if (hits === 1 && jokers.length < 2) continue;
+              // Avoid redundant pure-joker extensions when 1+ real tiles don't span reasonably unless opening
+              for (let j = 0; j < gaps; j++) {
+                picked.push(jokers[j]);
+              }
+              if (picked.length === len) {
+                pushCandidate(picked);
+              }
+            }
+          }
+        }
+
+        candidates.sort((a, b) => {
+          if (b.tiles.length !== a.tiles.length) return b.tiles.length - a.tiles.length;
+          if (b.points !== a.points) return b.points - a.points;
+          return a.jokerUsed - b.jokerUsed;
+        });
+
+        return candidates;
+      }
+
+      function findBestDisjointMelds(candidates, minTotalPoints) {
+        const pool = candidates.slice(0, 55);
+        let best = null;
+        let bestTiles = 0;
+        let bestPoints = 0;
+        const usedIds = new Set();
+        const chosen = [];
+
+        function dfs(idx, curTiles, curPoints) {
+          if (curPoints >= minTotalPoints && curTiles > 0) {
+            if (curTiles > bestTiles || (curTiles === bestTiles && curPoints > bestPoints)) {
+              bestTiles = curTiles;
+              bestPoints = curPoints;
+              best = chosen.slice();
+            }
+          }
+          if (idx >= pool.length || chosen.length >= 5) return;
+
+          // Upper bound prune
+          let maxPossibleRemain = 0;
+          for (let i = idx; i < Math.min(pool.length, idx + (5 - chosen.length)); i++) {
+            maxPossibleRemain += pool[i].tiles.length;
+          }
+          if (best && curTiles + maxPossibleRemain < bestTiles) return;
+
+          for (let i = idx; i < pool.length; i++) {
+            const cand = pool[i];
+            let conflict = false;
+            for (let k = 0; k < cand.tiles.length; k++) {
+              if (usedIds.has(cand.tiles[k].id)) {
+                conflict = true;
+                break;
+              }
+            }
+            if (conflict) continue;
+
+            for (let k = 0; k < cand.tiles.length; k++) usedIds.add(cand.tiles[k].id);
+            chosen.push(cand);
+            dfs(i + 1, curTiles + cand.tiles.length, curPoints + cand.points);
+            chosen.pop();
+            for (let k = 0; k < cand.tiles.length; k++) usedIds.delete(cand.tiles[k].id);
+          }
+        }
+
+        dfs(0, 0, 0);
+        return best;
+      }
+
+      const sessionHistory = [];
+      let playerController = null;
+      let currentAdaptedLevel = 1;
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const aiCountPill = document.getElementById('rkAiCountPill');
+      const aiOpenPill = document.getElementById('rkAiOpenPill');
+      const deckPill = document.getElementById('rkDeckPill');
+      const playerOpenPill = document.getElementById('rkPlayerOpenPill');
+      const tableEl = document.getElementById('rkTable');
+      const tableCountEl = document.getElementById('rkTableCount');
+      const stagingWrapEl = document.getElementById('rkStagingWrap');
+      const stagingTrayEl = document.getElementById('rkStagingTray');
+      const rackEl = document.getElementById('rkRack');
+      const rackTitleEl = document.getElementById('rkRackTitle');
+      const selectionInfoEl = document.getElementById('rkSelectionInfo');
+      const btnSortNum = document.getElementById('btnSortNum');
+      const btnSortColor = document.getElementById('btnSortColor');
+      const btnPlaceNewSet = document.getElementById('btnPlaceNewSet');
+      const btnEndTurn = document.getElementById('btnEndTurn');
+      const btnDrawTile = document.getElementById('btnDrawTile');
+      const btnUndoTurn = document.getElementById('btnUndoTurn');
+      const btnHint = document.getElementById('btnHint');
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach((s) => s.classList.toggle('active', s === el));
+      }
+
+      function formatSeconds(ms) {
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone = '') {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        dom.levelDescription.textContent = LEVEL_CONFIGS[lvl].label;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl;
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function completeSession(gameInstance, extraNote = '') {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+        dom.resultsExtra.textContent = extraNote || '';
+        dom.resultsExtra.style.display = extraNote ? 'block' : 'none';
+
+        if (gameInstance.winner === 'player') {
+          dom.resultsPraise.textContent = 'כל הכבוד! ניצחתם את המחשב במשחק רמיקוב חכם ונעים.';
+        } else if (result.accuracy >= 65) {
+          dom.resultsPraise.textContent = 'משחק צמוד ומרשים! המשחק מול המחשב חיזק את החשיבה האסטרטגית.';
+        } else {
+          dom.resultsPraise.textContent = 'כל הכבוד על ההתמדה! הרמה מתאימה את עצמה לקצב הנוח שלכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! יעילות מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% יעילות) למשחק רגוע ונוח.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10) עם ביצועים מרשימים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% יעילות).';
+        }
+
+        dom.btnPlayAgain.textContent = 'שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      function createTileElement(tile, options = {}) {
+        const btn = document.createElement(options.asDiv ? 'div' : 'button');
+        if (!options.asDiv) {
+          btn.type = 'button';
+        }
+        const isJoker = isJokerTile(tile);
+        const colorKey = isJoker ? 'joker' : tile.color;
+        const meta = COLOR_META[colorKey] || COLOR_META.black;
+
+        btn.className =
+          'rk-tile color-' + colorKey +
+          (options.tableTile ? ' rk-table-tile' : '') +
+          (options.selected ? ' is-selected' : '') +
+          (options.hinted ? ' is-hinted' : '');
+        btn.dataset.tileId = String(tile.id);
+
+        if (!options.asDiv) {
+          const ariaBase = isJoker
+            ? 'ג׳וקר כוכב'
+            : ('מספר ' + tile.num + ' בצבע ' + meta.he + ' (' + meta.symbol + ')');
+          btn.setAttribute('aria-label', ariaBase + (options.selected ? ' — נבחר' : ''));
+          btn.setAttribute('aria-pressed', options.selected ? 'true' : 'false');
+          if (options.disabled) btn.disabled = true;
+        }
+
+        const check = document.createElement('span');
+        check.className = 'rk-tile-check';
+        check.setAttribute('aria-hidden', 'true');
+        check.textContent = '✓';
+
+        const numEl = document.createElement('span');
+        numEl.className = 'rk-tile-num';
+        numEl.textContent = isJoker ? '★' : String(tile.num);
+
+        const suitEl = document.createElement('span');
+        suitEl.className = 'rk-tile-suit';
+        suitEl.textContent = isJoker ? 'ג׳וקר' : meta.symbol;
+
+        btn.appendChild(check);
+        btn.appendChild(numEl);
+        btn.appendChild(suitEl);
+        return btn;
+      }
+
+      /* ---------------- Rummikub Game Engine ---------------- */
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS.slice(),
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        openingThreshold: 0,
+        deck: [],
+        playerRack: [],
+        aiRack: [],
+        tableSets: [],
+        tableStaging: [],
+        selectedRackIds: [],
+        selectedStagingIds: [],
+        hintRackIds: [],
+        hintTableIdx: null,
+        playerOpened: false,
+        aiOpened: false,
+        turn: 'player',
+        winner: null,
+        consecutivePasses: 0,
+        turnNumber: 1,
+        turnOpeningPoints: 0,
+        turnSnapshot: null,
+        lastAiMessage: '',
+        isPaused: false,
+        aiTimerId: null,
+        pendingAiTurn: false,
+        movesMade: 0,
+        hintsUsed: 0,
+        drawsCount: 0,
+        tilesPlayedByPlayer: 0,
+        reactionTimes: [],
+        lastMoveAt: 0,
+
+        isValidSet,
+        sortSetCanonical,
+        getSetPointValue,
+
+        init(level) {
+          this.cleanup();
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.openingThreshold = this.config.openingThreshold;
+          this.deck = buildDeck(this.config.jokers);
+          this.playerRack = this.deck.splice(0, this.config.handSize);
+          this.aiRack = this.deck.splice(0, this.config.handSize);
+          this.tableSets = [];
+          this.tableStaging = [];
+          this.selectedRackIds = [];
+          this.selectedStagingIds = [];
+          this.hintRackIds = [];
+          this.hintTableIdx = null;
+          this.playerOpened = false;
+          this.aiOpened = false;
+          this.turn = 'player';
+          this.winner = null;
+          this.consecutivePasses = 0;
+          this.turnNumber = 1;
+          this.turnOpeningPoints = 0;
+          this.lastAiMessage = '';
+          this.isPaused = false;
+          this.movesMade = 0;
+          this.hintsUsed = 0;
+          this.drawsCount = 0;
+          this.tilesPlayedByPlayer = 0;
+          this.reactionTimes = [];
+          this.lastMoveAt = performance.now();
+
+          this.sortRack('num', true);
+          this.saveTurnSnapshot();
+        },
+
+        start() {
+          this.lastMoveAt = performance.now();
+          const openMsg = this.openingThreshold === 0
+            ? 'תורכם! רמה ידידותית: הניחו כל סדרה או קבוצה של 3 אריחים או יותר.'
+            : 'תורכם! לפתיחה ראשונה הניחו סדרות או קבוצות בסך 30 נק׳ לפחות.';
+          setStatus(openMsg);
+          this.render();
+        },
+
+        cleanup() {
+          if (this.aiTimerId !== null) {
+            clearTimeout(this.aiTimerId);
+            this.aiTimerId = null;
+          }
+          this.pendingAiTurn = false;
+        },
+
+        pause() {
+          this.isPaused = true;
+          if (this.aiTimerId !== null) {
+            clearTimeout(this.aiTimerId);
+            this.aiTimerId = null;
+            this.pendingAiTurn = true;
+          }
+          this.render();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastMoveAt = performance.now();
+          this.render();
+          if (this.pendingAiTurn && this.turn === 'ai' && !this.winner) {
+            this.pendingAiTurn = false;
+            this.scheduleAiTurn();
+          }
+        },
+
+        saveTurnSnapshot() {
+          this.turnSnapshot = {
+            playerRack: this.playerRack.map(cloneTile),
+            tableSets: cloneSets(this.tableSets),
+            playerOpened: this.playerOpened,
+            turnOpeningPoints: 0
+          };
+          this.turnOpeningPoints = 0;
+          this.tableStaging = [];
+          this.selectedRackIds = [];
+          this.selectedStagingIds = [];
+        },
+
+        hasPlayedFromRack() {
+          if (!this.turnSnapshot) return false;
+          return this.playerRack.length < this.turnSnapshot.playerRack.length;
+        },
+
+        hasTurnChanges() {
+          if (!this.turnSnapshot) return false;
+          return (
+            this.hasPlayedFromRack() ||
+            this.tableStaging.length > 0 ||
+            JSON.stringify(this.tableSets) !== JSON.stringify(this.turnSnapshot.tableSets)
+          );
+        },
+
+        isOpeningMet() {
+          if (this.turnSnapshot && this.turnSnapshot.playerOpened) return true;
+          if (this.openingThreshold === 0) return this.hasPlayedFromRack();
+          return this.turnOpeningPoints >= this.openingThreshold;
+        },
+
+        canEndTurn() {
+          return (
+            this.turn === 'player' &&
+            !this.isPaused &&
+            !this.winner &&
+            this.hasPlayedFromRack() &&
+            this.tableStaging.length === 0 &&
+            this.tableSets.every((s) => isValidSet(s)) &&
+            this.isOpeningMet()
+          );
+        },
+
+        sortRack(mode, silent = false) {
+          if (mode === 'color') {
+            this.playerRack.sort((a, b) => {
+              const ca = COLOR_ORDER[a.color] ?? 9;
+              const cb = COLOR_ORDER[b.color] ?? 9;
+              if (ca !== cb) return ca - cb;
+              if (a.num !== b.num) return a.num - b.num;
+              return a.id - b.id;
+            });
+            if (!silent) {
+              setStatus('הכן מוין לפי צבע ומספר.');
+              this.render();
+            }
+            return;
+          }
+          // Default: sort by number then color
+          this.playerRack.sort((a, b) => {
+            const ja = isJokerTile(a) ? 99 : a.num;
+            const jb = isJokerTile(b) ? 99 : b.num;
+            if (ja !== jb) return ja - jb;
+            const ca = COLOR_ORDER[a.color] ?? 9;
+            const cb = COLOR_ORDER[b.color] ?? 9;
+            if (ca !== cb) return ca - cb;
+            return a.id - b.id;
+          });
+          if (!silent) {
+            setStatus('הכן מוין לפי מספרים עולים.');
+            this.render();
+          }
+        },
+
+        getSelectedCombinedTiles() {
+          const rackSet = new Set(this.selectedRackIds);
+          const stagSet = new Set(this.selectedStagingIds);
+          const fromRack = this.playerRack.filter((t) => rackSet.has(t.id));
+          const fromStag = this.tableStaging.filter((t) => stagSet.has(t.id));
+          return { fromRack, fromStag, all: fromRack.concat(fromStag) };
+        },
+
+        removeUsedSelected(fromRackIds, fromStagIds) {
+          const rSet = new Set(fromRackIds);
+          const sSet = new Set(fromStagIds);
+          this.playerRack = this.playerRack.filter((t) => !rSet.has(t.id));
+          this.tableStaging = this.tableStaging.filter((t) => !sSet.has(t.id));
+          this.selectedRackIds = [];
+          this.selectedStagingIds = [];
+          this.hintRackIds = [];
+          this.hintTableIdx = null;
+        },
+
+        findHintMove() {
+          if (this.turn !== 'player' || this.winner) return null;
+          if (this.tableStaging.length > 0) {
+            return {
+              kind: 'staging',
+              rackIds: [],
+              tableIdx: null,
+              message: 'רמז: יש אריח שהורם מהשולחן — שבצו אותו בסדרה או לחצו "↩ בטל מהלכי תור".'
+            };
+          }
+
+          const candidates = findAllCandidateMelds(this.playerRack);
+          const alreadyOpened = Boolean(this.turnSnapshot && this.turnSnapshot.playerOpened);
+
+          if (!alreadyOpened && this.openingThreshold > 0) {
+            const needed = Math.max(0, this.openingThreshold - this.turnOpeningPoints);
+            if (needed > 0) {
+              const direct = candidates.find((c) => c.points >= needed);
+              if (direct) {
+                return {
+                  kind: 'newSet',
+                  rackIds: direct.tiles.map((t) => t.id),
+                  tableIdx: null,
+                  message: 'רמז: סמנו את ' + formatSetSummary(direct.tiles) + ' (' + direct.points + ' נק׳) ולחצו "➕ הנח סדרה חדשה".'
+                };
+              }
+              const combo = findBestDisjointMelds(candidates, needed);
+              if (combo && combo.length > 0) {
+                const first = combo[0];
+                return {
+                  kind: 'newSet',
+                  rackIds: first.tiles.map((t) => t.id),
+                  tableIdx: null,
+                  message: 'רמז (חלק מפתיחת 30 נק׳): סמנו את ' + formatSetSummary(first.tiles) + ' ולחצו "➕ הנח סדרה חדשה".'
+                };
+              }
+              return {
+                kind: 'draw',
+                rackIds: [],
+                tableIdx: null,
+                message: 'אין כרגע סדרה מוכנה ביד לפתיחה של 30 נק׳ — לחצו "קח אריח מהקופה".'
+              };
+            }
+          }
+
+          // Opened (or L1-L2 free opening): check melds in rack or extensions on table
+          if (candidates.length > 0) {
+            const best = candidates[0];
+            return {
+              kind: 'newSet',
+              rackIds: best.tiles.map((t) => t.id),
+              tableIdx: null,
+              message: 'רמז: סמנו את ' + formatSetSummary(best.tiles) + ' ולחצו "➕ הנח סדרה חדשה".'
+            };
+          }
+
+          if (alreadyOpened) {
+            for (let tIdx = 0; tIdx < this.tableSets.length; tIdx++) {
+              const tSet = this.tableSets[tIdx];
+              for (let rIdx = 0; rIdx < this.playerRack.length; rIdx++) {
+                const tile = this.playerRack[rIdx];
+                if (isValidSet(tSet.concat([tile]))) {
+                  return {
+                    kind: 'extend',
+                    rackIds: [tile.id],
+                    tableIdx: tIdx,
+                    message: 'רמז: סמנו את ' + formatTileText(tile) + ' ולחצו "+ הוסף לכאן" בשורה ' + formatSetSummary(tSet) + '.'
+                  };
+                }
+              }
+            }
+          }
+
+          return {
+            kind: 'draw',
+            rackIds: [],
+            tableIdx: null,
+            message: 'אין כרגע סדרה מוכנה ביד — לחצו "קח אריח מהקופה".'
+          };
+        },
+
+        onInput(event) {
+          if (!event || this.isPaused || this.winner) return;
+          if (this.turn !== 'player') return;
+
+          if (event.type === 'sort') {
+            this.sortRack(event.mode);
+            return;
+          }
+
+          if (event.type === 'toggleRackTile') {
+            const id = Number(event.tileId);
+            const idx = this.selectedRackIds.indexOf(id);
+            if (idx >= 0) this.selectedRackIds.splice(idx, 1);
+            else this.selectedRackIds.push(id);
+            this.hintRackIds = [];
+            this.hintTableIdx = null;
+            this.render();
+            return;
+          }
+
+          if (event.type === 'toggleStagingTile') {
+            const id = Number(event.tileId);
+            const idx = this.selectedStagingIds.indexOf(id);
+            if (idx >= 0) this.selectedStagingIds.splice(idx, 1);
+            else this.selectedStagingIds.push(id);
+            this.render();
+            return;
+          }
+
+          if (event.type === 'pullTableTile') {
+            if (!this.turnSnapshot.playerOpened) {
+              setStatus('יש להשלים פתיחה ראשונה של 30 נק׳ ורק בתור הבא לפרק שורות מהשולחן.', 'warn');
+              return;
+            }
+            const setIdx = Number(event.setIdx);
+            const tileId = Number(event.tileId);
+            const tSet = this.tableSets[setIdx];
+            if (!tSet) return;
+            const pos = tSet.findIndex((t) => t.id === tileId);
+            if (pos < 0) return;
+            const [pulled] = tSet.splice(pos, 1);
+            if (tSet.length === 0) {
+              this.tableSets.splice(setIdx, 1);
+            }
+            this.tableStaging.push(pulled);
+            this.selectedStagingIds.push(pulled.id);
+            this.hintRackIds = [];
+            this.hintTableIdx = null;
+            setStatus('הורם אריח (' + formatTileText(pulled) + ') מהשולחן — שלבו אותו בסדרה לפני סיום התור.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'placeNewSet') {
+            const sel = this.getSelectedCombinedTiles();
+            if (sel.all.length < 3) {
+              setStatus('יש לבחור לפחות 3 אריחים כדי ליצור סדרה או קבוצה.', 'warn');
+              return;
+            }
+            if (!isValidSet(sel.all)) {
+              setStatus('האריחים שנבחרו לא יוצרים סדרה (אותו צבע, מספרים עוקבים) או קבוצה (אותו מספר, צבעים שונים).', 'warn');
+              return;
+            }
+            const canonical = sortSetCanonical(sel.all);
+            this.tableSets.push(canonical);
+            this.removeUsedSelected(
+              sel.fromRack.map((t) => t.id),
+              sel.fromStag.map((t) => t.id)
+            );
+            this.movesMade += 1;
+            this.reactionTimes.push(Math.max(250, performance.now() - this.lastMoveAt));
+            this.lastMoveAt = performance.now();
+
+            if (!this.turnSnapshot.playerOpened && this.openingThreshold > 0) {
+              this.turnOpeningPoints += getSetPointValue(canonical);
+              if (this.turnOpeningPoints >= this.openingThreshold) {
+                setStatus('הונחה סדרה: ' + formatSetSummary(canonical) + ' • השלמתם פתיחה (' + this.turnOpeningPoints + ' נק׳)! לחצו "✓ סיים תור".', 'ok');
+              } else {
+                setStatus('הונחה סדרה (' + getSetPointValue(canonical) + ' נק׳). סך הפתיחה בתור: ' + this.turnOpeningPoints + ' / ' + this.openingThreshold + ' נק׳.');
+              }
+            } else {
+              setStatus('הונחה סדרה חדשה על השולחן: ' + formatSetSummary(canonical) + '. אפשר להמשיך או ללחוץ "✓ סיים תור".', 'ok');
+            }
+            this.render();
+            return;
+          }
+
+          if (event.type === 'addToSet') {
+            if (!this.turnSnapshot.playerOpened) {
+              setStatus('יש להשלים פתיחה ראשונה של 30 נק׳ לפני הוספה לשורות קיימות.', 'warn');
+              return;
+            }
+            const setIdx = Number(event.setIdx);
+            const targetSet = this.tableSets[setIdx];
+            if (!targetSet) return;
+            const sel = this.getSelectedCombinedTiles();
+            if (sel.all.length === 0) {
+              setStatus('סמנו תחילה אריח אחד או יותר מהכן, ואז לחצו "+ הוסף לכאן".', 'warn');
+              return;
+            }
+            const combined = targetSet.concat(sel.all);
+            if (!isValidSet(combined)) {
+              setStatus('האריחים שנבחרו לא יוצרים סדרה או קבוצה תקינה יחד עם השורה הזו.', 'warn');
+              return;
+            }
+            this.tableSets[setIdx] = sortSetCanonical(combined);
+            this.removeUsedSelected(
+              sel.fromRack.map((t) => t.id),
+              sel.fromStag.map((t) => t.id)
+            );
+            this.movesMade += 1;
+            this.reactionTimes.push(Math.max(250, performance.now() - this.lastMoveAt));
+            this.lastMoveAt = performance.now();
+            setStatus('השורה עודכנה בהצלחה: ' + formatSetSummary(this.tableSets[setIdx]), 'ok');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'undoTurn') {
+            if (!this.turnSnapshot) return;
+            this.playerRack = this.turnSnapshot.playerRack.map(cloneTile);
+            this.tableSets = cloneSets(this.turnSnapshot.tableSets);
+            this.playerOpened = this.turnSnapshot.playerOpened;
+            this.turnOpeningPoints = 0;
+            this.tableStaging = [];
+            this.selectedRackIds = [];
+            this.selectedStagingIds = [];
+            this.hintRackIds = [];
+            this.hintTableIdx = null;
+            setStatus('כל מהלכי התור הנוכחי בוטלו והכן חזר לקדמותו.');
+            this.render();
+            return;
+          }
+
+          if (event.type === 'hint') {
+            const hint = this.findHintMove();
+            this.hintsUsed += 1;
+            if (hint) {
+              this.hintRackIds = hint.rackIds.slice();
+              this.hintTableIdx = hint.tableIdx;
+              setStatus(hint.message, hint.kind === 'draw' ? 'warn' : 'ok');
+            }
+            this.render();
+            return;
+          }
+
+          if (event.type === 'drawTile') {
+            if (this.turnSnapshot) {
+              this.playerRack = this.turnSnapshot.playerRack.map(cloneTile);
+              this.tableSets = cloneSets(this.turnSnapshot.tableSets);
+              this.playerOpened = this.turnSnapshot.playerOpened;
+            }
+            this.tableStaging = [];
+            this.selectedRackIds = [];
+            this.selectedStagingIds = [];
+            this.hintRackIds = [];
+            this.hintTableIdx = null;
+            this.turnOpeningPoints = 0;
+            this.drawsCount += 1;
+            this.reactionTimes.push(Math.max(250, performance.now() - this.lastMoveAt));
+
+            if (this.deck.length > 0) {
+              const drawn = this.deck.pop();
+              this.playerRack.push(drawn);
+              this.consecutivePasses = 0;
+              setStatus('משכתם אריח מהקופה (' + formatTileText(drawn) + '). כעת תור המחשב...');
+            } else {
+              this.consecutivePasses += 1;
+              setStatus('הקופה ריקה — התור עובר למחשב.');
+              if (this.consecutivePasses >= 2) {
+                this.finishStalemate();
+                return;
+              }
+            }
+
+            this.turn = 'ai';
+            this.render();
+            this.scheduleAiTurn();
+            return;
+          }
+
+          if (event.type === 'endTurn') {
+            if (!this.canEndTurn()) {
+              if (!this.hasPlayedFromRack()) {
+                setStatus('יש להניח לפחות אריח אחד מהכן לפני סיום התור, או לקחת אריח מהקופה.', 'warn');
+              } else if (this.tableStaging.length > 0) {
+                setStatus('נותרו אריחים שהורמו מהשולחן — שבצו אותם או בטלו מהלכי תור.', 'warn');
+              } else if (!this.tableSets.every((s) => isValidSet(s))) {
+                setStatus('על השולחן יש שורה שזקוקה להשלמה ל-3 אריחים חוקיים לפחות.', 'warn');
+              } else if (!this.isOpeningMet()) {
+                setStatus('לפתיחה ראשונה נדרשות לפחות 30 נקודות (כרגע: ' + this.turnOpeningPoints + ' נק׳).', 'warn');
+              }
+              return;
+            }
+
+            const playedNow = this.turnSnapshot.playerRack.length - this.playerRack.length;
+            this.tilesPlayedByPlayer += Math.max(0, playedNow);
+            if (!this.playerOpened && this.hasPlayedFromRack()) {
+              this.playerOpened = true;
+            }
+            this.consecutivePasses = 0;
+            this.selectedRackIds = [];
+            this.selectedStagingIds = [];
+            this.hintRackIds = [];
+            this.hintTableIdx = null;
+
+            if (this.playerRack.length === 0) {
+              this.finishWithWinner('player', 'רוקנתם את כל הכן שלכם — ניצחון נהדר!');
+              return;
+            }
+
+            this.turn = 'ai';
+            setStatus('סיימתם תור מצוין! כעת תור המחשב לחשוב...');
+            this.render();
+            this.scheduleAiTurn();
+          }
+        },
+
+        scheduleAiTurn() {
+          if (this.aiTimerId !== null) clearTimeout(this.aiTimerId);
+          this.aiTimerId = setTimeout(() => {
+            this.aiTimerId = null;
+            if (!this.isPaused && !this.winner && this.turn === 'ai') {
+              this.runAiTurn();
+            }
+          }, 450);
+        },
+
+        runAiTurn() {
+          if (this.winner || this.turn !== 'ai') return;
+
+          const tier = this.config.aiTier;
+          const playedDescriptions = [];
+          let playedAny = false;
+
+          if (!this.aiOpened) {
+            const candidates = findAllCandidateMelds(this.aiRack);
+            if (this.openingThreshold === 0) {
+              if (candidates.length > 0) {
+                const chosen = candidates[0];
+                const usedIds = new Set(chosen.tiles.map((t) => t.id));
+                this.aiRack = this.aiRack.filter((t) => !usedIds.has(t.id));
+                this.tableSets.push(chosen.tiles);
+                this.aiOpened = true;
+                playedAny = true;
+                playedDescriptions.push(formatSetSummary(chosen.tiles));
+              }
+            } else {
+              const bestCombo = findBestDisjointMelds(candidates, this.openingThreshold);
+              if (bestCombo && bestCombo.length > 0) {
+                const toPlay = tier === 'beginner' ? [bestCombo[0]] : bestCombo;
+                const totalPts = toPlay.reduce((acc, m) => acc + m.points, 0);
+                if (totalPts >= this.openingThreshold) {
+                  const usedIds = new Set();
+                  for (let i = 0; i < toPlay.length; i++) {
+                    const m = toPlay[i];
+                    this.tableSets.push(m.tiles);
+                    m.tiles.forEach((t) => usedIds.add(t.id));
+                    playedDescriptions.push(formatSetSummary(m.tiles));
+                  }
+                  this.aiRack = this.aiRack.filter((t) => !usedIds.has(t.id));
+                  this.aiOpened = true;
+                  playedAny = true;
+                }
+              }
+            }
+          } else {
+            // AI already opened
+            const candidates = findAllCandidateMelds(this.aiRack);
+            if (tier === 'beginner' || this.level === 3) {
+              if (candidates.length > 0) {
+                const chosen = candidates[0];
+                const usedIds = new Set(chosen.tiles.map((t) => t.id));
+                this.aiRack = this.aiRack.filter((t) => !usedIds.has(t.id));
+                this.tableSets.push(chosen.tiles);
+                playedAny = true;
+                playedDescriptions.push(formatSetSummary(chosen.tiles));
+              }
+            } else {
+              // Intermediate (L4-L7) & Advanced (L8-L10): play multiple melds + extend table sets
+              const bestCombo = findBestDisjointMelds(candidates, 0);
+              if (bestCombo && bestCombo.length > 0) {
+                const usedIds = new Set();
+                for (let i = 0; i < bestCombo.length; i++) {
+                  const m = bestCombo[i];
+                  this.tableSets.push(m.tiles);
+                  m.tiles.forEach((t) => usedIds.add(t.id));
+                  playedDescriptions.push(formatSetSummary(m.tiles));
+                }
+                this.aiRack = this.aiRack.filter((t) => !usedIds.has(t.id));
+                playedAny = true;
+              }
+            }
+
+            // Extend existing table sets on L4-L10
+            if (this.level >= 4 && this.aiRack.length > 0 && this.tableSets.length > 0) {
+              let extended = true;
+              let extCount = 0;
+              while (extended && this.aiRack.length > 0) {
+                extended = false;
+                for (let r = 0; r < this.aiRack.length; r++) {
+                  const tile = this.aiRack[r];
+                  // Advanced AI avoids wasting Joker on simple 1-tile extension if holding many tiles
+                  if (tier !== 'advanced' || !isJokerTile(tile) || this.aiRack.length <= 3) {
+                    let placed = false;
+                    for (let s = 0; s < this.tableSets.length; s++) {
+                      const combined = this.tableSets[s].concat([tile]);
+                      if (isValidSet(combined)) {
+                        this.tableSets[s] = sortSetCanonical(combined);
+                        this.aiRack.splice(r, 1);
+                        playedAny = true;
+                        extended = true;
+                        placed = true;
+                        extCount++;
+                        break;
+                      }
+                    }
+                    if (placed) break;
+                  }
+                }
+              }
+              if (extCount > 0 && playedDescriptions.length === 0) {
+                playedDescriptions.push('הוסיף ' + extCount + (extCount === 1 ? ' אריח לשולחן' : ' אריחים לשולחן'));
+              } else if (extCount > 0) {
+                playedDescriptions.push('ועוד ' + extCount + ' אריחים לשולחן');
+              }
+            }
+          }
+
+          if (playedAny) {
+            this.consecutivePasses = 0;
+            this.lastAiMessage = 'הניח: ' + playedDescriptions.slice(0, 2).join(' | ');
+            if (this.aiRack.length === 0) {
+              this.finishWithWinner('ai', 'המחשב סיים את כל האריחים שלו בתור זה.');
+              return;
+            }
+            this.turn = 'player';
+            this.turnNumber += 1;
+            this.saveTurnSnapshot();
+            this.lastMoveAt = performance.now();
+            setStatus('תור המחשב: ' + this.lastAiMessage + ' • כעת תורכם!');
+            this.render();
+            return;
+          }
+
+          // AI draws from deck or passes
+          if (this.deck.length > 0) {
+            this.aiRack.push(this.deck.pop());
+            this.consecutivePasses = 0;
+            this.lastAiMessage = 'משך אריח מהקופה';
+          } else {
+            this.consecutivePasses += 1;
+            this.lastAiMessage = 'הקופה ריקה — העביר תור';
+            if (this.consecutivePasses >= 2) {
+              this.finishStalemate();
+              return;
+            }
+          }
+
+          this.turn = 'player';
+          this.turnNumber += 1;
+          this.saveTurnSnapshot();
+          this.lastMoveAt = performance.now();
+          setStatus('תור המחשב: ' + this.lastAiMessage + ' • כעת תורכם!');
+          this.render();
+        },
+
+        finishStalemate() {
+          const playerPts = sumRackPoints(this.playerRack);
+          const aiPts = sumRackPoints(this.aiRack);
+          if (playerPts <= aiPts) {
+            this.finishWithWinner('player', 'הקופה הסתיימה! נשארו לכם פחות נקודות ביד (' + playerPts + ' מול ' + aiPts + ') — ניצחתם!');
+          } else {
+            this.finishWithWinner('ai', 'הקופה הסתיימה! למחשב נשארו פחות נקודות ביד (' + aiPts + ' מול ' + playerPts + ').');
+          }
+        },
+
+        finishWithWinner(who, note) {
+          this.cleanup();
+          this.winner = who;
+          this.render();
+          completeSession(this, note);
+        },
+
+        getResult() {
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 2500;
+          const aiRemSum = sumRackPoints(this.aiRack);
+
+          if (this.winner === 'player') {
+            const accuracy = Math.max(72, Math.min(100, 100 - this.hintsUsed * 4 - Math.max(0, this.drawsCount - 6) * 2));
+            const score = Math.max(120, 420 + this.level * 40 + aiRemSum * 3 - this.hintsUsed * 10);
+            return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+          }
+
+          const accuracy = Math.max(55, Math.min(82, 62 + Math.min(20, this.tilesPlayedByPlayer * 2) - this.hintsUsed * 3));
+          const score = Math.max(60, 160 + this.tilesPlayedByPlayer * 12 + this.level * 15 - this.hintsUsed * 5);
+          return { accuracy, avgReactionMs, score, levelDelta: computeLevelDelta(accuracy, this.level) };
+        },
+
+        render() {
+          const interactive = this.turn === 'player' && !this.isPaused && !this.winner;
+          const alreadyOpened = Boolean(this.turnSnapshot && this.turnSnapshot.playerOpened);
+
+          setHud([
+            'רמה: ' + this.level,
+            'תור: ' + this.turnNumber,
+            'האריחים שלי: ' + this.playerRack.length,
+            'קופה: ' + this.deck.length
+          ]);
+
+          aiCountPill.textContent = '🤖 מחשב: ' + this.aiRack.length + ' אריחים';
+          aiOpenPill.textContent = this.aiOpened ? 'מחשב: נפתח ✓' : 'מחשב: טרם פתח';
+          aiOpenPill.className = 'rk-pill ' + (this.aiOpened ? 'is-ok' : '');
+          deckPill.textContent = '🂠 קופה: ' + this.deck.length;
+
+          if (this.openingThreshold === 0) {
+            playerOpenPill.textContent = '✓ פתיחה חופשית (ללא מינימום נק׳)';
+            playerOpenPill.className = 'rk-pill is-ok';
+          } else if (alreadyOpened) {
+            playerOpenPill.textContent = '✓ השולחן פתוח עבורכם';
+            playerOpenPill.className = 'rk-pill is-ok';
+          } else if (this.turnOpeningPoints >= 30) {
+            playerOpenPill.textContent = '✓ פתיחה בתור זה: ' + this.turnOpeningPoints + ' / 30 נק׳';
+            playerOpenPill.className = 'rk-pill is-ok';
+          } else {
+            playerOpenPill.textContent = 'פתיחה ראשונה: ' + this.turnOpeningPoints + ' / 30 נק׳';
+            playerOpenPill.className = 'rk-pill is-warn';
+          }
+
+          // Render Table
+          tableCountEl.textContent = this.tableSets.length + (this.tableSets.length === 1 ? ' סדרה על השולחן' : ' סדרות על השולחן');
+          tableEl.innerHTML = '';
+          if (this.tableSets.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'rk-table-empty';
+            empty.textContent = 'השולחן ריק עדיין — סמנו 3 אריחים או יותר מהכן ולחצו "➕ הנח סדרה חדשה"';
+            tableEl.appendChild(empty);
+          } else {
+            const selCombined = this.getSelectedCombinedTiles();
+            for (let idx = 0; idx < this.tableSets.length; idx++) {
+              const setTiles = this.tableSets[idx];
+              const valid = isValidSet(setTiles);
+              const card = document.createElement('div');
+              card.className =
+                'rk-set-card' +
+                (valid ? '' : ' is-incomplete') +
+                (this.hintTableIdx === idx ? ' is-hint-target' : '');
+              card.dataset.setIdx = String(idx);
+
+              const head = document.createElement('div');
+              head.className = 'rk-set-card-head';
+
+              const badge = document.createElement('span');
+              badge.className = 'rk-set-badge' + (valid ? '' : ' is-invalid');
+              badge.textContent = valid ? '✓ תקין' : '! זקוק להשלמה';
+
+              const addBtn = document.createElement('button');
+              addBtn.type = 'button';
+              addBtn.className = 'rk-add-btn';
+              addBtn.dataset.addSet = String(idx);
+              addBtn.textContent = '+ הוסף לכאן';
+              addBtn.disabled = !interactive || !alreadyOpened || selCombined.all.length === 0;
+              addBtn.setAttribute(
+                'aria-label',
+                'הוסף אריחים נבחרים לשורה ' + (idx + 1) + ' (' + formatSetSummary(setTiles) + ')'
+              );
+              addBtn.addEventListener('click', () => this.onInput({ type: 'addToSet', setIdx: idx }));
+
+              head.appendChild(badge);
+              head.appendChild(addBtn);
+
+              const tilesRow = document.createElement('div');
+              tilesRow.className = 'rk-set-tiles';
+              tilesRow.dir = 'ltr';
+
+              for (let t = 0; t < setTiles.length; t++) {
+                const tile = setTiles[t];
+                const tileEl = createTileElement(tile, {
+                  tableTile: true,
+                  disabled: !interactive
+                });
+                tileEl.addEventListener('click', () => this.onInput({ type: 'pullTableTile', setIdx: idx, tileId: tile.id }));
+                tilesRow.appendChild(tileEl);
+              }
+
+              card.appendChild(head);
+              card.appendChild(tilesRow);
+              tableEl.appendChild(card);
+            }
+          }
+
+          // Render Staging Tray
+          stagingWrapEl.classList.toggle('active', this.tableStaging.length > 0);
+          stagingTrayEl.innerHTML = '';
+          const stagSelSet = new Set(this.selectedStagingIds);
+          for (let i = 0; i < this.tableStaging.length; i++) {
+            const tile = this.tableStaging[i];
+            const el = createTileElement(tile, {
+              selected: stagSelSet.has(tile.id),
+              disabled: !interactive
+            });
+            el.addEventListener('click', () => this.onInput({ type: 'toggleStagingTile', tileId: tile.id }));
+            stagingTrayEl.appendChild(el);
+          }
+
+          // Render Player Rack
+          rackTitleEl.textContent = 'הכן שלכם (' + this.playerRack.length + ' אריחים)';
+          const selInfo = this.getSelectedCombinedTiles();
+          if (selInfo.all.length > 0) {
+            const selPts = selInfo.all.reduce((s, t) => s + (isJokerTile(t) ? 0 : t.num), 0);
+            const selPrefix = selInfo.all.length === 1
+              ? 'נבחר אריח 1'
+              : ('נבחרו: ' + selInfo.all.length + ' אריחים');
+            selectionInfoEl.textContent = selPrefix + (selPts > 0 ? ' (' + selPts + ' נק׳)' : '');
+          } else {
+            selectionInfoEl.textContent = 'לחצו על אריחים כדי לבחור';
+          }
+
+          rackEl.innerHTML = '';
+          const rackSelSet = new Set(this.selectedRackIds);
+          const hintSet = new Set(this.hintRackIds);
+          for (let i = 0; i < this.playerRack.length; i++) {
+            const tile = this.playerRack[i];
+            const el = createTileElement(tile, {
+              selected: rackSelSet.has(tile.id),
+              hinted: hintSet.has(tile.id),
+              disabled: !interactive
+            });
+            el.addEventListener('click', () => this.onInput({ type: 'toggleRackTile', tileId: tile.id }));
+            rackEl.appendChild(el);
+          }
+
+          // Update action buttons
+          btnSortNum.disabled = !interactive || this.playerRack.length < 2;
+          btnSortColor.disabled = !interactive || this.playerRack.length < 2;
+          btnPlaceNewSet.disabled = !interactive || selInfo.all.length < 3;
+          btnEndTurn.disabled = !this.canEndTurn();
+          btnDrawTile.disabled = !interactive;
+          btnUndoTurn.disabled = !interactive || !this.hasTurnChanges();
+          btnHint.disabled = !interactive;
+        }
+      };
+
+      btnSortNum.addEventListener('click', () => game.onInput({ type: 'sort', mode: 'num' }));
+      btnSortColor.addEventListener('click', () => game.onInput({ type: 'sort', mode: 'color' }));
+      btnPlaceNewSet.addEventListener('click', () => game.onInput({ type: 'placeNewSet' }));
+      btnEndTurn.addEventListener('click', () => game.onInput({ type: 'endTurn' }));
+      btnDrawTile.addEventListener('click', () => game.onInput({ type: 'drawTile' }));
+      btnUndoTurn.addEventListener('click', () => game.onInput({ type: 'undoTurn' }));
+      btnHint.addEventListener('click', () => game.onInput({ type: 'hint' }));
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        game.cleanup();
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>
