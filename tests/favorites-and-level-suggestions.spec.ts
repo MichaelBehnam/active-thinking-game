@@ -80,7 +80,8 @@ test.describe('Favorites filter and per-player favorites', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#favoritesCount')).toHaveText('2');
 
-    // Create a named player -> favorites are isolated per player
+    // Open collapsible players panel (closed by default) and create a named player -> favorites are isolated per player
+    await page.locator('#btnTogglePlayersPanel').click();
     await page.locator('#newPlayerInput').fill('שרה');
     await page.locator('#btnAddPlayer').click();
     await expect(page.locator('#favoritesCount')).toHaveText('0');
