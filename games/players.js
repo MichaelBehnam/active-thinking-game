@@ -134,6 +134,23 @@
     return String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
   }
 
+  function normalizeGameId(gameId) {
+    return String(gameId == null ? '' : gameId).trim();
+  }
+
+  function sanitizeFavorites(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    raw.forEach((item) => {
+      const gid = normalizeGameId(item);
+      if (!gid || seen.has(gid) || out.length >= 200) return;
+      seen.add(gid);
+      out.push(gid);
+    });
+    return out;
+  }
+
   function createId() {
     return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
   }
@@ -227,7 +244,8 @@
         id,
         name: name.slice(0, MAX_NAME_LENGTH),
         createdAt: typeof p.createdAt === 'string' && p.createdAt ? p.createdAt : new Date().toISOString(),
-        games
+        games,
+        favorites: sanitizeFavorites(p.favorites)
       });
     });
 
@@ -238,19 +256,20 @@
     return {
       version: 1,
       activePlayerId: activeId,
-      players
+      players,
+      guestFavorites: sanitizeFavorites(parsed.guestFavorites)
     };
   }
 
   function loadState() {
     const raw = readRaw();
     if (!raw) {
-      return { version: 1, activePlayerId: null, players: [] };
+      return { version: 1, activePlayerId: null, players: [], guestFavorites: [] };
     }
     try {
       return normalizeState(JSON.parse(raw));
     } catch (e) {
-      return { version: 1, activePlayerId: null, players: [] };
+      return { version: 1, activePlayerId: null, players: [], guestFavorites: [] };
     }
   }
 
@@ -345,7 +364,8 @@
       id: createId(),
       name: clean,
       createdAt: new Date().toISOString(),
-      games: {}
+      games: {},
+      favorites: []
     };
     state.players.push(player);
     state.activePlayerId = player.id;
@@ -396,6 +416,167 @@
     const player = state.players.find((p) => p.id === pid);
     if (!player || !player.games || !player.games[gameId]) return null;
     return clone(player.games[gameId]);
+  }
+
+  function getFavorites(playerId) {
+    const state = loadState();
+    if (playerId) {
+      const target = state.players.find((p) => p.id === playerId);
+      return target ? clone(target.favorites || []) : [];
+    }
+    if (state.activePlayerId) {
+      const active = state.players.find((p) => p.id === state.activePlayerId);
+      if (active) return clone(active.favorites || []);
+    }
+    return clone(state.guestFavorites || []);
+  }
+
+  function isFavorite(gameId, playerId) {
+    const gid = normalizeGameId(gameId);
+    if (!gid) return false;
+    return getFavorites(playerId).includes(gid);
+  }
+
+  function setFavorite(gameId, shouldBeFavorite, playerId) {
+    const gid = normalizeGameId(gameId);
+    if (!gid) {
+      return { ok: false, error: 'מזהה משחק חסר.' };
+    }
+    const state = loadState();
+    let targetList = null;
+    let targetPlayer = null;
+    if (playerId) {
+      targetPlayer = state.players.find((p) => p.id === playerId) || null;
+      if (!targetPlayer) {
+        return { ok: false, error: 'השחקן לא נמצא.' };
+      }
+      targetList = sanitizeFavorites(targetPlayer.favorites);
+    } else if (state.activePlayerId) {
+      targetPlayer = state.players.find((p) => p.id === state.activePlayerId) || null;
+      if (targetPlayer) {
+        targetList = sanitizeFavorites(targetPlayer.favorites);
+      }
+    }
+    if (!targetList) {
+      targetList = sanitizeFavorites(state.guestFavorites);
+    }
+
+    const want = Boolean(shouldBeFavorite);
+    const exists = targetList.includes(gid);
+    if (want && !exists) {
+      targetList.push(gid);
+    } else if (!want && exists) {
+      targetList = targetList.filter((id) => id !== gid);
+    }
+    targetList = sanitizeFavorites(targetList);
+
+    if (targetPlayer) {
+      targetPlayer.favorites = targetList;
+    } else {
+      state.guestFavorites = targetList;
+    }
+    saveState(state);
+    return { ok: true, gameId: gid, isFavorite: want, favorites: clone(targetList) };
+  }
+
+  function toggleFavorite(gameId, playerId) {
+    const gid = normalizeGameId(gameId);
+    if (!gid) {
+      return { ok: false, error: 'מזהה משחק חסר.' };
+    }
+    return setFavorite(gid, !isFavorite(gid, playerId), playerId);
+  }
+
+  function getLevelSuggestion(gameId, options) {
+    const gid = normalizeGameId(gameId);
+    if (!gid) return null;
+    const opts = options && typeof options === 'object' ? options : {};
+    const stats = getGameStats(gid, opts.playerId);
+    if (!stats || (stats.gamesPlayed || 0) <= 0) return null;
+
+    const history = Array.isArray(stats.history) ? stats.history : [];
+    if (history.length === 0) return null;
+
+    const minLevel = Math.max(1, Math.round(Number(opts.minLevel) || 1));
+    const maxLevel = Math.max(minLevel, Math.round(Number(opts.maxLevel) || 10));
+    const clampLvl = (val) => Math.max(minLevel, Math.min(maxLevel, Math.round(Number(val) || minLevel)));
+
+    const lastLevel = clampLvl(history[0].level || stats.lastLevel || minLevel);
+    const recentAtLevel = [];
+    for (let i = 0; i < history.length && recentAtLevel.length < 3; i += 1) {
+      if (clampLvl(history[i].level) !== lastLevel) break;
+      recentAtLevel.push(history[i]);
+    }
+    if (recentAtLevel.length === 0) return null;
+
+    const sampleCount = recentAtLevel.length;
+    const latestAccuracy = Math.max(0, Math.min(100, Math.round(Number(recentAtLevel[0].accuracy) || 0)));
+    const avgAccuracy = Math.round(
+      recentAtLevel.reduce((sum, r) => sum + Math.max(0, Math.min(100, Number(r.accuracy) || 0)), 0) / sampleCount
+    );
+
+    let direction = 'stay';
+    let suggestedLevel = lastLevel;
+    let title = '';
+    let badge = '';
+    let shortLabel = '';
+    let reason = '';
+    let ctaLabel = '';
+
+    if (lastLevel < maxLevel && (avgAccuracy >= 85 || (sampleCount >= 2 && avgAccuracy >= 80))) {
+      direction = 'up';
+      suggestedLevel = Math.min(maxLevel, lastLevel + 1);
+      title = 'מוכנים לאתגר עדין חדש?';
+      badge = 'מומלץ: רמה ' + suggestedLevel + ' ↑';
+      shortLabel = 'רמה ' + suggestedLevel + ' ↑';
+      reason = sampleCount === 1
+        ? 'באימון האחרון ברמה ' + lastLevel + ' השגתם ' + latestAccuracy + '% דיוק — אפשר לנסות את רמה ' + suggestedLevel + ' בנחת.'
+        : 'ב-' + sampleCount + ' האימונים האחרונים ברמה ' + lastLevel + ' שמרתם על ממוצע של ' + avgAccuracy + '% דיוק — נראה שאתם מוכנים לרמה ' + suggestedLevel + '!';
+      ctaLabel = 'בחר רמה ' + suggestedLevel;
+    } else if (lastLevel > minLevel && (avgAccuracy < 55 || (sampleCount >= 2 && avgAccuracy < 62))) {
+      direction = 'down';
+      suggestedLevel = Math.max(minLevel, lastLevel - 1);
+      title = 'אולי ננסה קצב מעט רגוע יותר?';
+      badge = 'מומלץ: רמה ' + suggestedLevel + ' ↓';
+      shortLabel = 'רמה ' + suggestedLevel + ' ↓';
+      reason = sampleCount === 1
+        ? 'באימון האחרון ברמה ' + lastLevel + ' הדיוק היה ' + latestAccuracy + '%. רמה ' + suggestedLevel + ' תיתן תרגול רגוע ומהנה יותר.'
+        : 'ב-' + sampleCount + ' האימונים האחרונים ברמה ' + lastLevel + ' הממוצע היה ' + avgAccuracy + '%. רמה ' + suggestedLevel + ' תיתן תרגול רגוע ומהנה יותר.';
+      ctaLabel = 'עבור לרמה ' + suggestedLevel;
+    } else if (lastLevel === maxLevel && avgAccuracy >= 85) {
+      direction = 'mastered';
+      suggestedLevel = maxLevel;
+      title = 'כל הכבוד! שליטה מרשימה ברמה הגבוהה ביותר';
+      badge = '★ רמה ' + maxLevel + ' (שליטה מלאה)';
+      shortLabel = '★ רמה ' + maxLevel;
+      reason = 'הגעתם לממוצע של ' + avgAccuracy + '% דיוק ברמה ' + maxLevel + ' — המשיכו לתרגל בקצב שנוח לכם.';
+      ctaLabel = 'בחר רמה ' + maxLevel;
+    } else {
+      direction = 'stay';
+      suggestedLevel = lastLevel;
+      title = 'רמה ' + lastLevel + ' מתאימה לקצב שלכם';
+      badge = 'מומלץ: רמה ' + lastLevel;
+      shortLabel = 'רמה ' + lastLevel;
+      reason = sampleCount === 1
+        ? 'באימון האחרון ברמה ' + lastLevel + ' השגתם ' + latestAccuracy + '% דיוק — זו רמה נעימה ומדויקת להמשך.'
+        : 'ב-' + sampleCount + ' האימונים האחרונים ברמה ' + lastLevel + ' השגתם ממוצע של ' + avgAccuracy + '% דיוק — זו רמה נעימה ומדויקת להמשך.';
+      ctaLabel = 'המשך מרמה ' + lastLevel;
+    }
+
+    return {
+      gameId: gid,
+      direction,
+      lastLevel,
+      suggestedLevel,
+      avgAccuracy,
+      latestAccuracy,
+      sampleCount,
+      title,
+      badge,
+      shortLabel,
+      reason,
+      ctaLabel
+    };
   }
 
   function recordSession(gameId, record, playerId) {
@@ -693,9 +874,18 @@
           }
           changed = true;
         });
+        const mergedFavs = sanitizeFavorites((match.favorites || []).concat(incP.favorites || []));
+        if (mergedFavs.length !== (match.favorites || []).length) {
+          match.favorites = mergedFavs;
+          changed = true;
+        }
         if (changed) updatedPlayers += 1;
       }
     });
+
+    const mergedGuestFavorites = sanitizeFavorites(
+      (current.guestFavorites || []).concat(incoming.guestFavorites || [])
+    );
 
     let activePlayerId = current.activePlayerId;
     if (!activePlayerId || !mergedPlayers.some((p) => p.id === activePlayerId)) {
@@ -711,7 +901,8 @@
       state: normalizeState({
         version: 1,
         activePlayerId,
-        players: mergedPlayers
+        players: mergedPlayers,
+        guestFavorites: mergedGuestFavorites
       }),
       addedPlayers,
       updatedPlayers
@@ -1210,6 +1401,91 @@
         gap: 10px;
         align-items: center;
       }
+      .at-fav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .at-fav-btn.active {
+        background: var(--warn-soft, #fef0d6);
+        border-color: #d97706;
+        color: var(--warn, #9a4d06);
+      }
+      .at-level-suggestion {
+        display: none;
+        margin: 0 0 16px;
+        padding: 16px 20px;
+        border-radius: 16px;
+        border: 2px solid #9ec0d6;
+        border-right-width: 6px;
+        background: var(--primary-soft, #e3eff6);
+        color: var(--ink, #1f1a14);
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .at-level-suggestion.active {
+        display: flex;
+      }
+      .at-level-suggestion.dir-up,
+      .at-level-suggestion.dir-mastered {
+        background: var(--success-soft, #e0f2eb);
+        border-color: var(--success, #1b6b52);
+      }
+      .at-level-suggestion.dir-down {
+        background: var(--warn-soft, #fef0d6);
+        border-color: #d97706;
+      }
+      .at-level-suggestion-body {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1 1 260px;
+        min-width: 0;
+      }
+      .at-level-suggestion-title {
+        font-size: 1em;
+        font-weight: 800;
+        color: var(--ink, #1f1a14);
+      }
+      .at-level-suggestion-reason {
+        font-size: 0.9em;
+        font-weight: 600;
+        color: var(--ink-muted, #4a4035);
+        line-height: 1.5;
+      }
+      .at-level-suggestion-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      .at-level-selected-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--surface, #ffffff);
+        border: 2px solid var(--success, #1b6b52);
+        color: var(--success, #1b6b52);
+        font-size: 0.88em;
+        font-weight: 800;
+      }
+      .at-results-level-advice {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1.5px solid rgba(31, 26, 20, 0.16);
+        font-size: 0.92em;
+        font-weight: 700;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -1246,6 +1522,7 @@
             <label for="atPlayerSelect" class="at-player-label">מי משחק כעת?</label>
             <select id="atPlayerSelect" class="at-player-select"></select>
             <button id="atToggleAddBtn" type="button" class="at-player-btn">+ הוספת שחקן</button>
+            <button id="atFavoriteToggleBtn" type="button" class="at-player-btn at-fav-btn" aria-pressed="false">☆ הוסף למועדפים</button>
           </div>
           <div id="atPlayerStats" class="at-player-stats"></div>
           <form id="atAddPlayerForm" class="at-player-inline-form">
@@ -1260,6 +1537,19 @@
       `;
       headerBar.insertAdjacentElement('afterend', playerBar);
       bindComfortControls(playerBar);
+    }
+
+    const screenInstructions = document.getElementById('screen-instructions');
+    const levelSelectEl = document.getElementById('levelSelect');
+    const setupControlsEl = screenInstructions ? screenInstructions.querySelector('.setup-controls') : null;
+    let levelSuggestionCard = document.getElementById('atLevelSuggestionCard');
+    if (screenInstructions && setupControlsEl && !levelSuggestionCard) {
+      levelSuggestionCard = document.createElement('div');
+      levelSuggestionCard.id = 'atLevelSuggestionCard';
+      levelSuggestionCard.className = 'at-level-suggestion';
+      levelSuggestionCard.setAttribute('role', 'status');
+      levelSuggestionCard.setAttribute('aria-live', 'polite');
+      setupControlsEl.insertAdjacentElement('beforebegin', levelSuggestionCard);
     }
 
     const screenResults = document.getElementById('screen-results');
@@ -1280,6 +1570,7 @@
     const elSelect = document.getElementById('atPlayerSelect');
     const elStats = document.getElementById('atPlayerStats');
     const elToggleAdd = document.getElementById('atToggleAddBtn');
+    const elFavToggle = document.getElementById('atFavoriteToggleBtn');
     const elAddForm = document.getElementById('atAddPlayerForm');
     const elNewInput = document.getElementById('atNewPlayerInput');
     const elCancelAdd = document.getElementById('atCancelAddBtn');
@@ -1337,6 +1628,89 @@
       }
     }
 
+    function getLevelBounds() {
+      if (!levelSelectEl || !levelSelectEl.options || levelSelectEl.options.length === 0) {
+        return { minLevel: 1, maxLevel: 10 };
+      }
+      let minLvl = Infinity;
+      let maxLvl = -Infinity;
+      for (let i = 0; i < levelSelectEl.options.length; i += 1) {
+        const val = Number(levelSelectEl.options[i].value);
+        if (Number.isFinite(val) && val > 0) {
+          if (val < minLvl) minLvl = val;
+          if (val > maxLvl) maxLvl = val;
+        }
+      }
+      if (!Number.isFinite(minLvl) || !Number.isFinite(maxLvl)) {
+        return { minLevel: 1, maxLevel: 10 };
+      }
+      return { minLevel: minLvl, maxLevel: maxLvl };
+    }
+
+    function applySuggestedLevel(targetLevel) {
+      if (!levelSelectEl) return false;
+      const targetStr = String(targetLevel);
+      const hasOption = Array.from(levelSelectEl.options || []).some((opt) => opt.value === targetStr);
+      if (!hasOption) return false;
+      levelSelectEl.value = targetStr;
+      try {
+        levelSelectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) {
+        // Ignore older event fallback issues
+      }
+      renderLevelSuggestion();
+      return true;
+    }
+
+    function renderFavoriteToggle() {
+      if (!elFavToggle) return;
+      const fav = isFavorite(gameId);
+      elFavToggle.classList.toggle('active', fav);
+      elFavToggle.setAttribute('aria-pressed', fav ? 'true' : 'false');
+      elFavToggle.textContent = fav ? '★ במועדפים' : '☆ הוסף למועדפים';
+      elFavToggle.setAttribute('title', fav ? 'הסר משחק זה מרשימת המועדפים' : 'שמור משחק זה ברשימת המועדפים לגישה מהירה');
+    }
+
+    function renderLevelSuggestion() {
+      if (!levelSuggestionCard) return;
+      const suggestion = getLevelSuggestion(gameId, getLevelBounds());
+      if (!suggestion) {
+        levelSuggestionCard.className = 'at-level-suggestion';
+        levelSuggestionCard.innerHTML = '';
+        return;
+      }
+
+      const icon = suggestion.direction === 'up'
+        ? '🌱'
+        : suggestion.direction === 'down'
+          ? '🌿'
+          : suggestion.direction === 'mastered'
+            ? '★'
+            : '✓';
+
+      const currentVal = levelSelectEl ? Number(levelSelectEl.value) : null;
+      const alreadySelected = currentVal === suggestion.suggestedLevel;
+
+      const actionHtml = alreadySelected
+        ? '<span class="at-level-selected-pill">✓ רמה ' + suggestion.suggestedLevel + ' נבחרה כעת</span>'
+        : '<button id="atApplySuggestedLevelBtn" type="button" class="at-player-btn primary">' + escapeHtml(suggestion.ctaLabel) + '</button>';
+
+      levelSuggestionCard.className = 'at-level-suggestion active dir-' + suggestion.direction;
+      levelSuggestionCard.innerHTML =
+        '<div class="at-level-suggestion-body">' +
+          '<div class="at-level-suggestion-title">' + icon + ' ' + escapeHtml(suggestion.title) + '</div>' +
+          '<div class="at-level-suggestion-reason">' + escapeHtml(suggestion.reason) + '</div>' +
+        '</div>' +
+        '<div class="at-level-suggestion-actions">' + actionHtml + '</div>';
+
+      const applyBtn = document.getElementById('atApplySuggestedLevelBtn');
+      if (applyBtn) {
+        applyBtn.addEventListener('click', () => {
+          applySuggestedLevel(suggestion.suggestedLevel);
+        });
+      }
+    }
+
     function renderPlayerBar() {
       const state = loadState();
       const players = state.players;
@@ -1353,6 +1727,7 @@
         .join('');
       elSelect.innerHTML = optionsHtml;
       elSelect.value = active ? active.id : '';
+      renderFavoriteToggle();
 
       if (active) {
         const gs = active.games && active.games[gameId] ? active.games[gameId] : null;
@@ -1409,11 +1784,32 @@
             '<button type="button" class="at-player-btn primary js-banner-reconnect-autosave">🔓 אשר שמירה לקובץ</button>' +
           '</div>';
       }
-      resultsBanner.innerHTML = '<div>' + msg + '</div>' + autoSaveHtml;
+      const suggestion = getLevelSuggestion(gameId, getLevelBounds());
+      let levelAdviceHtml = '';
+      if (suggestion) {
+        const curSelected = levelSelectEl ? Number(levelSelectEl.value) : null;
+        const applyBtnHtml = levelSelectEl && curSelected !== suggestion.suggestedLevel
+          ? '<button type="button" class="at-player-btn primary js-banner-apply-level">' + escapeHtml(suggestion.ctaLabel) + ' לפעם הבאה</button>'
+          : '<span class="at-level-selected-pill">✓ רמה ' + suggestion.suggestedLevel + ' מוכנה לפעם הבאה</span>';
+        levelAdviceHtml =
+          '<div class="at-results-level-advice">' +
+            '<span>💡 המלצה עדינה להמשך: ' + escapeHtml(suggestion.reason) + '</span>' +
+            applyBtnHtml +
+          '</div>';
+      }
+      resultsBanner.innerHTML = '<div>' + msg + '</div>' + autoSaveHtml + levelAdviceHtml;
       const bannerReconBtn = resultsBanner.querySelector('.js-banner-reconnect-autosave');
       if (bannerReconBtn) {
         bannerReconBtn.addEventListener('click', () => {
           reconnectAutoSaveFile();
+        });
+      }
+      const bannerApplyLevelBtn = resultsBanner.querySelector('.js-banner-apply-level');
+      if (bannerApplyLevelBtn && suggestion) {
+        bannerApplyLevelBtn.addEventListener('click', () => {
+          if (applySuggestedLevel(suggestion.suggestedLevel)) {
+            renderSavedBanner(curRes);
+          }
         });
       }
     }
@@ -1454,6 +1850,7 @@
         if (res.saved) {
           syncHistoryFromPlayer();
           renderPlayerBar();
+          renderLevelSuggestion();
           renderSavedBanner(res);
         }
       }
@@ -1490,7 +1887,21 @@
       setActivePlayer(elSelect.value || null);
       syncHistoryFromPlayer();
       renderPlayerBar();
+      renderLevelSuggestion();
     });
+
+    if (elFavToggle) {
+      elFavToggle.addEventListener('click', () => {
+        toggleFavorite(gameId);
+        renderFavoriteToggle();
+      });
+    }
+
+    if (levelSelectEl) {
+      levelSelectEl.addEventListener('change', () => {
+        renderLevelSuggestion();
+      });
+    }
 
     elToggleAdd.addEventListener('click', () => {
       const opening = !elAddForm.classList.contains('active');
@@ -1521,11 +1932,13 @@
       elFormMsg.textContent = '';
       syncHistoryFromPlayer();
       renderPlayerBar();
+      renderLevelSuggestion();
     });
 
     subscribe(() => {
       syncHistoryFromPlayer();
       renderPlayerBar();
+      renderLevelSuggestion();
     });
 
     subscribeAutoSave(() => {
@@ -1566,6 +1979,7 @@
     // Initial sync
     syncHistoryFromPlayer();
     renderPlayerBar();
+    renderLevelSuggestion();
 
     return {
       onSessionComplete(record) {
@@ -1576,6 +1990,7 @@
           if (res.saved) {
             syncHistoryFromPlayer();
             renderPlayerBar();
+            renderLevelSuggestion();
             renderSavedBanner(res);
           }
           return res;
@@ -1600,6 +2015,11 @@
     renamePlayer,
     deletePlayer,
     getGameStats,
+    getFavorites,
+    isFavorite,
+    setFavorite,
+    toggleFavorite,
+    getLevelSuggestion,
     recordSession,
     getPlayerSummary,
     getLeaderboard,
