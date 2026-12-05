@@ -268,16 +268,252 @@
       transform: translateY(-2px);
     }
 
+    /* Collapsible Panel Header (shared by Players & Recent Games panels) */
+    .panel-toggle-header {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 0.98em;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: right;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .panel-toggle-header:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .panel-toggle-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .panel-toggle-title {
+      font-size: 1.05em;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .panel-toggle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82em;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .panel-toggle-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 0.84em;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .panel-toggle-arrow {
+      display: inline-block;
+      font-size: 1em;
+      line-height: 1;
+    }
+
     /* Friendly Player Panel */
     .players-panel {
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow-soft);
-      padding: 20px 22px;
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .players-panel.is-collapsed {
+      gap: 0;
+    }
+
+    .players-panel-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .players-panel.is-collapsed .players-panel-body,
+    .players-panel-body[hidden] {
+      display: none;
+    }
+
+    /* Recently Played Games Panel */
+    .recent-games-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-right: 6px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .recent-games-panel.is-collapsed {
+      gap: 0;
+    }
+
+    .recent-games-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .recent-games-panel.is-collapsed .recent-games-body,
+    .recent-games-body[hidden] {
+      display: none;
+    }
+
+    .recent-games-empty {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+      color: var(--ink-muted);
+      font-size: 0.92em;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .recent-games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .recent-game-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: var(--surface-tint);
+      border: 2px solid var(--border);
+      text-decoration: none;
+      color: var(--ink);
+      min-height: 118px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .recent-game-card:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .recent-game-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .recent-game-rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76em;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .recent-game-card:first-child .recent-game-rank {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .recent-game-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .recent-game-icon {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+    }
+
+    .recent-game-name {
+      font-size: 0.98em;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .recent-game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82em;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .recent-game-score {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    html[data-contrast="high"] .panel-toggle-header,
+    html[data-contrast="high"] .recent-games-panel,
+    html[data-contrast="high"] .recent-game-card {
+      border-width: 3px;
+      border-color: #000000;
+    }
+
+    html[data-contrast="high"] .recent-game-card:first-child .recent-game-rank {
+      background: #000000;
+      border-color: #000000;
+      color: #ffffff;
     }
 
     .players-row {
@@ -880,7 +1116,14 @@
       .btn-workout { width: 100%; min-height: 54px; padding: 12px 16px; }
       .workout-panel { padding: 14px 12px; }
       .workout-steps { grid-template-columns: 1fr; }
-      .players-panel { padding: 14px 12px; gap: 12px; }
+      .players-panel { padding: 12px; gap: 12px; }
+      .panel-toggle-header { padding: 10px 12px; min-height: 48px; gap: 8px; }
+      .panel-toggle-title { font-size: 0.96em; }
+      .panel-toggle-badge { font-size: 0.78em; padding: 3px 10px; }
+      .panel-toggle-action { font-size: 0.8em; padding: 4px 10px; }
+      .recent-games-panel { padding: 12px; gap: 12px; }
+      .recent-games-grid { grid-template-columns: 1fr; gap: 10px; }
+      .recent-game-card { min-height: 0; padding: 12px; }
       .players-row { flex-direction: column; align-items: stretch; gap: 10px; }
       .players-group { width: 100%; gap: 8px; }
       .player-select, .player-input { width: 100%; min-height: 48px; }
@@ -968,53 +1211,72 @@
       <div id="workoutSteps" class="workout-steps"></div>
     </section>
 
-    <!-- Friendly Player Management -->
-    <section class="players-panel" aria-label="ניהול שחקנים וציונים">
-      <div class="players-row">
-        <div class="players-group">
-          <label for="playerSelect" style="font-weight:800;">מי משחק עכשיו?</label>
-          <select id="playerSelect" class="player-select"></select>
+    <!-- Friendly Player Management (collapsed by default) -->
+    <section id="playersPanel" class="players-panel is-collapsed" aria-label="ניהול שחקנים וציונים">
+      <button
+        id="btnTogglePlayersPanel"
+        class="panel-toggle-header"
+        type="button"
+        aria-expanded="false"
+        aria-controls="playersPanelBody"
+      >
+        <span class="panel-toggle-title-wrap">
+          <span class="panel-toggle-title">👤 ניהול שחקנים וציונים</span>
+          <span id="playersPanelSummaryBadge" class="panel-toggle-badge">מצב אורח</span>
+        </span>
+        <span class="panel-toggle-action">
+          <span id="playersPanelToggleLabel">פתיחה</span>
+          <span id="playersPanelToggleArrow" class="panel-toggle-arrow" aria-hidden="true">▾</span>
+        </span>
+      </button>
+
+      <div id="playersPanelBody" class="players-panel-body" hidden>
+        <div class="players-row">
+          <div class="players-group">
+            <label for="playerSelect" style="font-weight:800;">מי משחק עכשיו?</label>
+            <select id="playerSelect" class="player-select"></select>
+          </div>
+          <form id="addPlayerForm" class="players-group">
+            <label for="newPlayerInput" style="font-weight:800;">שחקן חדש:</label>
+            <input id="newPlayerInput" class="player-input" type="text" maxlength="40" placeholder="כתבו את שמכם..." />
+            <button id="btnAddPlayer" class="player-btn primary" type="submit">+ הוסף שחקן</button>
+            <button id="btnToggleScoreboard" class="player-btn" type="button">🏆 טבלת ציונים</button>
+          </form>
         </div>
-        <form id="addPlayerForm" class="players-group">
-          <label for="newPlayerInput" style="font-weight:800;">שחקן חדש:</label>
-          <input id="newPlayerInput" class="player-input" type="text" maxlength="40" placeholder="כתבו את שמכם..." />
-          <button id="btnAddPlayer" class="player-btn primary" type="submit">+ הוסף שחקן</button>
-          <button id="btnToggleScoreboard" class="player-btn" type="button">🏆 טבלת ציונים</button>
+
+        <div class="player-secondary-actions">
+          <span style="font-size:0.86em;font-weight:700;color:var(--ink-muted);">אפשרויות לשחקן שנבחר:</span>
+          <button id="btnRenamePlayer" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">✏️ שינוי שם</button>
+          <button id="btnDeletePlayer" class="player-btn danger" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">מחיקת שחקן</button>
+        </div>
+
+        <div class="player-backup-bar" aria-label="גיבוי ושחזור ציונים לקובץ">
+          <div class="player-backup-group">
+            <span style="font-size:0.88em;font-weight:800;color:var(--ink);">💾 גיבוי ציונים לקובץ:</span>
+            <button id="btnExportBackup" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">📥 הורדת גיבוי למחשב</button>
+            <button id="btnImportBackup" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">📂 שחזור ציונים מקובץ</button>
+            <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div id="autoSaveControlsMount" class="player-backup-group"></div>
+        </div>
+
+        <form id="renamePlayerBox" class="player-inline-box">
+          <label for="renamePlayerInput" style="font-weight:800;">שם חדש לשחקן:</label>
+          <input id="renamePlayerInput" class="player-input" type="text" maxlength="40" />
+          <button type="submit" class="player-btn primary">שמור שם</button>
+          <button id="btnCancelRename" type="button" class="player-btn">ביטול</button>
         </form>
-      </div>
 
-      <div class="player-secondary-actions">
-        <span style="font-size:0.86em;font-weight:700;color:var(--ink-muted);">אפשרויות לשחקן שנבחר:</span>
-        <button id="btnRenamePlayer" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">✏️ שינוי שם</button>
-        <button id="btnDeletePlayer" class="player-btn danger" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">מחיקת שחקן</button>
-      </div>
-
-      <div class="player-backup-bar" aria-label="גיבוי ושחזור ציונים לקובץ">
-        <div class="player-backup-group">
-          <span style="font-size:0.88em;font-weight:800;color:var(--ink);">💾 גיבוי ציונים לקובץ:</span>
-          <button id="btnExportBackup" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">📥 הורדת גיבוי למחשב</button>
-          <button id="btnImportBackup" class="player-btn" type="button" style="min-height:46px;padding:6px 14px;font-size:0.86em;">📂 שחזור ציונים מקובץ</button>
-          <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none;" />
+        <div id="deleteConfirmBox" class="player-inline-box" role="alertdialog" aria-label="אישור מחיקת שחקן">
+          <span id="deleteConfirmText" style="font-weight:800;"></span>
+          <button id="btnConfirmDelete" type="button" class="player-btn danger">כן, מחק שחקן וציונים</button>
+          <button id="btnCancelDelete" type="button" class="player-btn">ביטול</button>
         </div>
-        <div id="autoSaveControlsMount" class="player-backup-group"></div>
+
+        <div id="playerStatusMsg" class="player-status-msg" aria-live="polite"></div>
+
+        <div id="activePlayerSummary" class="player-summary-strip"></div>
       </div>
-
-      <form id="renamePlayerBox" class="player-inline-box">
-        <label for="renamePlayerInput" style="font-weight:800;">שם חדש לשחקן:</label>
-        <input id="renamePlayerInput" class="player-input" type="text" maxlength="40" />
-        <button type="submit" class="player-btn primary">שמור שם</button>
-        <button id="btnCancelRename" type="button" class="player-btn">ביטול</button>
-      </form>
-
-      <div id="deleteConfirmBox" class="player-inline-box" role="alertdialog" aria-label="אישור מחיקת שחקן">
-        <span id="deleteConfirmText" style="font-weight:800;"></span>
-        <button id="btnConfirmDelete" type="button" class="player-btn danger">כן, מחק שחקן וציונים</button>
-        <button id="btnCancelDelete" type="button" class="player-btn">ביטול</button>
-      </div>
-
-      <div id="playerStatusMsg" class="player-status-msg" aria-live="polite"></div>
-
-      <div id="activePlayerSummary" class="player-summary-strip"></div>
     </section>
 
     <!-- Scoreboard -->
@@ -1035,6 +1297,30 @@
         </div>
       </div>
       <div id="scoreboardDetailWrap" class="scoreboard-table-wrap"></div>
+    </section>
+
+    <!-- Recently Played Games (open by default, up to 5 unique games) -->
+    <section id="recentGamesPanel" class="recent-games-panel" aria-label="משחקים ששיחקתם לאחרונה">
+      <button
+        id="btnToggleRecentGames"
+        class="panel-toggle-header"
+        type="button"
+        aria-expanded="true"
+        aria-controls="recentGamesBody"
+      >
+        <span class="panel-toggle-title-wrap">
+          <span class="panel-toggle-title">🕒 משחקים ששיחקתם לאחרונה</span>
+          <span id="recentGamesCountBadge" class="panel-toggle-badge">0 מתוך 5</span>
+        </span>
+        <span class="panel-toggle-action">
+          <span id="recentGamesToggleLabel">סגירה</span>
+          <span id="recentGamesToggleArrow" class="panel-toggle-arrow" aria-hidden="true">▴</span>
+        </span>
+      </button>
+
+      <div id="recentGamesBody" class="recent-games-body">
+        <div id="recentGamesContent"></div>
+      </div>
     </section>
 
     <!-- Search & Category Filters -->
@@ -1211,6 +1497,21 @@
       const workoutPanel = document.getElementById('workoutPanel');
       const workoutSteps = document.getElementById('workoutSteps');
 
+      const playersPanel = document.getElementById('playersPanel');
+      const btnTogglePlayersPanel = document.getElementById('btnTogglePlayersPanel');
+      const playersPanelBody = document.getElementById('playersPanelBody');
+      const playersPanelSummaryBadge = document.getElementById('playersPanelSummaryBadge');
+      const playersPanelToggleLabel = document.getElementById('playersPanelToggleLabel');
+      const playersPanelToggleArrow = document.getElementById('playersPanelToggleArrow');
+
+      const recentGamesPanel = document.getElementById('recentGamesPanel');
+      const btnToggleRecentGames = document.getElementById('btnToggleRecentGames');
+      const recentGamesBody = document.getElementById('recentGamesBody');
+      const recentGamesContent = document.getElementById('recentGamesContent');
+      const recentGamesCountBadge = document.getElementById('recentGamesCountBadge');
+      const recentGamesToggleLabel = document.getElementById('recentGamesToggleLabel');
+      const recentGamesToggleArrow = document.getElementById('recentGamesToggleArrow');
+
       const playerSelect = document.getElementById('playerSelect');
       const addPlayerForm = document.getElementById('addPlayerForm');
       const newPlayerInput = document.getElementById('newPlayerInput');
@@ -1242,6 +1543,24 @@
         return g.file.replace(/^.*\//, '').replace(/\.html$/i, '');
       }
 
+      function setPlayersPanelOpen(open) {
+        const isOpen = Boolean(open);
+        playersPanel.classList.toggle('is-collapsed', !isOpen);
+        playersPanelBody.hidden = !isOpen;
+        btnTogglePlayersPanel.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        playersPanelToggleLabel.textContent = isOpen ? 'סגירה' : 'פתיחה';
+        playersPanelToggleArrow.textContent = isOpen ? '▴' : '▾';
+      }
+
+      function setRecentGamesPanelOpen(open) {
+        const isOpen = Boolean(open);
+        recentGamesPanel.classList.toggle('is-collapsed', !isOpen);
+        recentGamesBody.hidden = !isOpen;
+        btnToggleRecentGames.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        recentGamesToggleLabel.textContent = isOpen ? 'סגירה' : 'פתיחה';
+        recentGamesToggleArrow.textContent = isOpen ? '▴' : '▾';
+      }
+
       function setPlayerMsg(text, tone) {
         playerStatusMsg.className = 'player-status-msg' + (tone ? ' ' + tone : '');
         playerStatusMsg.textContent = text || '';
@@ -1263,12 +1582,14 @@
         btnDeletePlayer.disabled = !active;
 
         if (!active) {
+          playersPanelSummaryBadge.textContent = 'מצב אורח';
           renamePlayerBox.classList.remove('active');
           deleteConfirmBox.classList.remove('active');
           activePlayerSummary.classList.remove('active');
           activePlayerSummary.innerHTML = '';
         } else {
           const sum = Players.getPlayerSummary(active);
+          playersPanelSummaryBadge.textContent = `פעיל: ${active.name} • ★ ${sum.bestScoresSum} שיאים`;
           const validIds = new Set(GAMES.map(getGameIdFromItem));
           const favCount = (Players.getFavorites ? Players.getFavorites() : []).filter((id) => validIds.has(id)).length;
           const favPill = favCount > 0 ? `<span class="stat-pill">⭐ מועדפים: ${favCount}</span>` : '';
@@ -1281,6 +1602,58 @@
             ${favPill}
           `;
         }
+      }
+
+      function renderRecentGamesPanel() {
+        const maxRecent = (Players && Players.MAX_RECENT_GAMES) || 5;
+        const rawIds = Players && Players.getRecentGames ? Players.getRecentGames() : [];
+        const active = Players.getActivePlayer();
+        const gameById = new Map(GAMES.map((g) => [getGameIdFromItem(g), g]));
+        const seen = new Set();
+        const recentItems = [];
+        rawIds.forEach((id) => {
+          if (seen.has(id) || recentItems.length >= maxRecent) return;
+          const g = gameById.get(id);
+          if (!g) return;
+          seen.add(id);
+          recentItems.push(g);
+        });
+
+        recentGamesCountBadge.textContent = `${recentItems.length} מתוך ${maxRecent}`;
+
+        if (recentItems.length === 0) {
+          recentGamesContent.innerHTML =
+            '<p class="recent-games-empty">עדיין לא שיחקתם במשחק. בחרו משחק מהרשימה למטה, והוא יופיע כאן לגישה מהירה (עד 5 משחקים אחרונים ללא כפילויות).</p>';
+          return;
+        }
+
+        const cardsHtml = recentItems.map((g, idx) => {
+          const gid = getGameIdFromItem(g);
+          const cat = CATEGORIES.find((c) => c.id === g.cat);
+          const stats = active && active.games ? active.games[gid] : null;
+          const rankLabel = idx === 0 ? 'אחרון' : `#${idx + 1}`;
+          const scoreHtml = stats && stats.gamesPlayed > 0
+            ? `<span class="recent-game-score">★ ${stats.bestScore}</span>`
+            : '';
+          return `
+            <a class="recent-game-card" href="${g.file}" data-recent-game="${Players.escapeHtml(gid)}">
+              <div class="recent-game-card-top">
+                <span class="recent-game-rank">${rankLabel}</span>
+                <span class="skill-tag ${cat ? cat.tagClass : 'tag-bonus'}" style="font-size:0.74em;padding:2px 8px;">${cat ? cat.tagLabel : ''}</span>
+              </div>
+              <div class="recent-game-title-row">
+                <span class="recent-game-icon" aria-hidden="true">${g.icon}</span>
+                <span class="recent-game-name">${Players.escapeHtml(g.he)}</span>
+              </div>
+              <div class="recent-game-footer">
+                <span>למשחק ←</span>
+                ${scoreHtml}
+              </div>
+            </a>
+          `;
+        }).join('');
+
+        recentGamesContent.innerHTML = `<div id="recentGamesList" class="recent-games-grid">${cardsHtml}</div>`;
       }
 
       function updateFavoritesCount() {
@@ -1776,8 +2149,19 @@
         renderScoreboard();
       });
 
+      btnTogglePlayersPanel.addEventListener('click', () => {
+        const isCurrentlyOpen = !playersPanel.classList.contains('is-collapsed');
+        setPlayersPanelOpen(!isCurrentlyOpen);
+      });
+
+      btnToggleRecentGames.addEventListener('click', () => {
+        const isCurrentlyOpen = !recentGamesPanel.classList.contains('is-collapsed');
+        setRecentGamesPanelOpen(!isCurrentlyOpen);
+      });
+
       Players.subscribe(() => {
         renderPlayersBar();
+        renderRecentGamesPanel();
         renderCatalog();
         if (scoreboardPanel.classList.contains('active')) {
           renderScoreboard();
@@ -1789,7 +2173,10 @@
       }
 
       window.ActiveThinkingCatalog = GAMES;
+      setPlayersPanelOpen(false);
+      setRecentGamesPanelOpen(true);
       renderPlayersBar();
+      renderRecentGamesPanel();
       renderAutoSaveControls();
       renderCatalog();
     })();

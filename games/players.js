@@ -7,6 +7,7 @@
   const FS_STORE_NAME = 'handles';
   const FS_HANDLE_KEY = 'scores_backup_handle';
   const MAX_HISTORY_PER_GAME = 50;
+  const MAX_RECENT_GAMES = 5;
   const MAX_NAME_LENGTH = 40;
 
   let memoryFallbackRaw = null;
@@ -151,6 +152,39 @@
     return out;
   }
 
+  function sanitizeRecentGames(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    raw.forEach((item) => {
+      const gid = normalizeGameId(item);
+      if (!gid || seen.has(gid) || out.length >= MAX_RECENT_GAMES) return;
+      seen.add(gid);
+      out.push(gid);
+    });
+    return out;
+  }
+
+  function deriveRecentGamesFromStats(gamesMap) {
+    if (!gamesMap || typeof gamesMap !== 'object') return [];
+    return Object.keys(gamesMap)
+      .filter((gid) => gamesMap[gid] && (gamesMap[gid].gamesPlayed || 0) > 0)
+      .sort((a, b) => {
+        const aAt = gamesMap[a].lastPlayedAt || '';
+        const bAt = gamesMap[b].lastPlayedAt || '';
+        if (bAt > aAt) return 1;
+        if (bAt < aAt) return -1;
+        return a.localeCompare(b);
+      })
+      .slice(0, MAX_RECENT_GAMES);
+  }
+
+  function prependRecentGame(list, gameId) {
+    const gid = normalizeGameId(gameId);
+    if (!gid) return sanitizeRecentGames(list);
+    return sanitizeRecentGames([gid].concat(Array.isArray(list) ? list : []));
+  }
+
   function createId() {
     return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
   }
@@ -240,12 +274,17 @@
         });
       }
 
+      const recentGames = Array.isArray(p.recentGames)
+        ? sanitizeRecentGames(p.recentGames)
+        : deriveRecentGamesFromStats(games);
+
       players.push({
         id,
         name: name.slice(0, MAX_NAME_LENGTH),
         createdAt: typeof p.createdAt === 'string' && p.createdAt ? p.createdAt : new Date().toISOString(),
         games,
-        favorites: sanitizeFavorites(p.favorites)
+        favorites: sanitizeFavorites(p.favorites),
+        recentGames
       });
     });
 
@@ -257,19 +296,20 @@
       version: 1,
       activePlayerId: activeId,
       players,
-      guestFavorites: sanitizeFavorites(parsed.guestFavorites)
+      guestFavorites: sanitizeFavorites(parsed.guestFavorites),
+      guestRecentGames: sanitizeRecentGames(parsed.guestRecentGames)
     };
   }
 
   function loadState() {
     const raw = readRaw();
     if (!raw) {
-      return { version: 1, activePlayerId: null, players: [], guestFavorites: [] };
+      return { version: 1, activePlayerId: null, players: [], guestFavorites: [], guestRecentGames: [] };
     }
     try {
       return normalizeState(JSON.parse(raw));
     } catch (e) {
-      return { version: 1, activePlayerId: null, players: [], guestFavorites: [] };
+      return { version: 1, activePlayerId: null, players: [], guestFavorites: [], guestRecentGames: [] };
     }
   }
 
@@ -365,7 +405,8 @@
       name: clean,
       createdAt: new Date().toISOString(),
       games: {},
-      favorites: []
+      favorites: [],
+      recentGames: []
     };
     state.players.push(player);
     state.activePlayerId = player.id;
@@ -485,6 +526,69 @@
       return { ok: false, error: 'מזהה משחק חסר.' };
     }
     return setFavorite(gid, !isFavorite(gid, playerId), playerId);
+  }
+
+  function getRecentGames(playerId) {
+    const state = loadState();
+    if (playerId) {
+      const target = state.players.find((p) => p.id === playerId);
+      return target ? clone(target.recentGames || []) : [];
+    }
+    if (state.activePlayerId) {
+      const active = state.players.find((p) => p.id === state.activePlayerId);
+      if (active) return clone(active.recentGames || []);
+    }
+    return clone(state.guestRecentGames || []);
+  }
+
+  function recordRecentGame(gameId, playerId) {
+    const gid = normalizeGameId(gameId);
+    if (!gid) {
+      return { ok: false, error: 'מזהה משחק חסר.' };
+    }
+    const state = loadState();
+    let targetPlayer = null;
+    if (playerId) {
+      targetPlayer = state.players.find((p) => p.id === playerId) || null;
+      if (!targetPlayer) {
+        return { ok: false, error: 'השחקן לא נמצא.' };
+      }
+    } else if (state.activePlayerId) {
+      targetPlayer = state.players.find((p) => p.id === state.activePlayerId) || null;
+    }
+
+    let nextList;
+    if (targetPlayer) {
+      nextList = prependRecentGame(targetPlayer.recentGames, gid);
+      targetPlayer.recentGames = nextList;
+    } else {
+      nextList = prependRecentGame(state.guestRecentGames, gid);
+      state.guestRecentGames = nextList;
+    }
+    saveState(state);
+    return { ok: true, gameId: gid, recentGames: clone(nextList) };
+  }
+
+  function clearRecentGames(playerId) {
+    const state = loadState();
+    if (playerId) {
+      const target = state.players.find((p) => p.id === playerId) || null;
+      if (!target) {
+        return { ok: false, error: 'השחקן לא נמצא.' };
+      }
+      target.recentGames = [];
+    } else if (state.activePlayerId) {
+      const active = state.players.find((p) => p.id === state.activePlayerId) || null;
+      if (active) {
+        active.recentGames = [];
+      } else {
+        state.guestRecentGames = [];
+      }
+    } else {
+      state.guestRecentGames = [];
+    }
+    saveState(state);
+    return { ok: true, recentGames: [] };
   }
 
   function getLevelSuggestion(gameId, options) {
@@ -622,6 +726,7 @@
     }
 
     player.games[gameId] = existing;
+    player.recentGames = prependRecentGame(player.recentGames, gameId);
     saveState(state);
 
     return {
@@ -879,12 +984,20 @@
           match.favorites = mergedFavs;
           changed = true;
         }
+        const mergedRecent = sanitizeRecentGames((match.recentGames || []).concat(incP.recentGames || []));
+        if (JSON.stringify(mergedRecent) !== JSON.stringify(match.recentGames || [])) {
+          match.recentGames = mergedRecent;
+          changed = true;
+        }
         if (changed) updatedPlayers += 1;
       }
     });
 
     const mergedGuestFavorites = sanitizeFavorites(
       (current.guestFavorites || []).concat(incoming.guestFavorites || [])
+    );
+    const mergedGuestRecentGames = sanitizeRecentGames(
+      (current.guestRecentGames || []).concat(incoming.guestRecentGames || [])
     );
 
     let activePlayerId = current.activePlayerId;
@@ -902,7 +1015,8 @@
         version: 1,
         activePlayerId,
         players: mergedPlayers,
-        guestFavorites: mergedGuestFavorites
+        guestFavorites: mergedGuestFavorites,
+        guestRecentGames: mergedGuestRecentGames
       }),
       addedPlayers,
       updatedPlayers
@@ -1948,14 +2062,19 @@
       }
     });
 
-    // Clear pending guest record & optimize mobile layout whenever play screen toggles
+    // Clear pending guest record, record recent game & optimize mobile layout whenever play screen toggles
     const screenPlay = document.getElementById('screen-play');
     if (screenPlay && typeof MutationObserver === 'function') {
+      let wasPlaying = false;
       const syncPlayState = () => {
         const isPlaying = screenPlay.classList.contains('active');
         if (document.body) {
           document.body.classList.toggle('at-playing', isPlaying);
         }
+        if (isPlaying && !wasPlaying) {
+          recordRecentGame(gameId);
+        }
+        wasPlaying = isPlaying;
         if (isPlaying) {
           pendingGuestRecord = null;
           lastSaveResult = null;
@@ -1995,6 +2114,7 @@
           }
           return res;
         }
+        recordRecentGame(gameId);
         pendingGuestRecord = sanitizeRecord(record, gameId);
         if (pendingGuestRecord) {
           renderGuestSavePrompt(pendingGuestRecord);
@@ -2006,6 +2126,7 @@
 
   global.ActiveThinkingPlayers = {
     STORAGE_KEY,
+    MAX_RECENT_GAMES,
     escapeHtml,
     getState,
     getPlayers,
@@ -2019,6 +2140,9 @@
     isFavorite,
     setFavorite,
     toggleFavorite,
+    getRecentGames,
+    recordRecentGame,
+    clearRecentGames,
     getLevelSuggestion,
     recordSession,
     getPlayerSummary,
