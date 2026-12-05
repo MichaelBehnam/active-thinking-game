@@ -4,6 +4,12 @@
 
 ### *אימון מהנה, רגוע ונגיש למוח — 58 משחקי חשיבה ופנאי בעברית*
 
+<p align="center">
+  🌐 <strong>לכניסה לאתר החי:</strong>
+  <a dir="ltr" href="https://michaelbehnam.github.io/active-thinking-game/"><strong>https://michaelbehnam.github.io/active-thinking-game/</strong></a>
+</p>
+
+[![אתר חי](https://img.shields.io/badge/אתר%20חי-שחקו%20אונליין-0b533d?style=for-the-badge)](https://michaelbehnam.github.io/active-thinking-game/)
 [![משחקים](https://img.shields.io/badge/משחקים-58%20משחקים-1b4965?style=for-the-badge)](index.html)
 [![תחומים](https://img.shields.io/badge/תחומים-6%20קטגוריות-1b6b52?style=for-the-badge)](#-תחומי-החשיבה)
 [![שפה](https://img.shields.io/badge/שפה-עברית%20(RTL)-5b2e91?style=for-the-badge)](#)
@@ -11,6 +17,7 @@
 [![תלויות](https://img.shields.io/badge/תלויות-ללא%20התקנות-0b533d?style=for-the-badge)](#-איך-מריצים-את-האתר)
 
 <p align="center">
+  <a href="https://michaelbehnam.github.io/active-thinking-game/">כניסה לאתר החי</a> •
   <a href="#-אודות-האתר">אודות האתר</a> •
   <a href="#-תכונות-עיקריות">תכונות עיקריות</a> •
   <a href="#-תחומי-החשיבה">תחומי החשיבה</a> •
@@ -184,7 +191,14 @@ flowchart LR
 
 ## 🚀 איך מריצים את האתר
 
-מאחר שהאתר בנוי ב-HTML, CSS ו-JavaScript טהורים ללא שום תלויות חיצוניות או תהליך בנייה, ניתן להפעיל אותו תוך שניות:
+### 🌐 כניסה ישירה לאתר החי (ללא הורדה או התקנה)
+האתר באוויר וזמין מיד מכל מחשב, טאבלט או טלפון בכתובת:
+🌐 <a dir="ltr" href="https://michaelbehnam.github.io/active-thinking-game/"><strong>https://michaelbehnam.github.io/active-thinking-game/</strong></a>
+
+---
+
+### הרצה מקומית במחשב
+מאחר שהאתר בנוי ב-HTML, CSS ו-JavaScript טהורים ללא שום תלויות חיצוניות או תהליך בנייה, ניתן להפעיל אותו מקומית תוך שניות:
 
 ### אפשרות 1: פתיחה ישירה
 לחצו לחיצה כפולה על הקובץ [`index.html`](index.html) כדי לפתוח אותו בכל דפדפן מודרני (Chrome, Edge, Firefox או Safari).
