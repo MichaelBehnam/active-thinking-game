@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>לזכור בזמן — אימון חשיבה אקטיבית</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --danger: #a61b2b;
+      --danger-soft: #fde8ea;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .demo-note-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .demo-errand-card {
+      background: var(--surface);
+      border: 2px solid #86c7b1;
+      border-right: 6px solid var(--success);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92em;
+      font-weight: 700;
+    }
+
+    .demo-errand-icon {
+      font-size: 1.55em;
+      flex: 0 0 auto;
+    }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      overflow-wrap: break-word;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+    .status-banner.info { background: var(--primary-soft); border-color: var(--primary); color: #123449; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 360px;
+    }
+
+    /* Briefing (Memorize Errands Note) */
+    .briefing-panel {
+      background: linear-gradient(180deg, #fffdf7 0%, #fef7e6 100%);
+      border: 3px solid #d97706;
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 820px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+
+    .briefing-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .briefing-title {
+      margin: 0;
+      font-size: 1.28em;
+      font-weight: 800;
+      color: var(--warn);
+    }
+
+    .briefing-sub {
+      margin: 0;
+      font-size: 0.96em;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .errand-note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .errand-note-item {
+      background: var(--surface);
+      border: 2px solid #e6b86a;
+      border-right: 7px solid #d97706;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .errand-note-item.type-event {
+      border-color: #9ec0d6;
+      border-right-color: var(--primary);
+    }
+
+    .errand-note-icon {
+      flex: 0 0 56px;
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .errand-note-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .errand-note-kind {
+      font-size: 0.8em;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .errand-note-main {
+      font-size: 1.06em;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .briefing-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .briefing-tip {
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Active Day Stage */
+    .day-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .clock-bar {
+      background: var(--primary-soft);
+      border: 2px solid #9ec0d6;
+      border-radius: 16px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .clock-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1.15em;
+    }
+
+    .clock-face {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 2.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 1.05em;
+      font-weight: 800;
+      color: var(--primary);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .turn-progress-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .errands-tracker-pill {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .errands-tracker-pill.all-done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Peek Hint Box */
+    .peek-box {
+      display: none;
+      background: #fef9c3;
+      border: 2px solid #d97706;
+      border-radius: 14px;
+      padding: 14px 18px;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .peek-box.active {
+      display: flex;
+    }
+
+    .peek-title {
+      font-size: 0.94em;
+      font-weight: 800;
+      color: #713f12;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .peek-list {
+      margin: 0;
+      padding-right: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .peek-done {
+      text-decoration: line-through;
+      color: var(--success);
+    }
+
+    /* Current Event / Item Card */
+    .current-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .current-card.is-visitor {
+      background: linear-gradient(180deg, #fffdf9 0%, #edf6fb 100%);
+      border-color: var(--primary);
+    }
+
+    .card-kicker {
+      font-size: 0.86em;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 14px;
+    }
+
+    .current-card.is-visitor .card-kicker {
+      background: var(--primary-soft);
+      border-color: #9ec0d6;
+      color: var(--primary);
+    }
+
+    .card-visual {
+      width: 74px;
+      height: 74px;
+      border-radius: 20px;
+      background: var(--surface-soft);
+      border: 2.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .current-card.is-visitor .card-visual {
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+
+    .card-headline {
+      margin: 0;
+      font-size: 1.32em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-prompt {
+      margin: 0;
+      font-size: 0.94em;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .ongoing-buttons {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .basket-btn {
+      min-height: 58px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2.5px solid var(--primary);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1em;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 3px 0 rgba(27, 73, 101, 0.16);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .basket-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .basket-btn.visitor-greet {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--border-strong, #7c6f5e);
+      box-shadow: 0 2px 0 rgba(31, 26, 20, 0.12);
+      max-width: 420px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .basket-btn.visitor-greet:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    /* Household Errands Action Panel */
+    .errands-action-panel {
+      background: var(--surface-soft);
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .errands-action-panel.visitor-highlight {
+      border-color: #d97706;
+      background: #fdf6e7;
+    }
+
+    .errands-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .errands-panel-title {
+      margin: 0;
+      font-size: 0.96em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .errands-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .errand-action-btn {
+      min-height: 58px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #c27824;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.96em;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      box-shadow: 0 3px 0 rgba(154, 77, 6, 0.15);
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .errand-action-btn:hover:not(:disabled) {
+      background: var(--warn-soft);
+      transform: translateY(-1px);
+    }
+
+    .errand-action-btn.completed {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+      box-shadow: none;
+    }
+
+    .errand-action-icon {
+      font-size: 1.3em;
+      flex: 0 0 auto;
+    }
+
+    .stage-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Overlays */
+    #screen-play .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--surface) !important;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+    #screen-play .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 21px; max-width: 560px; line-height: 1.55; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .round-recap-list {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      text-align: right;
+    }
+
+    .round-recap-item {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 0.94em;
+      font-weight: 700;
+    }
+
+    .round-recap-item.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .round-recap-item.missed {
+      background: var(--warn-soft);
+      border-color: #d97706;
+      color: var(--warn);
+    }
+
+    /* Results & History */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .result-box-label { font-size: 18px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 32px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: var(--warn); }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .history-wrap { margin-top: 22px; }
+    .history-title { margin: 0 0 10px; font-size: 21px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 18px;
+      background: var(--surface);
+    }
+    .history-table th, .history-table td {
+      border: 1.5px solid var(--border);
+      padding: 10px 12px;
+      text-align: right;
+    }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* High Contrast overrides */
+    html[data-contrast="high"] .briefing-panel,
+    html[data-contrast="high"] .errand-note-item,
+    html[data-contrast="high"] .clock-bar,
+    html[data-contrast="high"] .current-card,
+    html[data-contrast="high"] .errands-action-panel,
+    html[data-contrast="high"] .basket-btn,
+    html[data-contrast="high"] .errand-action-btn,
+    html[data-contrast="high"] .peek-box {
+      border-width: 3px !important;
+      border-color: #000000 !important;
+    }
+
+    html[data-contrast="high"] .errand-action-btn.completed {
+      background: #d7f2e8;
+      color: #000000;
+    }
+
+    @media (max-width: 640px) {
+      .briefing-panel { padding: 14px 12px; gap: 12px; }
+      .errand-note-item { padding: 12px; gap: 10px; }
+      .errand-note-icon { flex: 0 0 44px; width: 44px; height: 44px; font-size: 24px; }
+      .clock-bar { padding: 10px 12px; gap: 8px; }
+      .clock-display { font-size: 1em; gap: 8px; }
+      .current-card { padding: 14px 12px; gap: 10px; }
+      .card-visual { width: 76px; height: 76px; font-size: 40px; border-radius: 18px; }
+      .card-headline { font-size: 1.2em; }
+      .ongoing-buttons { grid-template-columns: 1fr; gap: 10px; }
+      .basket-btn { min-height: 54px; }
+      .errands-action-panel { padding: 12px; }
+      .errands-actions-grid { grid-template-columns: 1fr; gap: 10px; }
+      .errand-action-btn { min-height: 54px; }
+      .stage-footer-actions .btn { width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="senior-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="btn btn-secondary" aria-label="חזרה לדף הבית"><span aria-hidden="true">🏠</span> חזרה לדף הבית</a>
+        <h1 class="game-title">⏰ לזכור בזמן</h1>
+        <span class="skill-badge">🧠 זיכרון עתידי (פרוספקטיבי)</span>
+        <span class="mode-badge">✓ בקצב אישי • ללא לחץ</span>
+      </div>
+      <div id="headerLevelInfo" class="stat-chip">רמה 1 מתוך 10</div>
+    </header>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <section id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading">איך משחקים ב"לזכור בזמן"?</h2>
+      <p class="instructions-intro">
+        משחק בוקר נעים לאימון <strong>זיכרון עתידי</strong> — היכולת לזכור לבצע סידור חשוב ברגע הנכון, בזמן שעסוקים במטלה רגועה בבית.
+      </p>
+
+      <ol class="rules-list">
+        <li><span><strong>קוראים את פתק הסידורים:</strong> בפתח כל סיבוב מופיעים 1 עד 3 סידורים לזכור — למשל לכבות קומקום בשעה מסוימת, או למסור חפץ כששכן מסוים מבקר.</span></li>
+        <li><span><strong>מסדרים פריטים בנחת:</strong> לחצו על <em>"זכרתי! מתחילים בסיבוב"</em>. בכל תור יופיע פריט ביתי למיין לסל המתאים (מטבח, סלון או גינה), והשעון יתקדם ברבע שעה.</span></li>
+        <li><span><strong>מבצעים את הסידור בזמן:</strong> כשמגיעה <strong>השעה המבוקשת</strong> (לפני שממיינים את הפריט) או כשמופיע <strong>השכן המתאים</strong> — לחצו על כפתור הסידור למטה!</span></li>
+        <li><span><strong>נתקעתם? אין שום לחץ:</strong> תמיד אפשר ללחוץ על <em>"📝 הצץ בפתק"</em> כדי להיזכר בסידורים שנותרו.</span></li>
+      </ol>
+
+      <div class="example-box">
+        <h3 class="example-title">דוגמה מוחשית לסידורים במהלך הבוקר</h3>
+        <div class="demo-note-grid">
+          <div class="demo-errand-card">
+            <span class="demo-errand-icon" aria-hidden="true">👩‍🦳</span>
+            <span><strong>לפי אורח:</strong> כשהשכנה מרים מגיעה — לחצו על <strong>"📖 מסור ספר מתכונים"</strong>.</span>
+          </div>
+          <div class="demo-errand-card">
+            <span class="demo-errand-icon" aria-hidden="true">🫖</span>
+            <span><strong>לפי שעה:</strong> כשהשעון מראה <strong style="white-space:nowrap;">09:45 (תור 4)</strong> — לחצו על <strong>"🫖 כבה קומקום"</strong> לפני המיון.</span>
+          </div>
+        </div>
+        <p style="margin:0;font-size:0.92em;font-weight:700;color:var(--ink-muted);">
+          אם מגיע שכן אחר שאין עבורו סידור — פשוט לוחצים על "👋 להגיד שלום ולהמשיך".
+        </p>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" type="button" class="btn btn-primary">▶ התחל משחק</button>
+      </div>
+      <p id="levelSummaryNote" class="level-summary-note"></p>
+
+      <div id="instructionsHistoryWrap" class="history-wrap" style="display:none;">
+        <h3 class="history-title">תוצאות קודמות באימון הנוכחי</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>שעה</th>
+                <th>רמה</th>
+                <th>דיוק</th>
+                <th>זמן ממוצע</th>
+                <th>ציון</th>
+              </tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAY SCREEN -->
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats">
+          <span id="hudLevel" class="stat-chip">רמה 1</span>
+          <span id="hudRound" class="stat-chip">סיבוב 1 מתוך 2</span>
+          <span id="hudScore" class="stat-chip">ציון: 0</span>
+        </div>
+        <div class="hud-stats">
+          <button id="btnPause" type="button" class="btn btn-secondary">⏸ הפסקה</button>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+        קראו את פתק הסידורים בקצב שלכם ולחצו כשאתם מוכנים.
+      </div>
+
+      <div class="stage-wrap">
+        <div id="gameStage">
+          <!-- Briefing View -->
+          <div id="briefingView" class="briefing-panel">
+            <div class="briefing-header">
+              <h2 id="briefingTitle" class="briefing-title">📝 פתק הסידורים לסיבוב 1</h2>
+              <span id="briefingCountBadge" class="stat-chip">סידור 1 לזכור</span>
+            </div>
+            <p class="briefing-sub">קראו בנחת את הסידורים שצריך לזכור בסיבוב הזה. כשתהיו מוכנים, הפתק יוסתר ונתחיל את הבוקר:</p>
+            <div id="errandNoteList" class="errand-note-list"></div>
+            <div class="briefing-footer">
+              <span class="briefing-tip">💡 אפשר להציץ בפתק בכל שלב אם רוצים תזכורת.</span>
+              <button id="btnReadyToPlay" type="button" class="btn btn-success">✓ זכרתי! מתחילים בסיבוב</button>
+            </div>
+          </div>
+
+          <!-- Active Play View -->
+          <div id="activePlayView" class="day-stage" style="display:none;">
+            <div class="clock-bar">
+              <div class="clock-display">
+                <span>🕒 השעה עכשיו:</span>
+                <span id="clockTimeLabel" class="clock-face">09:00</span>
+                <span id="clockTurnLabel">(תור 1 מתוך 6)</span>
+              </div>
+              <div class="turn-progress-pills">
+                <span id="errandsProgressPill" class="errands-tracker-pill">סידורים: 0 מתוך 1</span>
+              </div>
+            </div>
+
+            <div id="peekBox" class="peek-box" role="region" aria-label="תזכורת לפתק הסידורים">
+              <div class="peek-title">
+                <span>📝 הצצה בפתק הסידורים שלך:</span>
+                <button id="btnClosePeek" type="button" class="btn btn-secondary" style="min-height:44px;padding:4px 12px;font-size:0.86em;">הסתר פתק</button>
+              </div>
+              <ul id="peekList" class="peek-list"></ul>
+            </div>
+
+            <div id="currentCard" class="current-card">
+              <span id="cardKicker" class="card-kicker">פריט למיון</span>
+              <div id="cardVisual" class="card-visual" aria-hidden="true">🍎</div>
+              <h3 id="cardHeadline" class="card-headline">תפוח</h3>
+              <p id="cardPrompt" class="card-prompt">לאיזה סל שייך הפריט?</p>
+              <div id="ongoingButtons" class="ongoing-buttons"></div>
+            </div>
+
+            <div id="errandsActionPanel" class="errands-action-panel">
+              <div class="errands-panel-header">
+                <h3 class="errands-panel-title">📌 פעולות הסידורים — לחצו כאן כשמגיעה השעה או השכן המתאים:</h3>
+                <button id="btnPeekNote" type="button" class="btn btn-warn" style="min-height:48px;padding:6px 14px;font-size:0.88em;">📝 הצץ בפתק</button>
+              </div>
+              <div id="errandsActionsGrid" class="errands-actions-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-label="המשחק מושהה">
+          <h3 class="overlay-title">⏸ הפסקה רגועה</h3>
+          <p class="overlay-text">קחו נשימה או לגימת מים — כל ההתקדמות והסידורים שמורים בדיוק היכן שעצרתם.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" type="button" class="btn btn-primary">▶ המשך משחק</button>
+            <button id="btnQuitToInstructions" type="button" class="btn btn-secondary">חזרה להוראות</button>
+          </div>
+        </div>
+
+        <!-- Round Summary Overlay -->
+        <div id="roundOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-label="סיכום סיבוב">
+          <h3 id="roundOverlayTitle" class="overlay-title">✓ הסיבוב הסתיים!</h3>
+          <p id="roundOverlayText" class="overlay-text"></p>
+          <div id="roundRecapList" class="round-recap-list"></div>
+          <div class="overlay-actions">
+            <button id="btnNextRound" type="button" class="btn btn-success">המשך לסיבוב הבא ←</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading">🎉 סיכום האימון — לזכור בזמן</h2>
+      <p id="resultsPraise" class="instructions-intro"></p>
+
+      <div class="results-grid">
+        <div class="result-box">
+          <div class="result-box-label">ציון כולל</div>
+          <div id="resScore" class="result-box-value">0</div>
+        </div>
+        <div class="result-box">
+          <div class="result-box-label">דיוק כולל</div>
+          <div id="resAccuracy" class="result-box-value">0%</div>
+        </div>
+        <div class="result-box">
+          <div class="result-box-label">סידורים בזמן</div>
+          <div id="resErrands" class="result-box-value">0 / 0</div>
+        </div>
+        <div class="result-box">
+          <div class="result-box-label">רמה ששוחקה</div>
+          <div id="resLevel" class="result-box-value">1</div>
+        </div>
+      </div>
+
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+
+      <div class="results-actions">
+        <button id="btnPlayAgain" type="button" class="btn btn-primary">▶ שחק שוב</button>
+        <button id="btnBackToInstructions" type="button" class="btn btn-secondary">בחירת רמה / הוראות</button>
+        <a href="../index.html" class="btn btn-secondary"><span aria-hidden="true">🏠</span> חזרה לדף הבית</a>
+      </div>
+
+      <div id="resultsHistoryWrap" class="history-wrap">
+        <h3 class="history-title">היסטוריית האימונים במשחק זה</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>שעה</th>
+                <th>רמה</th>
+                <th>דיוק</th>
+                <th>זמן ממוצע</th>
+                <th>ציון</th>
+              </tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const LEVEL_CONFIGS = [
+        null,
+        { level: 1,  rounds: 2, turns: 6,  eventErrands: 1, clockErrands: 0, baskets: 2, actionSlots: 3, distractorVisitors: 0, desc: 'רמה 1 (היכרות): סידור 1 לפי ביקור שכן • 2 סלי מיון • 2 סיבובים קצרים' },
+        { level: 2,  rounds: 2, turns: 6,  eventErrands: 0, clockErrands: 1, baskets: 2, actionSlots: 3, distractorVisitors: 0, desc: 'רמה 2 (קלה): סידור 1 לפי שעה בשעון • 2 סלי מיון • 2 סיבובים' },
+        { level: 3,  rounds: 2, turns: 7,  eventErrands: 1, clockErrands: 1, baskets: 2, actionSlots: 3, distractorVisitors: 0, desc: 'רמה 3 (נוחה): 2 סידורים (שכן + שעה) • 2 סלי מיון • 2 סיבובים' },
+        { level: 4,  rounds: 2, turns: 8,  eventErrands: 1, clockErrands: 1, baskets: 2, actionSlots: 3, distractorVisitors: 1, desc: 'רמה 4 (בינונית-קלה): 2 סידורים • שכן מבקר נוסף • 2 סלי מיון' },
+        { level: 5,  rounds: 2, turns: 8,  eventErrands: 1, clockErrands: 1, baskets: 3, actionSlots: 4, distractorVisitors: 1, desc: 'רמה 5 (בינונית): 2 סידורים • 3 סלי מיון (מטבח, סלון, גינה)' },
+        { level: 6,  rounds: 3, turns: 8,  eventErrands: 1, clockErrands: 1, baskets: 3, actionSlots: 4, distractorVisitors: 1, desc: 'רמה 6 (מתקדמת-קלה): 3 סיבובים • 2 סידורים בכל סיבוב • 3 סלי מיון' },
+        { level: 7,  rounds: 3, turns: 9,  eventErrands: 1, clockErrands: 1, baskets: 3, actionSlots: 4, distractorVisitors: 2, desc: 'רמה 7 (מתקדמת): 3 סיבובים • 2 סידורים • 2 שכנים מבקרים נוספים' },
+        { level: 8,  rounds: 3, turns: 9,  eventErrands: 2, clockErrands: 1, baskets: 3, actionSlots: 4, distractorVisitors: 2, desc: 'רמה 8 (מאתגרת): 3 סידורים בכל סיבוב (2 שכנים + שעה אחת)' },
+        { level: 9,  rounds: 3, turns: 10, eventErrands: 1, clockErrands: 2, baskets: 3, actionSlots: 4, distractorVisitors: 2, desc: 'רמה 9 (גבוהה): 3 סידורים בכל סיבוב (שכן + 2 שעות שונות)' },
+        { level: 10, rounds: 3, turns: 10, eventErrands: 2, clockErrands: 1, baskets: 3, actionSlots: 4, distractorVisitors: 3, desc: 'רמה 10 (אלופים): 3 סידורים • 3 שכנים מבקרים נוספים • 3 סלי מיון' }
+      ];
+
+      const BASKETS = [
+        { id: 'kitchen', label: 'מטבח', icon: '🍳' },
+        { id: 'home',    label: 'סלון ובית', icon: '🛋️' },
+        { id: 'garden',  label: 'גינה וחוץ', icon: '🌿' }
+      ];
+
+      const SORT_ITEMS = [
+        // Kitchen (10)
+        { id: 'apple',    name: 'תפוח אדום',   icon: '🍎', basket: 'kitchen' },
+        { id: 'bread',    name: 'לחם טרי',     icon: '🥖', basket: 'kitchen' },
+        { id: 'tea',      name: 'כוס תה',      icon: '🍵', basket: 'kitchen' },
+        { id: 'soup',     name: 'סיר מרק',     icon: '🍲', basket: 'kitchen' },
+        { id: 'cheese',   name: 'גבינה צהובה', icon: '🧀', basket: 'kitchen' },
+        { id: 'tomato',   name: 'עגבנייה',     icon: '🍅', basket: 'kitchen' },
+        { id: 'spoon',    name: 'כף עץ',       icon: '🥄', basket: 'kitchen' },
+        { id: 'salad',    name: 'קערת סלט',    icon: '🥗', basket: 'kitchen' },
+        { id: 'egg',      name: 'ביצה',        icon: '🥚', basket: 'kitchen' },
+        { id: 'lemon',    name: 'לימון טרי',   icon: '🍋', basket: 'kitchen' },
+        // Home / Living room (10)
+        { id: 'glasses',  name: 'משקפי קריאה', icon: '👓', basket: 'home' },
+        { id: 'paper',    name: 'עיתון בוקר',  icon: '📰', basket: 'home' },
+        { id: 'candle',   name: 'נר ריחני',    icon: '🕯️', basket: 'home' },
+        { id: 'book',     name: 'ספר קריאה',   icon: '📚', basket: 'home' },
+        { id: 'chair',    name: 'כרית לספה',   icon: '🪑', basket: 'home' },
+        { id: 'photo',    name: 'אלבום תמונות',icon: '🖼️', basket: 'home' },
+        { id: 'clock',    name: 'שעון קיר',    icon: '🕰️', basket: 'home' },
+        { id: 'mirror',   name: 'מראה קטנה',   icon: '🪞', basket: 'home' },
+        { id: 'lamp',     name: 'פנס כיס',     icon: '🔦', basket: 'home' },
+        { id: 'yarn',     name: 'כדור צמר',    icon: '🧶', basket: 'home' },
+        // Garden / Outdoors (10)
+        { id: 'sunflower',name: 'פרח חמנייה',  icon: '🌻', basket: 'garden' },
+        { id: 'hat',      name: 'כובע שמש',    icon: '👒', basket: 'garden' },
+        { id: 'water',    name: 'משפך מים',    icon: '💧', basket: 'garden' },
+        { id: 'pot',      name: 'עציץ ירוק',   icon: '🌿', basket: 'garden' },
+        { id: 'seedling', name: 'שתיל קטן',    icon: '🌱', basket: 'garden' },
+        { id: 'gloves',   name: 'כפפות גינון', icon: '🧤', basket: 'garden' },
+        { id: 'bird',     name: 'שובך לציפור', icon: '🐦', basket: 'garden' },
+        { id: 'leaf',     name: 'ענף ירוק',    icon: '🍃', basket: 'garden' },
+        { id: 'tulip',    name: 'צבעוני פורח', icon: '🌷', basket: 'garden' },
+        { id: 'olive',    name: 'ענף זית',     icon: '🫒', basket: 'garden' }
+      ];
+
+      const VISITORS = [
+        { id: 'miriam', name: 'השכנה מרים',      shortName: 'מרים', icon: '👩‍🦳', gender: 'f' },
+        { id: 'david',  name: 'השכן דוד',        shortName: 'דוד',  icon: '👴',   gender: 'm' },
+        { id: 'rachel', name: 'רחל מהדירה ממול', shortName: 'רחל',  icon: '👩',   gender: 'f' },
+        { id: 'yossi',  name: 'הדוור יוסי',      shortName: 'יוסי', icon: '📬',   gender: 'm' },
+        { id: 'tamar',  name: 'הנכדה תמר',       shortName: 'תמר',  icon: '👧',   gender: 'f' },
+        { id: 'avi',    name: 'אבי מהמכולת',     shortName: 'אבי',  icon: '🧑‍🌾', gender: 'm' }
+      ];
+
+      const EVENT_ACTIONS = [
+        { id: 'give-book',     icon: '📖', buttonLabel: 'מסור ספר מתכונים',  infinitive: 'למסור את ספר המתכונים',  pastDone: 'מסרתם את ספר המתכונים' },
+        { id: 'give-keys',     icon: '🔑', buttonLabel: 'מסור מפתחות',       infinitive: 'למסור את המפתחות',       pastDone: 'מסרתם את המפתחות' },
+        { id: 'give-letter',   icon: '✉️', buttonLabel: 'מסור מכתב לשליחה',  infinitive: 'למסור את המכתב לשליחה',  pastDone: 'מסרתם את המכתב לשליחה' },
+        { id: 'give-jam',      icon: '🍯', buttonLabel: 'מסור צנצנת ריבה',   infinitive: 'למסור צנצנת ריבה ביתית', pastDone: 'מסרתם את צנצנת הריבה' },
+        { id: 'give-umbrella', icon: '☂️', buttonLabel: 'החזר מטרייה',       infinitive: 'להחזיר את המטרייה',      pastDone: 'החזרתם את המטרייה' },
+        { id: 'give-cookies',  icon: '🍪', buttonLabel: 'מסור קופסת עוגיות', infinitive: 'למסור קופסת עוגיות',     pastDone: 'מסרתם את קופסת העוגיות' }
+      ];
+
+      const CLOCK_ACTIONS = [
+        { id: 'kettle',   icon: '🫖', buttonLabel: 'כבה קומקום',        infinitive: 'לכבות את הקומקום',       pastDone: 'כיביתם את הקומקום' },
+        { id: 'oven',     icon: '🍰', buttonLabel: 'הוצא עוגה מהתנור',  infinitive: 'להוציא את העוגה מהתנור', pastDone: 'הוצאתם את העוגה מהתנור' },
+        { id: 'plants',   icon: '🪴', buttonLabel: 'השקה עציצים',       infinitive: 'להשקות את העציצים',      pastDone: 'השקיתם את העציצים' },
+        { id: 'vitamins', icon: '💊', buttonLabel: 'קח ויטמינים',       infinitive: 'לקחת את הוויטמינים',     pastDone: 'לקחתם את הוויטמינים' },
+        { id: 'laundry',  icon: '🧺', buttonLabel: 'הורד כביסה',        infinitive: 'להוריד את הכביסה',       pastDone: 'הורדתם את הכביסה' },
+        { id: 'radio',    icon: '📻', buttonLabel: 'הדלק חדשות ברדיו',  infinitive: 'להדליק חדשות ברדיו',     pastDone: 'הדלקתם חדשות ברדיו' }
+      ];
+
+      const ALL_ACTIONS = EVENT_ACTIONS.concat(CLOCK_ACTIONS);
+
+      function shuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function clampLevel(val) {
+        const n = Math.round(Number(val) || 1);
+        return Math.max(1, Math.min(10, n));
+      }
+
+      function formatClockForTurn(turnIndex) {
+        // turnIndex is 1-based: Turn 1 -> 09:00, Turn 2 -> 09:15, etc.
+        const totalMinutes = 9 * 60 + (turnIndex - 1) * 15;
+        const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+        const mm = String(totalMinutes % 60).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function formatSeconds(ms) {
+        if (!ms || ms <= 0) return '—';
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelSummaryNote: document.getElementById('levelSummaryNote'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+
+        hudLevel: document.getElementById('hudLevel'),
+        hudRound: document.getElementById('hudRound'),
+        hudScore: document.getElementById('hudScore'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+
+        briefingView: document.getElementById('briefingView'),
+        briefingTitle: document.getElementById('briefingTitle'),
+        briefingCountBadge: document.getElementById('briefingCountBadge'),
+        errandNoteList: document.getElementById('errandNoteList'),
+        btnReadyToPlay: document.getElementById('btnReadyToPlay'),
+
+        activePlayView: document.getElementById('activePlayView'),
+        clockTimeLabel: document.getElementById('clockTimeLabel'),
+        clockTurnLabel: document.getElementById('clockTurnLabel'),
+        errandsProgressPill: document.getElementById('errandsProgressPill'),
+        peekBox: document.getElementById('peekBox'),
+        peekList: document.getElementById('peekList'),
+        btnClosePeek: document.getElementById('btnClosePeek'),
+        btnPeekNote: document.getElementById('btnPeekNote'),
+
+        currentCard: document.getElementById('currentCard'),
+        cardKicker: document.getElementById('cardKicker'),
+        cardVisual: document.getElementById('cardVisual'),
+        cardHeadline: document.getElementById('cardHeadline'),
+        cardPrompt: document.getElementById('cardPrompt'),
+        ongoingButtons: document.getElementById('ongoingButtons'),
+        errandsActionPanel: document.getElementById('errandsActionPanel'),
+        errandsActionsGrid: document.getElementById('errandsActionsGrid'),
+
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+
+        roundOverlay: document.getElementById('roundOverlay'),
+        roundOverlayTitle: document.getElementById('roundOverlayTitle'),
+        roundOverlayText: document.getElementById('roundOverlayText'),
+        roundRecapList: document.getElementById('roundRecapList'),
+        btnNextRound: document.getElementById('btnNextRound'),
+
+        resultsPraise: document.getElementById('resultsPraise'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resErrands: document.getElementById('resErrands'),
+        resLevel: document.getElementById('resLevel'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const sessionHistory = [];
+      let currentAdaptedLevel = 1;
+      let playerController = null;
+
+      function showScreen(screenEl) {
+        dom.screenInstructions.classList.remove('active');
+        dom.screenPlay.classList.remove('active');
+        dom.screenResults.classList.remove('active');
+        screenEl.classList.add('active');
+      }
+
+      function setStatus(text, tone) {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) => `
+          <tr>
+            <td>${item.timeLabel}</td>
+            <td>רמה ${item.level}</td>
+            <td>${item.accuracy}%</td>
+            <td>${formatSeconds(item.avgReactionMs)}</td>
+            <td>${item.score}</td>
+          </tr>
+        `).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function buildRoundPlan(cfg, roundNum) {
+        const totalTurns = cfg.turns;
+        const activeBaskets = BASKETS.slice(0, cfg.baskets);
+        const allowedBasketIds = new Set(activeBaskets.map((b) => b.id));
+        const itemPool = shuffle(SORT_ITEMS.filter((it) => allowedBasketIds.has(it.basket)));
+
+        // Pick distinct turn slots for errands (never turn 1 so player does at least one ongoing action first)
+        const candidateTurns = [];
+        for (let t = 2; t <= totalTurns; t++) {
+          candidateTurns.push(t);
+        }
+
+        // Space out turns nicely so errands are not bunched right on top of each other when possible
+        const shuffledTurns = shuffle(candidateTurns);
+        const usedTurns = new Set();
+        const pickTurnSlot = (preferSpaced) => {
+          if (preferSpaced && usedTurns.size > 0) {
+            const spaced = shuffledTurns.find((t) =>
+              !usedTurns.has(t) && Array.from(usedTurns).every((u) => Math.abs(u - t) >= 2)
+            );
+            if (spaced !== undefined) {
+              usedTurns.add(spaced);
+              return spaced;
+            }
+          }
+          const next = shuffledTurns.find((t) => !usedTurns.has(t));
+          if (next !== undefined) usedTurns.add(next);
+          return next;
+        };
+
+        const visitorsShuffled = shuffle(VISITORS);
+        const eventActionsShuffled = shuffle(EVENT_ACTIONS);
+        const clockActionsShuffled = shuffle(CLOCK_ACTIONS);
+
+        const errands = [];
+        const usedVisitorIds = new Set();
+        const usedActionIds = new Set();
+
+        for (let i = 0; i < cfg.eventErrands; i++) {
+          const visitor = visitorsShuffled[i];
+          const action = eventActionsShuffled[i];
+          const targetTurn = pickTurnSlot(true);
+          usedVisitorIds.add(visitor.id);
+          usedActionIds.add(action.id);
+          const arrivesVerb = visitor.gender === 'f' ? 'מגיעה' : 'מגיע';
+          errands.push({
+            id: 'e_' + roundNum + '_' + i,
+            type: 'event',
+            targetTurn,
+            targetClock: formatClockForTurn(targetTurn),
+            visitor,
+            action,
+            status: 'pending', // 'pending' | 'done' | 'missed'
+            noteText: 'כש' + visitor.name + ' ' + arrivesVerb + ' — ' + action.infinitive,
+            shortSummary: visitor.shortName + ' ← ' + action.buttonLabel
+          });
+        }
+
+        for (let i = 0; i < cfg.clockErrands; i++) {
+          const action = clockActionsShuffled[i];
+          const targetTurn = pickTurnSlot(true);
+          usedActionIds.add(action.id);
+          const clockStr = formatClockForTurn(targetTurn);
+          errands.push({
+            id: 'c_' + roundNum + '_' + i,
+            type: 'clock',
+            targetTurn,
+            targetClock: clockStr,
+            visitor: null,
+            action,
+            status: 'pending',
+            noteText: 'בשעה ' + clockStr + ' (תור ' + targetTurn + ') — ' + action.infinitive,
+            shortSummary: clockStr + ' (תור ' + targetTurn + ') ← ' + action.buttonLabel
+          });
+        }
+
+        // Sort errands nicely on the note: event errands first, then clock errands by turn order
+        errands.sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'event' ? -1 : 1;
+          return a.targetTurn - b.targetTurn;
+        });
+
+        // Pick distractor visitors on unused turns (not turn 1 if possible)
+        const distractorVisitorsPool = visitorsShuffled.filter((v) => !usedVisitorIds.has(v.id));
+        const distractorMap = {};
+        let distractorsPlaced = 0;
+        for (let i = 0; i < cfg.distractorVisitors && i < distractorVisitorsPool.length; i++) {
+          const slot = pickTurnSlot(false);
+          if (slot !== undefined) {
+            distractorMap[slot] = distractorVisitorsPool[i];
+            distractorsPlaced++;
+          }
+        }
+
+        // Build turn deck (1..totalTurns)
+        const eventErrandByTurn = {};
+        errands.forEach((er) => {
+          if (er.type === 'event') eventErrandByTurn[er.targetTurn] = er;
+        });
+
+        const turns = [];
+        let itemCursor = 0;
+        for (let t = 1; t <= totalTurns; t++) {
+          const clock = formatClockForTurn(t);
+          if (eventErrandByTurn[t]) {
+            const er = eventErrandByTurn[t];
+            turns.push({
+              turnNumber: t,
+              clock,
+              kind: 'visitor',
+              visitor: er.visitor,
+              targetErrandId: er.id,
+              item: null
+            });
+          } else if (distractorMap[t]) {
+            turns.push({
+              turnNumber: t,
+              clock,
+              kind: 'visitor',
+              visitor: distractorMap[t],
+              targetErrandId: null,
+              item: null
+            });
+          } else {
+            const item = itemPool[itemCursor % itemPool.length];
+            itemCursor++;
+            turns.push({
+              turnNumber: t,
+              clock,
+              kind: 'item',
+              visitor: null,
+              targetErrandId: null,
+              item
+            });
+          }
+        }
+
+        // Build household action buttons: all active errands + distractor actions up to cfg.actionSlots
+        const requiredActions = errands.map((e) => e.action);
+        const extraPool = shuffle(ALL_ACTIONS.filter((a) => !usedActionIds.has(a.id)));
+        const actions = shuffle(
+          requiredActions.concat(extraPool.slice(0, Math.max(0, cfg.actionSlots - requiredActions.length)))
+        );
+
+        return {
+          roundNum,
+          totalTurns,
+          baskets: activeBaskets,
+          errands,
+          turns,
+          actions,
+          distractorsPlaced
+        };
+      }
+
+      const game = {
+        id: 'remembering-errands',
+        skills: ['memory', 'attention'],
+        level: 1,
+        config: LEVEL_CONFIGS[1],
+        phase: 'idle', // 'idle' | 'briefing' | 'playing' | 'round-summary' | 'finished'
+        roundIndex: 1,
+        totalRounds: 2,
+        currentRound: null,
+        turnIndex: 0, // 0-based into currentRound.turns
+        score: 0,
+        ongoingCorrect: 0,
+        ongoingAttempts: 0,
+        errandsDone: 0,
+        errandsTotal: 0,
+        errandFalseAlarms: 0,
+        hintsUsed: 0,
+        peekOpen: false,
+        isPaused: false,
+        turnStartTs: 0,
+        reactionSamples: [],
+
+        init(level) {
+          this.level = clampLevel(level);
+          this.config = LEVEL_CONFIGS[this.level];
+          this.phase = 'briefing';
+          this.roundIndex = 1;
+          this.totalRounds = this.config.rounds;
+          this.score = 0;
+          this.ongoingCorrect = 0;
+          this.ongoingAttempts = 0;
+          this.errandsDone = 0;
+          this.errandsTotal = 0;
+          this.errandFalseAlarms = 0;
+          this.hintsUsed = 0;
+          this.peekOpen = false;
+          this.isPaused = false;
+          this.reactionSamples = [];
+          this.prepareRound(1);
+        },
+
+        prepareRound(roundNum) {
+          this.roundIndex = roundNum;
+          this.currentRound = buildRoundPlan(this.config, roundNum);
+          this.errandsTotal += this.currentRound.errands.length;
+          this.turnIndex = 0;
+          this.phase = 'briefing';
+          this.peekOpen = false;
+          dom.roundOverlay.classList.remove('active');
+          dom.pauseOverlay.classList.remove('active');
+          this.render();
+          setStatus('קראו בנחת את פתק הסידורים לסיבוב ' + roundNum + ' ולחצו כשאתם מוכנים.', 'info');
+        },
+
+        start() {
+          this.render();
+        },
+
+        beginActiveTurns() {
+          if (this.phase !== 'briefing' || this.isPaused) return;
+          this.phase = 'playing';
+          this.turnIndex = 0;
+          this.peekOpen = false;
+          this.turnStartTs = performance.now();
+          this.render();
+          setStatus('בוקר טוב! מיינו את הפריט, ושימו לב לשעון ולמבקרים.', '');
+        },
+
+        pause() {
+          this.isPaused = true;
+        },
+
+        resume() {
+          this.isPaused = false;
+          if (this.phase === 'playing') {
+            this.turnStartTs = performance.now();
+          }
+          this.render();
+        },
+
+        cleanup() {
+          this.isPaused = false;
+          this.peekOpen = false;
+          dom.pauseOverlay.classList.remove('active');
+          dom.roundOverlay.classList.remove('active');
+        },
+
+        recordReaction() {
+          if (this.turnStartTs > 0) {
+            const elapsed = Math.round(performance.now() - this.turnStartTs);
+            if (elapsed > 50 && elapsed < 60000) {
+              this.reactionSamples.push(elapsed);
+            }
+          }
+          this.turnStartTs = performance.now();
+        },
+
+        getCurrentTurn() {
+          if (!this.currentRound) return null;
+          return this.currentRound.turns[this.turnIndex] || null;
+        },
+
+        handleBasketChoice(basketId) {
+          if (this.phase !== 'playing' || this.isPaused) return;
+          const turn = this.getCurrentTurn();
+          if (!turn || turn.kind !== 'item') return;
+
+          this.recordReaction();
+          this.ongoingAttempts += 1;
+
+          if (turn.item.basket === basketId) {
+            this.ongoingCorrect += 1;
+            this.score += 20;
+
+            // Check if a pending clock errand was due on THIS turn and was missed
+            const missedClock = this.currentRound.errands.find(
+              (e) => e.type === 'clock' && e.status === 'pending' && e.targetTurn === turn.turnNumber
+            );
+            if (missedClock) {
+              missedClock.status = 'missed';
+              setStatus(
+                '✓ המיון נכון! תזכורת נעימה: השעה ' + missedClock.targetClock + ' עברה (שכחנו ' + missedClock.action.infinitive + '). ממשיכים בנחת.',
+                'warn'
+              );
+            } else {
+              setStatus('✓ מצוין! ' + turn.item.name + ' הונח במקום הנכון.', 'ok');
+            }
+            this.advanceTurn();
+          } else {
+            const correctBasket = BASKETS.find((b) => b.id === turn.item.basket);
+            setStatus(
+              'קרוב! ' + turn.item.name + ' מתאים יותר לסל "' + (correctBasket ? correctBasket.label : '') + '". נסו שוב.',
+              'warn'
+            );
+            this.render();
+          }
+        },
+
+        handleVisitorGreet() {
+          if (this.phase !== 'playing' || this.isPaused) return;
+          const turn = this.getCurrentTurn();
+          if (!turn || turn.kind !== 'visitor') return;
+
+          this.recordReaction();
+          const pendingEventErrand = turn.targetErrandId
+            ? this.currentRound.errands.find((e) => e.id === turn.targetErrandId && e.status === 'pending')
+            : null;
+
+          if (pendingEventErrand) {
+            pendingEventErrand.status = 'missed';
+            const leftVerb = turn.visitor.gender === 'f' ? 'הלכה' : 'הלך';
+            setStatus(
+              '💡 ' + turn.visitor.name + ' ' + leftVerb + ' לפני שהספקנו ' + pendingEventErrand.action.infinitive + '. לא נורא, ממשיכים!',
+              'warn'
+            );
+            this.advanceTurn();
+          } else {
+            this.ongoingAttempts += 1;
+            this.ongoingCorrect += 1;
+            this.score += 20;
+            setStatus('✓ איזה יופי! אמרתם שלום יפה ל' + turn.visitor.shortName + ' וממשיכים.', 'ok');
+            this.advanceTurn();
+          }
+        },
+
+        handleErrandAction(actionId) {
+          if (this.phase !== 'playing' || this.isPaused) return;
+          const turn = this.getCurrentTurn();
+          if (!turn) return;
+
+          this.recordReaction();
+
+          // 1. Check matching pending event-based errand on this visitor turn
+          if (turn.kind === 'visitor' && turn.targetErrandId) {
+            const eventErrand = this.currentRound.errands.find(
+              (e) => e.id === turn.targetErrandId && e.status === 'pending' && e.action.id === actionId
+            );
+            if (eventErrand) {
+              eventErrand.status = 'done';
+              this.errandsDone += 1;
+              this.score += 80;
+              setStatus(
+                '★ כל הכבוד! זכרתם בזמן — ' + eventErrand.action.pastDone + ' ל' + eventErrand.visitor.shortName + '!',
+                'ok'
+              );
+              this.advanceTurn();
+              return;
+            }
+          }
+
+          // 2. Check matching pending clock-based errand due on this exact turn
+          const clockErrand = this.currentRound.errands.find(
+            (e) => e.type === 'clock' && e.status === 'pending' && e.targetTurn === turn.turnNumber && e.action.id === actionId
+          );
+          if (clockErrand) {
+            clockErrand.status = 'done';
+            this.errandsDone += 1;
+            this.score += 80;
+            setStatus(
+              '★ מצוין! ' + clockErrand.action.pastDone + ' בדיוק בשעה ' + clockErrand.targetClock + '! כעת אפשר להמשיך בפעולה הנוכחית.',
+              'ok'
+            );
+            this.render();
+            return;
+          }
+
+          // 3. Otherwise gentle false-alarm feedback
+          this.errandFalseAlarms += 1;
+          setStatus(
+            'עדיין לא הזמן לפעולה הזו — בדקו מה השעה בשעון או מי ביקר בדלת.',
+            'warn'
+          );
+          this.render();
+        },
+
+        togglePeek() {
+          if (this.phase !== 'playing' || this.isPaused) return;
+          if (!this.peekOpen) {
+            this.peekOpen = true;
+            this.hintsUsed += 1;
+            setStatus('הצצתם בפתק הסידורים — קראו בנחת והסתירו כשתרצו.', 'info');
+          } else {
+            this.peekOpen = false;
+          }
+          this.render();
+        },
+
+        advanceTurn() {
+          this.peekOpen = false;
+          if (this.turnIndex + 1 < this.currentRound.turns.length) {
+            this.turnIndex += 1;
+            this.turnStartTs = performance.now();
+            this.render();
+          } else {
+            this.finishRound();
+          }
+        },
+
+        finishRound() {
+          // Any lingering pending errands (defensive) become missed
+          this.currentRound.errands.forEach((e) => {
+            if (e.status === 'pending') e.status = 'missed';
+          });
+          this.phase = 'round-summary';
+          this.render();
+
+          const doneInRound = this.currentRound.errands.filter((e) => e.status === 'done').length;
+          const totalInRound = this.currentRound.errands.length;
+
+          dom.roundOverlayTitle.textContent =
+            '✓ סיבוב ' + this.roundIndex + ' מתוך ' + this.totalRounds + ' הסתיים!';
+          dom.roundOverlayText.textContent =
+            doneInRound === totalInRound
+              ? 'זכרתם את כל ' + totalInRound + ' הסידורים בזמן המדויק — עבודה נהדרת!'
+              : 'זכרתם ' + doneInRound + ' מתוך ' + totalInRound + ' סידורים בסיבוב הזה.';
+
+          dom.roundRecapList.innerHTML = this.currentRound.errands.map((e) => {
+            const cls = e.status === 'done' ? 'done' : 'missed';
+            const prefix = e.status === 'done' ? '✓ בוצע בזמן: ' : '• פוספס הפעם: ';
+            return '<div class="round-recap-item ' + cls + '">' + prefix + e.noteText + '</div>';
+          }).join('');
+
+          dom.btnNextRound.textContent =
+            this.roundIndex < this.totalRounds ? 'המשך לסיבוב הבא ←' : 'לסיכום האימון ←';
+          dom.roundOverlay.classList.add('active');
+          dom.btnNextRound.focus();
+        },
+
+        nextStepAfterRound() {
+          dom.roundOverlay.classList.remove('active');
+          if (this.roundIndex < this.totalRounds) {
+            this.prepareRound(this.roundIndex + 1);
+          } else {
+            this.finishSession();
+          }
+        },
+
+        getResult() {
+          const ongoingAcc = this.ongoingAttempts > 0 ? this.ongoingCorrect / this.ongoingAttempts : 1;
+          const errandDenom = Math.max(1, this.errandsTotal + this.errandFalseAlarms);
+          const errandAcc = this.errandsDone / errandDenom;
+          // Prospective errands carry 70% weight, ongoing sorting carries 30%
+          const rawAccuracy = Math.round((errandAcc * 0.7 + ongoingAcc * 0.3) * 100);
+          const accuracy = Math.max(0, Math.min(100, rawAccuracy));
+          const avgReactionMs = this.reactionSamples.length > 0
+            ? Math.round(this.reactionSamples.reduce((a, b) => a + b, 0) / this.reactionSamples.length)
+            : 0;
+
+          let levelDelta = 0;
+          if (accuracy >= 85 && this.errandsDone === this.errandsTotal && this.level < 10) {
+            levelDelta = 1;
+          } else if (accuracy < 55 && this.level > 1) {
+            levelDelta = -1;
+          }
+
+          return {
+            score: Math.max(0, Math.round(this.score)),
+            accuracy,
+            avgReactionMs,
+            errandsDone: this.errandsDone,
+            errandsTotal: this.errandsTotal,
+            levelDelta
+          };
+        },
+
+        finishSession() {
+          this.phase = 'finished';
+          const result = this.getResult();
+          const playedLevel = this.level;
+          const nextLevel = clampLevel(playedLevel + result.levelDelta);
+          currentAdaptedLevel = nextLevel;
+          dom.levelSelect.value = String(nextLevel);
+          updateLevelUI();
+
+          const sessionRecord = {
+            date: new Date().toISOString(),
+            timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+            gameId: this.id,
+            level: playedLevel,
+            accuracy: result.accuracy,
+            avgReactionMs: result.avgReactionMs,
+            score: result.score
+          };
+          sessionHistory.unshift(sessionRecord);
+
+          dom.resScore.textContent = String(result.score);
+          dom.resAccuracy.textContent = result.accuracy + '%';
+          dom.resErrands.textContent = result.errandsDone + ' / ' + result.errandsTotal;
+          dom.resLevel.textContent = String(playedLevel);
+
+          if (result.errandsDone === result.errandsTotal && result.accuracy >= 85) {
+            dom.resultsPraise.textContent = 'כל הכבוד! זכרתם את כל הסידורים בזמן המדויק ושמרתם על ריכוז רגוע וחד.';
+          } else if (result.accuracy >= 60) {
+            dom.resultsPraise.textContent = 'אימון נהדר! תרגול הסידורים מחזק את הזיכרון היומיומי בצורה מצוינת.';
+          } else {
+            dom.resultsPraise.textContent = 'יפה מאוד שסיימתם את האימון! זיכרון עתידי משתפר בהדרגה מסיבוב לסיבוב.';
+          }
+
+          dom.adaptationBanner.className = 'adaptation-banner';
+          if (result.levelDelta === 1) {
+            dom.adaptationBanner.classList.add('up');
+            dom.adaptationBanner.textContent =
+              '↑ איזה יופי! זכרתם את כל הסידורים בדיוק גבוה — אפשר להמשיך בנחת לרמה ' + nextLevel + '.';
+          } else if (result.levelDelta === -1) {
+            dom.adaptationBanner.classList.add('down');
+            dom.adaptationBanner.textContent =
+              '↓ מומלץ לנסות את רמה ' + nextLevel + ' כדי ליהנות מקצב רגוע ונוח יותר.';
+          } else if (playedLevel === 10 && result.accuracy >= 85) {
+            dom.adaptationBanner.classList.add('up');
+            dom.adaptationBanner.textContent = '★ שליטה נפלאה ברמה 10 — הגבוהה ביותר!';
+          } else {
+            dom.adaptationBanner.textContent = '• רמה ' + nextLevel + ' מתאימה מאוד לקצב שלכם כרגע.';
+          }
+
+          dom.btnPlayAgain.textContent = '▶ שחק שוב (רמה ' + nextLevel + ')';
+          if (playerController) {
+            playerController.onSessionComplete(sessionRecord);
+          }
+          renderHistoryTables();
+          showScreen(dom.screenResults);
+        },
+
+        render() {
+          dom.hudLevel.textContent = 'רמה ' + this.level;
+          dom.hudRound.textContent = 'סיבוב ' + this.roundIndex + ' מתוך ' + this.totalRounds;
+          dom.hudScore.textContent = 'ציון: ' + this.score;
+
+          if (!this.currentRound) return;
+
+          if (this.phase === 'briefing') {
+            dom.briefingView.style.display = 'flex';
+            dom.activePlayView.style.display = 'none';
+
+            const count = this.currentRound.errands.length;
+            dom.briefingTitle.textContent = '📝 פתק הסידורים לסיבוב ' + this.roundIndex;
+            dom.briefingCountBadge.textContent = count === 1 ? 'סידור 1 לזכור' : count + ' סידורים לזכור';
+
+            dom.errandNoteList.innerHTML = this.currentRound.errands.map((er) => {
+              const kindLabel = er.type === 'event' ? '👤 סידור לפי אורח' : '🕒 סידור לפי שעה בשעון';
+              const icon = er.type === 'event' ? er.visitor.icon : er.action.icon;
+              return (
+                '<div class="errand-note-item type-' + er.type + '">' +
+                  '<span class="errand-note-icon" aria-hidden="true">' + icon + '</span>' +
+                  '<div class="errand-note-text">' +
+                    '<span class="errand-note-kind">' + kindLabel + '</span>' +
+                    '<span class="errand-note-main">' + er.noteText + '</span>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+            return;
+          }
+
+          dom.briefingView.style.display = 'none';
+          dom.activePlayView.style.display = 'flex';
+
+          const turn = this.getCurrentTurn();
+          if (!turn) return;
+
+          dom.clockTimeLabel.textContent = turn.clock;
+          dom.clockTurnLabel.textContent = '(תור ' + turn.turnNumber + ' מתוך ' + this.currentRound.totalTurns + ')';
+
+          const doneCount = this.currentRound.errands.filter((e) => e.status === 'done').length;
+          const totalErrands = this.currentRound.errands.length;
+          dom.errandsProgressPill.textContent = 'סידורים שהושלמו: ' + doneCount + ' מתוך ' + totalErrands;
+          dom.errandsProgressPill.classList.toggle('all-done', doneCount === totalErrands);
+
+          // Peek note box
+          dom.peekBox.classList.toggle('active', this.peekOpen);
+          if (this.peekOpen) {
+            dom.peekList.innerHTML = this.currentRound.errands.map((er) => {
+              const cls = er.status === 'done' ? 'peek-done' : '';
+              const mark = er.status === 'done' ? '✓ ' : (er.status === 'missed' ? '• (עבר) ' : '');
+              return '<li class="' + cls + '">' + mark + er.noteText + '</li>';
+            }).join('');
+          }
+
+          // Current turn card
+          const interactive = this.phase === 'playing' && !this.isPaused;
+          if (dom.errandsActionPanel) {
+            dom.errandsActionPanel.classList.toggle('visitor-highlight', turn.kind === 'visitor');
+          }
+          if (turn.kind === 'visitor') {
+            const isF = turn.visitor.gender === 'f';
+            dom.currentCard.className = 'current-card is-visitor';
+            dom.cardKicker.textContent = isF ? '🚪 דפיקה בדלת — אורחת הגיעה' : '🚪 דפיקה בדלת — אורח הגיע';
+            dom.cardVisual.textContent = turn.visitor.icon;
+            dom.cardHeadline.textContent = turn.visitor.name + (isF ? ' קפצה לביקור!' : ' קפץ לביקור!');
+            dom.cardPrompt.textContent =
+              'יש סידור ' + (isF ? 'עבורה' : 'עבורו') + ' בפתק? בחרו בפעולה למטה ↓  •  אם לא, אמרו שלום והמשיכו.';
+
+            dom.ongoingButtons.innerHTML = '';
+            const greetBtn = document.createElement('button');
+            greetBtn.type = 'button';
+            greetBtn.className = 'basket-btn visitor-greet';
+            greetBtn.id = 'btnVisitorGreet';
+            greetBtn.disabled = !interactive;
+            greetBtn.textContent = '👋 להגיד שלום ולהמשיך';
+            greetBtn.addEventListener('click', () => this.handleVisitorGreet());
+            dom.ongoingButtons.appendChild(greetBtn);
+          } else {
+            dom.currentCard.className = 'current-card';
+            dom.cardKicker.textContent = '🧺 פריט למיון בבית';
+            dom.cardVisual.textContent = turn.item.icon;
+            dom.cardHeadline.textContent = turn.item.name;
+            dom.cardPrompt.textContent = 'לאיזה סל שייך הפריט? (אם יש סידור לשעה הזו — לחצו קודם למטה)';
+
+            dom.ongoingButtons.innerHTML = '';
+            this.currentRound.baskets.forEach((b) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'basket-btn';
+              btn.dataset.basketId = b.id;
+              btn.disabled = !interactive;
+              btn.innerHTML = '<span aria-hidden="true">' + b.icon + '</span><span>' + b.label + '</span>';
+              btn.addEventListener('click', () => this.handleBasketChoice(b.id));
+              dom.ongoingButtons.appendChild(btn);
+            });
+          }
+
+          // Errand action buttons
+          const doneActionIds = new Set(
+            this.currentRound.errands.filter((e) => e.status === 'done').map((e) => e.action.id)
+          );
+          dom.errandsActionsGrid.innerHTML = '';
+          this.currentRound.actions.forEach((act) => {
+            const isDone = doneActionIds.has(act.id);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'errand-action-btn' + (isDone ? ' completed' : '');
+            btn.dataset.actionId = act.id;
+            btn.disabled = !interactive || isDone;
+            btn.innerHTML =
+              '<span class="errand-action-icon" aria-hidden="true">' + (isDone ? '✓' : act.icon) + '</span>' +
+              '<span>' + act.buttonLabel + (isDone ? ' (בוצע)' : '') + '</span>';
+            btn.addEventListener('click', () => this.handleErrandAction(act.id));
+            dom.errandsActionsGrid.appendChild(btn);
+          });
+
+          dom.btnPeekNote.disabled = !interactive;
+          dom.btnPeekNote.textContent = this.peekOpen ? '📝 הסתר פתק' : '📝 הצץ בפתק';
+        }
+      };
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        const cfg = LEVEL_CONFIGS[lvl];
+        dom.headerLevelInfo.textContent = 'רמה ' + lvl + ' מתוך 10';
+        dom.levelSummaryNote.textContent = cfg ? cfg.desc : '';
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl + (lvl === 1 ? ' (היכרות)' : lvl === 10 ? ' (אלופים)' : '');
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = '1';
+        updateLevelUI();
+      }
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnReadyToPlay.addEventListener('click', () => {
+        game.beginActiveTurns();
+      });
+
+      dom.btnPeekNote.addEventListener('click', () => {
+        game.togglePeek();
+      });
+
+      dom.btnClosePeek.addEventListener('click', () => {
+        if (game.peekOpen) game.togglePeek();
+      });
+
+      dom.btnPause.addEventListener('click', () => {
+        game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        game.cleanup();
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnNextRound.addEventListener('click', () => {
+        game.nextStepAfterRound();
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({ gameId: game.id, history: sessionHistory, renderHistoryTables })
+        : null;
+    })();
+  </script>
+</body>
+</html>

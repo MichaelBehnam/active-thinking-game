@@ -43,9 +43,13 @@ test.describe('Favorites filter and per-player favorites', () => {
     await expect(page.locator('#emptyState')).toHaveClass(/active/);
     await expect(page.locator('#emptyState')).toContainText('עדיין לא סימנתם משחקים מועדפים');
 
+    const totalGames = await page.evaluate(() => {
+      return ((window as unknown as { ActiveThinkingCatalog?: unknown[] }).ActiveThinkingCatalog || []).length;
+    });
+
     await page.locator('#btnResetToAllGames').click();
     await expect(page.locator('.filter-btn[data-filter="all"]')).toHaveClass(/active/);
-    await expect(page.locator('#catalogRoot .game-card')).toHaveCount(58);
+    await expect(page.locator('#catalogRoot .game-card')).toHaveCount(totalGames);
 
     // Star two games as guest
     const memoryFavBtn = page.locator('.fav-toggle-btn[data-favorite-game="memory-game"]');
