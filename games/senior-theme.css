@@ -168,6 +168,7 @@ a:focus-visible,
   font-size: 1em !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
+  text-decoration: none;
   box-shadow: 0 3px 0 rgba(31, 26, 20, 0.16);
   transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
 }
@@ -683,6 +684,7 @@ html[data-contrast="high"] .at-level-suggestion {
   body.at-playing .header-bar .brand-group {
     gap: 6px;
     min-width: 0;
+    flex-wrap: nowrap;
   }
 
   body.at-playing .header-bar .skill-badge,
@@ -693,6 +695,7 @@ html[data-contrast="high"] .at-level-suggestion {
 
   body.at-playing .header-bar .game-title {
     font-size: 1.15em !important;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
