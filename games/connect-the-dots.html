@@ -24,6 +24,8 @@
       --success-soft: #e0f2eb;
       --warn: #9a4d06;
       --warn-soft: #fef0d6;
+      --purple: #5b2e91;
+      --purple-soft: #efe8fa;
       --focus: #d97706;
       --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
       --radius: 18px;
@@ -192,32 +194,52 @@
 
     .setup-controls {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 16px;
       padding-top: 16px;
       border-top: 2px solid var(--border);
     }
 
+    .setup-selectors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
     .level-selector-wrap {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 6px;
       min-width: 0;
+    }
+
+    .selector-label {
+      font-weight: 800;
+      font-size: 0.95em;
+      color: var(--ink);
     }
 
     .level-select {
       min-height: 56px;
       padding: 8px 14px;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
       border-radius: 10px;
       border: 2px solid #64748b;
       background: #ffffff;
       color: var(--ink);
       max-width: 100%;
+      width: 100%;
+    }
+
+    .setup-start-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
     }
 
     .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
@@ -253,6 +275,12 @@
       font-weight: 700;
       max-width: 100%;
       overflow-wrap: anywhere;
+    }
+
+    .stat-chip.twist-chip {
+      background: var(--purple-soft);
+      border-color: #b794e8;
+      color: var(--purple);
     }
 
     .status-banner {
@@ -321,6 +349,13 @@
       gap: 8px;
     }
 
+    .canvas-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .canvas-phase-pill {
       display: inline-flex;
       align-items: center;
@@ -338,6 +373,19 @@
       background: var(--success-soft);
       border-color: var(--success);
       color: var(--success);
+    }
+
+    .canvas-twist-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      border: 1.5px solid #b794e8;
+      color: var(--purple);
+      font-size: 0.82em;
+      font-weight: 800;
     }
 
     .dots-svg {
@@ -377,7 +425,7 @@
 
     .dots-svg.is-coloring .connected-line {
       stroke: #1f1a14;
-      stroke-width: 3.5;
+      stroke-width: 3.2;
     }
 
     .drag-preview-line {
@@ -418,15 +466,17 @@
       animation: arrowBounce 1.8s ease-in-out infinite;
     }
 
-    .dots-layer {
-      transition: opacity 0.3s ease;
-    }
-
     .dots-svg.is-coloring .dots-layer,
     .dots-svg.is-coloring .puzzle-guides {
       display: none;
       opacity: 0;
       pointer-events: none;
+    }
+
+    /* Mystery / Expert mode hides interior guides & overlay art until picture reveal */
+    .dots-svg.is-mystery:not(.is-coloring) .puzzle-guides,
+    .dots-svg.is-mystery:not(.is-coloring) .puzzle-overlay-art {
+      display: none;
     }
 
     .dot-group {
@@ -529,6 +579,15 @@
       pointer-events: all;
       direction: ltr;
       unicode-bidi: isolate;
+    }
+
+    .dot-label.is-dense {
+      font-size: 13.5px;
+      stroke-width: 4px;
+    }
+
+    .dot-label.is-hebrew {
+      direction: rtl;
     }
 
     /* Coloring Regions Layer */
@@ -800,7 +859,7 @@
     html[data-contrast="high"] .dot-label {
       fill: #000000;
       stroke: #ffffff;
-      stroke-width: 5.5px;
+      stroke-width: 5px;
     }
 
     html[data-contrast="high"] .connected-line {
@@ -820,6 +879,7 @@
       .coloring-actions .btn { width: 100%; }
       .color-swatch { width: 48px; height: 48px; }
       .results-actions .btn { width: 100%; }
+      .setup-selectors-grid { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="stylesheet" href="senior-theme.css" />
@@ -845,10 +905,10 @@
       <div class="brand-group">
         <h1 class="game-title">🖍️ נקודה לנקודה</h1>
         <span class="skill-badge">קשב ומהירות</span>
-        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+        <span class="mode-badge">30 ציורים • 15 רמות • אתגר משתנה</span>
       </div>
       <div class="header-actions">
-        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1 מתוך 15</div>
         <a href="../index.html" class="btn btn-secondary"><span aria-hidden="true">🏠</span> חזרה לדף הבית</a>
       </div>
     </header>
@@ -857,38 +917,58 @@
     <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
       <h2 id="instructionsHeading">איך משחקים ב"נקודה לנקודה"?</h2>
       <p class="instructions-intro">
-        משחק רגוע ומהנה שמשלב ריכוז ויצירה: מחברים את הנקודות לפי סדר המספרים כדי לחשוף ציור מפתיע, ולאחר מכן צובעים אותו בצבעים נעימים!
+        משחק רגוע, עשיר ומגוון עם <strong>30 ציורים מקסימים ב-15 רמות</strong> ו-<strong>7 מצבי אתגר</strong> שמתחלפים כמעט בכל משחק: מחברים את הנקודות לפי הכלל הפעיל, חושפים ציור מפתיע, וצובעים אותו להנאתכם!
       </p>
 
       <ol class="rules-list">
-        <li><span><strong>מתחילים מנקודה 1:</strong> לחצו על נקודה 1 ואז המשיכו אל 2, 3, 4... לפי הסדר העולה. חץ עדין יראה לכם את הכיוון מ-1 אל 2.</span></li>
-        <li><span><strong>לחיצה או גרירה:</strong> אפשר ללחוץ על כל נקודה בתורה, או ללחוץ ולגרור קו ישירות מהנקודה האחרונה אל הנקודה הבאה.</span></li>
-        <li><span><strong>צריכים עזרה?</strong> כפתור <em>"💡 רמז"</em> ידגיש בעדינות את הנקודה הבאה. לחיצה בטעות על מספר אחר לא עוצרת את המשחק.</span></li>
-        <li><span><strong>צובעים בהנאה:</strong> כשהציור נחשף במלואו, בוחרים צבע מפלטת הצבעים ולוחצים על האזורים בציור כדי לצבוע אותם (או משתמשים במילוי אוטומטי).</span></li>
+        <li><span><strong>מתחילים מהנקודה הראשונה:</strong> לחצו על הנקודה הראשונה והמשיכו לפי הסדר (לחיצה או גרירה). כל רמה כוללת 2 ציורים שונים לגמרי וכפתור <em>"🔀 ציור אחר"</em> להחלפה מיידית.</span></li>
+        <li><span><strong>אתגר שמשתנה כמעט בכל פעם:</strong> במצב <em>"משתנה בכל ציור"</em> (ברירת המחדל) הכלל מתחלף — מספור רגיל, דילוגים (×2 / ×3 / ×5 / אי-זוגיים), ספירה לאחור, מספרים ואותיות (1, א, 2, ב...) וציור הפתעה ללא קווי עזר!</span></li>
+        <li><span><strong>צריכים עזרה?</strong> כפתור <em>"💡 רמז"</em> ידגיש בעדינות את הנקודה הבאה. לחיצה בטעות על נקודה אחרת תציג תזכורת עדינה בלבד.</span></li>
+        <li><span><strong>צובעים בהנאה:</strong> כשהציור נסגר ונחשף במלואו, בוחרים צבעים מפלטת הצבעים וצובעים כל אזור (או משתמשים במילוי אוטומטי).</span></li>
       </ol>
 
       <div class="example-box">
-        <h3 class="example-title">שני שלבים נעימים בכל ציור</h3>
+        <h3 class="example-title">מגוון חדש בכל סיבוב</h3>
         <div class="demo-steps-row">
           <div class="demo-step-card">
+            <span class="demo-step-icon" aria-hidden="true">🎲</span>
+            <span><strong>30 ציורים שונים:</strong> אריה, שמש, סירה, גלידה, טירה, מגדלור, ג׳ירפה, טווס, אונייה, ארמון ועוד!</span>
+          </div>
+          <div class="demo-step-card">
             <span class="demo-step-icon" aria-hidden="true">🔢</span>
-            <span><strong>שלב 1 — חיבור נקודות:</strong> מחברים 1 ← 2 ← 3... עד שהציור נסגר ונחשף.</span>
+            <span><strong>7 מצבי קושי:</strong> רגיל, דילוגים, ספירה לאחור, א׳–ב׳, ציור הפתעה ואתגר מומחים.</span>
           </div>
           <div class="demo-step-card">
             <span class="demo-step-icon" aria-hidden="true">🎨</span>
-            <span><strong>שלב 2 — צביעה חופשית:</strong> בוחרים צבעים וצובעים את האריה, הסירה או הטירה!</span>
+            <span><strong>צביעה חופשית:</strong> פלטת 10 צבעים נעימים ומילוי צבע אוטומטי בלחיצה.</span>
           </div>
         </div>
       </div>
 
       <div class="setup-controls">
-        <div class="level-selector-wrap">
-          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
-          <select id="levelSelect" class="level-select"></select>
+        <div class="setup-selectors-grid">
+          <div class="level-selector-wrap">
+            <label for="levelSelect" class="selector-label">באיזו רמה תרצו להתחיל? (1–15)</label>
+            <select id="levelSelect" class="level-select"></select>
+          </div>
+          <div class="level-selector-wrap">
+            <label for="difficultySelect" class="selector-label">סגנון אתגר ורמת קושי:</label>
+            <select id="difficultySelect" class="level-select">
+              <option value="varied">🎲 משתנה בכל ציור (מומלץ)</option>
+              <option value="classic">רגיל (1, 2, 3...)</option>
+              <option value="skip">דילוגים (2, 4, 6... / 5, 10... / אי-זוגיים)</option>
+              <option value="countdown">ספירה לאחור (מהסוף להתחלה)</option>
+              <option value="hebrew">מספרים ואותיות (1, א, 2, ב...)</option>
+              <option value="mystery">ציור הפתעה (ללא קווי עזר)</option>
+              <option value="expert">אתגר מומחים (הפתעה + ספירה משתנה + ללא חץ)</option>
+            </select>
+          </div>
         </div>
-        <button id="btnStartSession" class="btn btn-primary" type="button">▶ התחל לשחק</button>
+        <div class="setup-start-row">
+          <p id="levelDescription" class="level-summary-note" style="margin:0;"></p>
+          <button id="btnStartSession" class="btn btn-primary" type="button">▶ התחל לשחק</button>
+        </div>
       </div>
-      <p id="levelDescription" class="level-summary-note"></p>
 
       <div id="instructionsHistoryWrap" class="history-wrap" style="display:none;">
         <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
@@ -908,13 +988,14 @@
       <div class="hud-bar">
         <div class="hud-stats" id="hudStats"></div>
         <div class="hud-actions">
+          <button id="btnNewPuzzle" class="btn btn-secondary" type="button">🔀 ציור אחר</button>
           <button id="btnHint" class="btn btn-secondary" type="button">💡 רמז</button>
           <button id="btnPause" class="btn btn-warn" type="button">⏸ הפסקה</button>
         </div>
       </div>
 
       <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
-        התחילו מנקודה 1 וחברו לפי הסדר!
+        התחילו מהנקודה הראשונה וחברו לפי הסדר!
       </div>
 
       <div class="stage-wrap">
@@ -922,7 +1003,10 @@
           <div class="canvas-frame">
             <div class="canvas-title-bar">
               <span id="puzzleTitleLabel" class="canvas-puzzle-title">🦁 האריה המחייך</span>
-              <span id="phaseBadge" class="canvas-phase-pill">שלב 1: חיבור נקודות</span>
+              <div class="canvas-badges">
+                <span id="modeBadgePlay" class="canvas-twist-pill">מצב: רגיל</span>
+                <span id="phaseBadge" class="canvas-phase-pill">שלב 1: חיבור נקודות</span>
+              </div>
             </div>
             <svg
               id="dotsSvg"
@@ -1011,6 +1095,23 @@
       const SVG_NS = 'http://www.w3.org/2000/svg';
       const GAME_ID = 'connect-the-dots';
       const GAME_SKILLS = ['attention', 'speed'];
+      const MAX_LEVEL = 15;
+      const RECENT_STORAGE_KEY = 'at_ctd_recent_v2';
+
+      const HEB_LETTERS = [
+        'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'כ',
+        'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ', 'ק', 'ר', 'ש', 'ת'
+      ];
+
+      const DIFFICULTY_MODES = {
+        varied:    { id: 'varied',    label: 'משתנה בכל ציור', desc: 'מחליף אוטומטית את סגנון האתגר בכל ציור (רגיל, דילוגים, ספירה לאחור, א׳–ב׳ והפתעה).' },
+        classic:   { id: 'classic',   label: 'רגיל (1, 2, 3...)', desc: 'מספור רגיל ועדין מ-1 ומעלה עם קווי עזר וחץ התחלה.' },
+        skip:      { id: 'skip',      label: 'דילוגים', desc: 'ספירה בדילוגים שמתחלפת בכל משחק (×2, ×3, ×5 או מספרים אי-זוגיים).' },
+        countdown: { id: 'countdown', label: 'ספירה לאחור', desc: 'מחברים מהמספר הגדול ביותר ועד 1 בסדר יורד.' },
+        hebrew:    { id: 'hebrew',    label: 'מספרים ואותיות', desc: 'חיבור לסירוגין בין מספר לאות עברית (1 ← א ← 2 ← ב...).' },
+        mystery:   { id: 'mystery',   label: 'ציור הפתעה', desc: 'קווי העזר מוסתרים עד החיבור האחרון — הציור נחשף בהפתעה!' },
+        expert:    { id: 'expert',    label: 'אתגר מומחים', desc: 'ציור הפתעה ללא קווי עזר וללא חץ התחלה + ספירה מאתגרת שמתחלפת בכל משחק!' }
+      };
 
       const PALETTE = [
         { hex: '#F6C945', name: 'צהוב שמש' },
@@ -1026,11 +1127,11 @@
       ];
 
       function clampLevel(lvl) {
-        return Math.max(1, Math.min(10, Math.round(Number(lvl) || 1)));
+        return Math.max(1, Math.min(MAX_LEVEL, Math.round(Number(lvl) || 1)));
       }
 
       function computeLevelDelta(accuracy, level) {
-        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy > 80 && level < MAX_LEVEL) return 1;
         if (accuracy < 60 && level > 1) return -1;
         return 0;
       }
@@ -1045,33 +1146,72 @@
         return d;
       }
 
+      function sampleClosed(waypoints, targetCount) {
+        const n = waypoints.length;
+        const lens = [];
+        for (let i = 0; i < n; i++) {
+          const a = waypoints[i], b = waypoints[(i + 1) % n];
+          lens.push(Math.hypot(b[0] - a[0], b[1] - a[1]));
+        }
+        const subs = new Array(n).fill(1);
+        let cur = n;
+        while (cur < targetCount) {
+          let bestI = 0, bestVal = -1;
+          for (let i = 0; i < n; i++) {
+            const val = lens[i] / subs[i];
+            if (val > bestVal) { bestVal = val; bestI = i; }
+          }
+          subs[bestI] += 1;
+          cur += 1;
+        }
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          const a = waypoints[i], b = waypoints[(i + 1) % n];
+          for (let s = 0; s < subs[i]; s++) {
+            const t = s / subs[i];
+            out.push([Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t)]);
+          }
+        }
+        return out;
+      }
+
+      /* Coordinate generators for all 30 puzzles */
       function buildLionDots() {
-        const cx = 305, cy = 198;
-        const pts = [];
+        const cx = 305, cy = 198, pts = [];
         for (let i = 0; i < 18; i++) {
-          const angle = ((-140 + i * 20) * Math.PI) / 180;
-          const isPeak = i % 2 === 0;
-          const rx = isPeak ? 136 : 104;
-          const ry = isPeak ? 128 : 98;
-          pts.push([
-            Math.round(cx + Math.cos(angle) * rx),
-            Math.round(cy + Math.sin(angle) * ry)
-          ]);
+          const a = ((-140 + i * 20) * Math.PI) / 180;
+          const p = i % 2 === 0;
+          pts.push([Math.round(cx + Math.cos(a) * (p ? 136 : 104)), Math.round(cy + Math.sin(a) * (p ? 128 : 98))]);
+        }
+        return pts;
+      }
+
+      function buildSunDots() {
+        const cx = 320, cy = 248, pts = [];
+        for (let i = 0; i < 16; i++) {
+          const a = ((-90 + i * 22.5) * Math.PI) / 180;
+          const p = i % 2 === 0;
+          pts.push([Math.round(cx + Math.cos(a) * (p ? 186 : 122)), Math.round(cy + Math.sin(a) * (p ? 182 : 120))]);
+        }
+        return pts;
+      }
+
+      function buildFlowerDots() {
+        const cx = 320, cy = 196, pts = [];
+        for (let i = 0; i < 22; i++) {
+          const a = ((-90 + (i * 360) / 22) * Math.PI) / 180;
+          const p = i % 2 === 0;
+          pts.push([Math.round(cx + Math.cos(a) * (p ? 146 : 106)), Math.round(cy + Math.sin(a) * (p ? 142 : 102))]);
         }
         return pts;
       }
 
       function buildBalloonDots() {
-        const pts = [];
-        const cx = 320, cy = 204, rx = 188, ry = 158;
+        const pts = [], cx = 320, cy = 204, rx = 188, ry = 158;
         for (let i = 0; i < 14; i++) {
-          const deg = -90 + (i * 146) / 13;
-          const rad = (deg * Math.PI) / 180;
+          const deg = -90 + (i * 146) / 13, rad = (deg * Math.PI) / 180;
           const taper = deg > 10 ? 1 - ((deg - 10) / 160) * 0.24 : 1;
-          pts.push([
-            Math.round(cx + Math.cos(rad) * rx * taper),
-            Math.round(cy + Math.sin(rad) * ry)
-          ]);
+          pts.push([Math.round(cx + Math.cos(rad) * rx * taper), Math.round(cy + Math.sin(rad) * ry)]);
         }
         pts.push(
           [378, 360], [374, 394], [406, 404], [400, 446],
@@ -1079,513 +1219,1284 @@
           [234, 404], [266, 394], [262, 360]
         );
         for (let i = 13; i >= 1; i--) {
-          const deg = -90 + (i * 146) / 13;
-          const rad = (deg * Math.PI) / 180;
+          const deg = -90 + (i * 146) / 13, rad = (deg * Math.PI) / 180;
           const taper = deg > 10 ? 1 - ((deg - 10) / 160) * 0.24 : 1;
-          pts.push([
-            Math.round(cx - Math.cos(rad) * rx * taper),
-            Math.round(cy + Math.sin(rad) * ry)
-          ]);
+          pts.push([Math.round(cx - Math.cos(rad) * rx * taper), Math.round(cy + Math.sin(rad) * ry)]);
         }
         return pts;
       }
 
-      const LION_DOTS = buildLionDots();
-      const SAILBOAT_DOTS = [
-        [325, 58], [364, 108], [402, 162], [438, 218], [470, 276],
-        [496, 332], [542, 346], [516, 396], [458, 424], [392, 434],
-        [320, 436], [248, 434], [182, 422], [126, 392], [100, 344],
-        [158, 326], [192, 272], [226, 214], [260, 158], [292, 104]
-      ];
-      const HOUSE_DOTS = [
-        [320, 68], [372, 100], [418, 128], [418, 78], [466, 78],
-        [466, 156], [528, 194], [496, 232], [496, 298], [496, 360],
-        [538, 398], [496, 438], [412, 438], [320, 438], [228, 438],
-        [144, 438], [102, 398], [144, 360], [144, 298], [144, 232],
-        [112, 194], [216, 130]
-      ];
-      const BUTTERFLY_DOTS = [
-        [320, 178], [364, 126], [422, 86], [488, 86], [536, 128],
-        [542, 188], [506, 240], [516, 300], [494, 362], [442, 408],
-        [382, 406], [342, 362], [320, 398], [298, 362], [258, 406],
-        [198, 408], [146, 362], [124, 300], [134, 240], [98, 188],
-        [104, 128], [152, 86], [218, 86], [276, 126]
-      ];
-      const FISH_DOTS = [
-        [96, 250], [122, 206], [164, 168], [214, 142], [244, 96],
-        [296, 84], [346, 102], [378, 146], [426, 186], [474, 146],
-        [532, 118], [548, 174], [514, 224], [514, 276], [548, 326],
-        [532, 382], [474, 354], [426, 314], [378, 354], [336, 392],
-        [286, 412], [242, 376], [192, 356], [146, 328], [116, 292],
-        [136, 260]
-      ];
-      const OWL_DOTS = [
-        [206, 66], [244, 96], [282, 88], [320, 86], [358, 88],
-        [396, 96], [434, 66], [446, 112], [456, 154], [474, 194],
-        [492, 234], [504, 276], [506, 318], [492, 358], [464, 392],
-        [426, 412], [388, 426], [352, 442], [320, 450], [288, 442],
-        [252, 426], [214, 412], [176, 392], [148, 358], [134, 318],
-        [136, 276], [148, 234], [166, 194], [184, 154], [194, 112]
-      ];
-      const CAT_DOTS = [
-        [190, 64], [226, 98], [274, 98], [310, 64], [332, 108],
-        [348, 150], [344, 194], [328, 230], [362, 260], [386, 298],
-        [400, 342], [438, 356], [470, 326], [486, 282], [486, 236],
-        [474, 192], [514, 168], [552, 194], [560, 240], [554, 288],
-        [536, 336], [508, 378], [470, 412], [426, 434], [376, 440],
-        [324, 440], [270, 440], [214, 436], [172, 412], [154, 368],
-        [158, 318], [172, 268], [154, 196], [164, 132]
-      ];
-      const BALLOON_DOTS = buildBalloonDots();
-      const ELEPHANT_DOTS = [
-        [224, 98], [264, 92], [306, 96], [348, 102], [390, 110],
-        [432, 122], [472, 144], [506, 174], [530, 212], [562, 248],
-        [564, 294], [526, 292], [520, 336], [516, 384], [508, 434],
-        [462, 436], [442, 396], [416, 362], [392, 398], [378, 436],
-        [332, 436], [320, 394], [292, 362], [272, 398], [260, 436],
-        [214, 436], [200, 394], [194, 348], [186, 304], [146, 300],
-        [106, 290], [72, 266], [56, 226], [60, 182], [82, 144],
-        [122, 148], [118, 188], [108, 228], [144, 246], [164, 206],
-        [168, 162], [188, 120]
-      ];
-      const CASTLE_DOTS = [
-        [320, 48], [344, 86], [368, 126], [368, 164], [368, 204],
-        [406, 204], [438, 170], [462, 130], [482, 90], [504, 130],
-        [526, 168], [526, 204], [526, 246], [526, 290], [526, 336],
-        [526, 384], [526, 434], [482, 434], [440, 434], [400, 434],
-        [364, 434], [364, 386], [352, 344], [320, 326], [288, 344],
-        [276, 386], [276, 434], [240, 434], [200, 434], [158, 434],
-        [114, 434], [114, 384], [114, 336], [114, 290], [114, 246],
-        [114, 204], [114, 168], [136, 130], [158, 90], [178, 130],
-        [202, 170], [234, 204], [272, 204], [272, 164], [272, 126],
-        [296, 86]
-      ];
-
-      /* 10 Distinct Charming Puzzles (Levels 1 to 10) */
-      const PUZZLES = {
-        1: {
-          level: 1,
-          id: 'smiling-lion',
-          icon: '🦁',
-          title: 'האריה המחייך',
-          subtitle: '18 נקודות — האריה הקלאסי עם הרעמה המרשימה',
-          closeLoop: true,
-          preferOutward: true,
-          dots: LION_DOTS,
-          guideSvg: `
-            <!-- Soft meadow ground line -->
-            <path d="M 90 444 Q 305 404 550 444" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
-            <!-- Sitting lion body, paws & swishing tail -->
-            <path d="M 248 272 C 216 322 206 384 228 420 L 382 420 C 404 384 394 322 362 272" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M 246 332 L 246 416 M 276 338 L 276 416 M 334 338 L 334 416 M 364 332 L 364 416" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
-            <ellipse cx="261" cy="420" rx="23" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
-            <ellipse cx="349" cy="420" rx="23" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
-            <path d="M 252 426 L 252 418 M 261 428 L 261 418 M 270 426 L 270 418 M 340 426 L 340 418 M 349 428 L 349 418 M 358 426 L 358 418" fill="none" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
-            <!-- Curved tail & tuft -->
-            <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#2a241e" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"/>
-            <path d="M 508 320 C 488 302 494 268 518 258 C 538 272 540 304 514 322 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8" stroke-linejoin="round"/>
-            <!-- Rounded lion ears & smiling face inside mane -->
-            <circle cx="254" cy="148" r="20" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
-            <circle cx="254" cy="150" r="10" fill="none" stroke="#2a241e" stroke-width="2"/>
-            <circle cx="356" cy="148" r="20" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
-            <circle cx="356" cy="150" r="10" fill="none" stroke="#2a241e" stroke-width="2"/>
-            <circle cx="305" cy="198" r="68" fill="#fffdf8" stroke="#2a241e" stroke-width="3"/>
-            <path d="M 292 206 Q 305 200 318 206 Q 312 222 305 222 Q 298 222 292 206 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.6" stroke-linejoin="round"/>
-          `,
-          overlaySvg: `
-            <!-- Inner ear lines -->
-            <circle cx="254" cy="150" r="9.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
-            <circle cx="356" cy="150" r="9.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
-            <!-- Friendly sparkling eyes & brows -->
-            <path d="M 268 172 Q 280 163 292 172" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M 318 172 Q 330 163 342 172" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="280" cy="188" r="8.5" fill="#1f1a14"/>
-            <circle cx="277" cy="185" r="3" fill="#ffffff"/>
-            <circle cx="330" cy="188" r="8.5" fill="#1f1a14"/>
-            <circle cx="327" cy="185" r="3" fill="#ffffff"/>
-            <!-- Rosy cheeks -->
-            <ellipse cx="258" cy="212" rx="10" ry="6" fill="#EC8AB1" opacity="0.42"/>
-            <ellipse cx="352" cy="212" rx="10" ry="6" fill="#EC8AB1" opacity="0.42"/>
-            <!-- Happy lion smile & whiskers -->
-            <path d="M 305 220 L 305 232 M 280 228 Q 292 244 305 232 Q 318 244 330 228" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M 244 206 L 266 212 M 242 220 L 266 220 M 248 232 L 268 226" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M 366 206 L 344 212 M 368 220 L 344 220 M 362 232 L 342 226" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Front legs flanking tummy cleanly, paw toes & tail stem -->
-            <path d="M 246 332 L 246 410 M 276 338 L 276 410 M 334 338 L 334 410 M 364 332 L 364 410" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M 252 426 L 252 418 M 261 428 L 261 418 M 270 426 L 270 418 M 340 426 L 340 418 M 349 428 L 349 418 M 358 426 L 358 418" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#2a241e" stroke-width="4" stroke-linecap="round"/>
-            <path d="M 155 438 Q 162 424 170 438 M 456 438 Q 464 424 472 438" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-          `,
-          regions: [
-            { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 90 444 Q 305 404 550 444 L 550 468 L 90 468 Z' } },
-            { id: 'body', name: 'גוף האריה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 248 272 C 216 322 206 384 228 420 L 382 420 C 404 384 394 322 362 272 Z' } },
-            { id: 'tummy', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 305, cy: 368, rx: 25, ry: 38 } },
-            { id: 'left-paw', name: 'כף רגל שמאל', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 261, cy: 420, rx: 23, ry: 13 } },
-            { id: 'right-paw', name: 'כף רגל ימין', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 349, cy: 420, rx: 23, ry: 13 } },
-            { id: 'tail-tuft', name: 'קצה הזנב', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 508 320 C 488 302 494 268 518 258 C 538 272 540 304 514 322 Z' } },
-            { id: 'mane', name: 'הרעמה', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: ptsToPath(LION_DOTS, true) } },
-            { id: 'left-ear', name: 'אוזן שמאל', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 254, cy: 148, r: 20 } },
-            { id: 'right-ear', name: 'אוזן ימין', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 356, cy: 148, r: 20 } },
-            { id: 'face', name: 'פני האריה', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 305, cy: 198, r: 68 } },
-            { id: 'nose', name: 'האף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 292 206 Q 305 200 318 206 Q 312 222 305 222 Q 298 222 292 206 Z' } }
-          ]
-        },
-
-        2: {
-          level: 2,
-          id: 'sailboat',
-          icon: '⛵',
-          title: 'סירת מפרש',
-          subtitle: '20 נקודות — סירת מפרש שטה על הגלים',
-          closeLoop: true,
-          dots: SAILBOAT_DOTS,
-          guideSvg: `
-            <circle cx="110" cy="96" r="32" fill="none" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 110 52 L 110 42 M 110 140 L 110 150 M 66 96 L 56 96 M 154 96 L 164 96 M 78 64 L 71 57 M 142 64 L 149 57 M 78 128 L 71 135 M 142 128 L 149 135" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-            <line x1="325" y1="58" x2="325" y2="346" stroke="#2a241e" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M 325 58 L 375 72 L 325 88 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <line x1="112" y1="346" x2="534" y2="346" stroke="#2a241e" stroke-width="2.6"/>
-            <circle cx="236" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="320" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="404" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <path d="M 60 442 Q 110 424 160 442 T 260 442 T 360 442 T 460 442 T 580 442" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
-          `,
-          overlaySvg: `
-            <path d="M 110 52 L 110 42 M 110 140 L 110 150 M 66 96 L 56 96 M 154 96 L 164 96 M 78 64 L 71 57 M 142 64 L 149 57 M 78 128 L 71 135 M 142 128 L 149 135" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="325" y1="58" x2="325" y2="346" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
-            <path d="M 468 92 Q 480 80 492 92 Q 504 80 516 92" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M 516 122 Q 526 112 536 122 Q 546 112 556 122" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-          `,
-          regions: [
-            { id: 'sea', name: 'הים', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 48 442 Q 110 422 170 442 T 290 442 T 410 442 T 592 442 L 592 474 L 48 474 Z' } },
-            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 110, cy: 96, r: 32 } },
-            { id: 'hull', name: 'גוף הסירה', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 100 344 L 542 346 L 516 396 L 458 424 L 392 434 L 320 436 L 248 434 L 182 422 L 126 392 Z' } },
-            { id: 'hull-stripe', name: 'פס הסירה', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: 'M 100 344 L 542 346 L 532 368 L 111 368 Z' } },
-            { id: 'main-sail', name: 'מפרש ראשי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 325 58 L 364 108 L 402 162 L 438 218 L 470 276 L 496 332 L 325 332 Z' } },
-            { id: 'jib-sail', name: 'מפרש קדמי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 325 58 L 292 104 L 260 158 L 226 214 L 192 272 L 158 326 L 325 326 Z' } },
-            { id: 'flag', name: 'הדגלון', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 325 58 L 378 72 L 325 88 Z' } },
-            { id: 'porthole-1', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 236, cy: 386, r: 14 } },
-            { id: 'porthole-2', name: 'חלון מרכזי', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 320, cy: 386, r: 14 } },
-            { id: 'porthole-3', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 404, cy: 386, r: 14 } }
-          ]
-        },
-
-        3: {
-          level: 3,
-          id: 'cozy-house',
-          icon: '🏡',
-          title: 'בית חמים',
-          subtitle: '22 נקודות — בית כפרי עם ארובה וגינה',
-          closeLoop: true,
-          dots: HOUSE_DOTS,
-          guideSvg: `
-            <circle cx="102" cy="92" r="28" fill="none" stroke="#2a241e" stroke-width="2.5"/>
-            <path d="M 442 66 C 446 50 468 48 474 58 C 488 52 500 66 490 76" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="144" y1="214" x2="496" y2="214" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 282 438 L 282 326 A 38 38 0 0 1 358 326 L 358 438" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <rect x="176" y="256" width="76" height="68" rx="8" fill="none" stroke="#2a241e" stroke-width="2.6"/>
-            <rect x="388" y="256" width="76" height="68" rx="8" fill="none" stroke="#2a241e" stroke-width="2.6"/>
-          `,
-          overlaySvg: `
-            <line x1="214" y1="256" x2="214" y2="324" stroke="#2a241e" stroke-width="2.4"/>
-            <line x1="176" y1="290" x2="252" y2="290" stroke="#2a241e" stroke-width="2.4"/>
-            <line x1="426" y1="256" x2="426" y2="324" stroke="#2a241e" stroke-width="2.4"/>
-            <line x1="388" y1="290" x2="464" y2="290" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="344" cy="382" r="5" fill="#F6C945" stroke="#2a241e" stroke-width="2"/>
-            <path d="M 442 66 C 446 50 468 48 474 58 C 488 52 500 66 490 76" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-          `,
-          regions: [
-            { id: 'lawn', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 64 438 L 576 438 L 576 472 L 64 472 Z' } },
-            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 102, cy: 92, r: 28 } },
-            { id: 'chimney', name: 'הארובה', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '418,128 418,78 466,78 466,156' } },
-            { id: 'walls', name: 'קירות הבית', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '144,214 496,214 496,438 144,438' } },
-            { id: 'roof', name: 'הגג', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '320,68 528,194 496,214 144,214 112,194' } },
-            { id: 'door', name: 'הדלת', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 282 438 L 282 326 A 38 38 0 0 1 358 326 L 358 438 Z' } },
-            { id: 'window-left', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 176, y: 256, width: 76, height: 68, rx: 8 } },
-            { id: 'window-right', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 388, y: 256, width: 76, height: 68, rx: 8 } },
-            { id: 'bush-left', name: 'שיח שמאלי', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '144,360 102,398 144,438' } },
-            { id: 'bush-right', name: 'שיח ימני', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '496,360 538,398 496,438' } }
-          ]
-        },
-
-        4: {
-          level: 4,
-          id: 'butterfly',
-          icon: '🦋',
-          title: 'פרפר צבעוני',
-          subtitle: '24 נקודות — פרפר עם כנפיים סימטריות',
-          closeLoop: true,
-          dots: BUTTERFLY_DOTS,
-          guideSvg: `
-            <circle cx="320" cy="144" r="24" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <ellipse cx="320" cy="276" rx="22" ry="110" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <path d="M 308 122 Q 284 78 260 82 M 332 122 Q 356 78 380 82" fill="none" stroke="#2a241e" stroke-width="2.8" stroke-linecap="round"/>
-            <circle cx="260" cy="82" r="6" fill="#2a241e"/>
-            <circle cx="380" cy="82" r="6" fill="#2a241e"/>
-            <circle cx="204" cy="166" r="32" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="436" cy="166" r="32" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="216" cy="326" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="424" cy="326" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-          `,
-          overlaySvg: `
-            <path d="M 308 122 Q 284 78 260 82 M 332 122 Q 356 78 380 82" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="260" cy="82" r="6" fill="#1f1a14"/>
-            <circle cx="380" cy="82" r="6" fill="#1f1a14"/>
-            <circle cx="311" cy="140" r="3.5" fill="#1f1a14"/>
-            <circle cx="329" cy="140" r="3.5" fill="#1f1a14"/>
-            <path d="M 311 152 Q 320 160 329 152" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M 300 226 Q 320 234 340 226 M 298 264 Q 320 272 342 264 M 300 302 Q 320 310 340 302 M 304 340 Q 320 348 336 340" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-          `,
-          regions: [
-            { id: 'wing-ur', name: 'כנף עליונה ימנית', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,178 364,126 422,86 488,86 536,128 542,188 506,240 338,246' } },
-            { id: 'wing-lr', name: 'כנף תחתונה ימנית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '338,246 506,240 516,300 494,362 442,408 382,406 342,362 332,310' } },
-            { id: 'wing-ul', name: 'כנף עליונה שמאלית', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,178 276,126 218,86 152,86 104,128 98,188 134,240 302,246' } },
-            { id: 'wing-ll', name: 'כנף תחתונה שמאלית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '302,246 134,240 124,300 146,362 198,408 258,406 298,362 308,310' } },
-            { id: 'spot-ul', name: 'עיגול כנף שמאל עליון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 204, cy: 166, r: 32 } },
-            { id: 'spot-ur', name: 'עיגול כנף ימין עליון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 436, cy: 166, r: 32 } },
-            { id: 'spot-ll', name: 'עיגול כנף שמאל תחתון', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 216, cy: 326, r: 24 } },
-            { id: 'spot-lr', name: 'עיגול כנף ימין תחתון', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 424, cy: 326, r: 24 } },
-            { id: 'body', name: 'גוף הפרפר', defaultColor: '#A5704A', tag: 'ellipse', attrs: { cx: 320, cy: 280, rx: 22, ry: 112 } },
-            { id: 'head', name: 'ראש הפרפר', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 320, cy: 144, r: 24 } }
-          ]
-        },
-
-        5: {
-          level: 5,
-          id: 'happy-fish',
-          icon: '🐠',
-          title: 'דג שמח',
-          subtitle: '26 נקודות — דג טרופי חייכן בין בועות',
-          closeLoop: true,
-          dots: FISH_DOTS,
-          guideSvg: `
-            <circle cx="176" cy="220" r="16" fill="none" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 218 164 Q 246 250 218 336" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M 274 148 Q 302 250 274 352 M 326 150 Q 354 250 326 350" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="88" cy="144" r="14" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <circle cx="116" cy="106" r="10" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <circle cx="80" cy="84" r="7" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <path d="M 110 462 Q 96 424 114 396 Q 130 424 118 462 Z M 482 462 Q 466 420 486 388 Q 504 420 492 462 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-          `,
-          overlaySvg: `
-            <circle cx="176" cy="220" r="16" fill="#ffffff" stroke="#1f1a14" stroke-width="2.6"/>
-            <circle cx="172" cy="218" r="8" fill="#1f1a14"/>
-            <circle cx="169" cy="215" r="3" fill="#ffffff"/>
-            <path d="M 214 176 Q 238 250 214 324" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M 454 226 L 502 186 M 458 250 L 504 250 M 454 274 L 502 314" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="116" cy="106" r="10" fill="#e3eff6" stroke="#2a241e" stroke-width="2.2"/>
-            <circle cx="80" cy="84" r="7" fill="#e3eff6" stroke="#2a241e" stroke-width="2.2"/>
-          `,
-          regions: [
-            { id: 'dorsal-fin', name: 'סנפיר עליון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '214,142 244,96 296,84 346,102 378,146' } },
-            { id: 'lower-fin', name: 'סנפיר תחתון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '378,354 336,392 286,412 242,376' } },
-            { id: 'tail-fin', name: 'הזנב', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '426,186 474,146 532,118 548,174 514,224 514,276 548,326 532,382 474,354 426,314' } },
-            { id: 'fish-body', name: 'גוף הדג', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '96,250 122,206 164,168 214,142 378,146 426,186 426,314 378,354 242,376 192,356 146,328 116,292 136,260' } },
-            { id: 'stripe-1', name: 'פס קדמי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 244 144 L 296 144 Q 320 250 292 362 L 242 374 Q 268 250 244 144 Z' } },
-            { id: 'stripe-2', name: 'פס אחורי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 334 146 L 378 148 Q 402 250 378 354 L 336 358 Q 360 250 334 146 Z' } },
-            { id: 'bubble-1', name: 'בועת מים', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 88, cy: 144, r: 14 } },
-            { id: 'seaweed-left', name: 'אצה שמאלית', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 110 462 Q 92 422 114 392 Q 134 422 118 462 Z' } },
-            { id: 'seaweed-right', name: 'אצה ימנית', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 482 462 Q 464 418 486 384 Q 508 418 492 462 Z' } }
-          ]
-        },
-
-        6: {
-          level: 6,
-          id: 'wise-owl',
-          icon: '🦉',
-          title: 'ינשוף חכם',
-          subtitle: '30 נקודות — ינשוף יושב על ענף לאור ירח',
-          closeLoop: true,
-          dots: OWL_DOTS,
-          guideSvg: `
-            <path d="M 80 426 Q 320 404 560 428 L 560 444 Q 320 420 80 442 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 88 94 A 30 30 0 1 0 124 128 A 22 22 0 1 1 88 94 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="272" cy="186" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <circle cx="368" cy="186" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <polygon points="320,204 336,226 320,248 304,226" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <ellipse cx="320" cy="332" rx="86" ry="74" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-          `,
-          overlaySvg: `
-            <circle cx="272" cy="186" r="16" fill="#1f1a14"/>
-            <circle cx="266" cy="180" r="5" fill="#ffffff"/>
-            <circle cx="368" cy="186" r="16" fill="#1f1a14"/>
-            <circle cx="362" cy="180" r="5" fill="#ffffff"/>
-            <path d="M 274 306 Q 288 320 302 306 M 338 306 Q 352 320 366 306 M 290 340 Q 304 354 318 340 M 322 340 Q 336 354 350 340 M 306 372 Q 320 386 334 372" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M 278 412 L 272 426 M 288 412 L 288 428 M 298 412 L 304 426 M 342 412 L 336 426 M 352 412 L 352 428 M 362 412 L 368 426" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
-          `,
-          regions: [
-            { id: 'moon', name: 'הירח', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 88 94 A 30 30 0 1 0 124 128 A 22 22 0 1 1 88 94 Z' } },
-            { id: 'branch', name: 'הענף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 80 426 Q 320 404 560 428 L 560 444 Q 320 420 80 442 Z' } },
-            { id: 'leaf-left', name: 'עלה שמאלי', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 118 426 Q 92 388 134 382 Q 152 406 118 426 Z' } },
-            { id: 'leaf-right', name: 'עלה ימני', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 520 426 Q 546 386 504 380 Q 486 404 520 426 Z' } },
-            { id: 'owl-body', name: 'גוף הינשוף', defaultColor: '#A5704A', tag: 'path', attrs: { d: ptsToPath(OWL_DOTS, true) } },
-            { id: 'wing-left', name: 'כנף שמאלית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 184 196 C 140 240 132 328 176 392 C 206 374 222 320 218 250 Z' } },
-            { id: 'wing-right', name: 'כנף ימנית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 456 196 C 500 240 508 328 464 392 C 434 374 418 320 422 250 Z' } },
-            { id: 'belly', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 320, cy: 332, rx: 84, ry: 72 } },
-            { id: 'eye-left', name: 'מסגרת עין שמאל', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 272, cy: 186, r: 36 } },
-            { id: 'eye-right', name: 'מסגרת עין ימין', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 368, cy: 186, r: 36 } },
-            { id: 'beak', name: 'המקור', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '320,204 336,226 320,248 304,226' } }
-          ]
-        },
-
-        7: {
-          level: 7,
-          id: 'curious-cat',
-          icon: '🐱',
-          title: 'חתול סקרן',
-          subtitle: '34 נקודות — חתול יושב עם זנב מתעגל ופעמון',
-          closeLoop: true,
-          dots: CAT_DOTS,
-          guideSvg: `
-            <ellipse cx="318" cy="442" rx="190" ry="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <polygon points="196,86 218,112 184,122" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <polygon points="304,86 282,112 316,122" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <path d="M 186 232 Q 250 250 322 232 L 320 252 Q 250 270 184 252 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <circle cx="250" cy="268" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <path d="M 224 344 L 224 436 M 272 344 L 272 438 M 322 344 L 322 438" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-          `,
-          overlaySvg: `
-            <circle cx="218" cy="158" r="9" fill="#1f1a14"/>
-            <circle cx="215" cy="155" r="3" fill="#ffffff"/>
-            <circle cx="282" cy="158" r="9" fill="#1f1a14"/>
-            <circle cx="279" cy="155" r="3" fill="#ffffff"/>
-            <path d="M 250 186 L 250 196 M 230 194 Q 240 206 250 196 Q 260 206 270 194" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M 164 176 L 204 180 M 162 190 L 204 190 M 168 204 L 206 198" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M 336 176 L 296 180 M 338 190 L 296 190 M 332 204 L 294 198" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M 230 344 L 230 436 M 272 344 L 272 438 M 316 344 L 316 438" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-          `,
-          regions: [
-            { id: 'cushion', name: 'הכרית', defaultColor: '#9A75CC', tag: 'ellipse', attrs: { cx: 318, cy: 444, rx: 194, ry: 24 } },
-            { id: 'cat-main', name: 'גוף החתול והזנב', defaultColor: '#F6C945', tag: 'path', attrs: { d: ptsToPath(CAT_DOTS, true) } },
-            { id: 'tail-accent', name: 'הזנב המתעגל', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 400 342 L 438 356 L 470 326 L 486 282 L 486 236 L 474 192 L 514 168 L 552 194 L 560 240 L 554 288 L 536 336 L 508 378 L 470 412 L 426 434 L 392 404 Z' } },
-            { id: 'ear-left', name: 'אוזן שמאלית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '196,86 218,112 184,122' } },
-            { id: 'ear-right', name: 'אוזן ימנית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '304,86 282,112 316,122' } },
-            { id: 'nose', name: 'האף', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '240,174 260,174 250,186' } },
-            { id: 'collar', name: 'הקולר', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 178 232 Q 250 250 328 230 L 326 250 Q 250 268 176 252 Z' } },
-            { id: 'bell', name: 'הפעמון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 250, cy: 268, r: 14 } },
-            { id: 'paws', name: 'הכפות', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 218 410 L 328 410 L 324 440 L 214 436 Z' } }
-          ]
-        },
-
-        8: {
-          level: 8,
-          id: 'hot-air-balloon',
-          icon: '🎈',
-          title: 'כדור פורח',
-          subtitle: '38 נקודות — כדור פורח צבעוני מרחף בין העננים',
-          closeLoop: true,
-          dots: BALLOON_DOTS,
-          guideSvg: `
-            <path d="M 320 48 C 254 118 242 254 282 360 M 320 48 C 386 118 398 254 358 360" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <path d="M 146 156 Q 320 186 494 156 M 142 252 Q 320 282 498 252" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <line x1="262" y1="360" x2="378" y2="360" stroke="#2a241e" stroke-width="2.6"/>
-            <line x1="234" y1="404" x2="406" y2="404" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 52 132 C 52 114 76 110 86 120 C 96 104 128 110 128 128 C 142 132 140 154 120 154 L 62 154 C 46 154 44 138 52 132 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <path d="M 508 320 C 508 302 532 298 542 308 C 552 292 584 298 584 316 C 598 320 596 342 576 342 L 518 342 C 502 342 500 326 508 320 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-          `,
-          overlaySvg: `
-            <path d="M 320 48 C 254 118 242 254 282 360 M 320 48 C 386 118 398 254 358 360" fill="none" stroke="#1f1a14" stroke-width="2.6"/>
-            <line x1="292" y1="360" x2="292" y2="402" stroke="#1f1a14" stroke-width="2.6"/>
-            <line x1="348" y1="360" x2="348" y2="402" stroke="#1f1a14" stroke-width="2.6"/>
-            <line x1="244" y1="426" x2="396" y2="426" stroke="#2a241e" stroke-width="2"/>
-            <line x1="286" y1="404" x2="288" y2="452" stroke="#2a241e" stroke-width="2"/>
-            <line x1="354" y1="404" x2="352" y2="452" stroke="#2a241e" stroke-width="2"/>
-          `,
-          regions: [
-            { id: 'cloud-left', name: 'ענן שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 52 132 C 52 114 76 110 86 120 C 96 104 128 110 128 128 C 142 132 140 154 120 154 L 62 154 C 46 154 44 138 52 132 Z' } },
-            { id: 'cloud-right', name: 'ענן ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 508 320 C 508 302 532 298 542 308 C 552 292 584 298 584 316 C 598 320 596 342 576 342 L 518 342 C 502 342 500 326 508 320 Z' } },
-            { id: 'balloon-top', name: 'חלק עליון', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 320 48 C 420 48 486 96 500 156 Q 320 186 140 156 C 154 96 220 48 320 48 Z' } },
-            { id: 'balloon-mid', name: 'פס מרכזי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 140 156 Q 320 186 500 156 C 512 194 508 228 496 254 Q 320 284 144 254 C 132 228 128 194 140 156 Z' } },
-            { id: 'balloon-low', name: 'חלק תחתון', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 144 254 Q 320 284 496 254 C 470 310 424 344 378 360 L 262 360 C 216 344 170 310 144 254 Z' } },
-            { id: 'panel-center', name: 'רצועה מרכזית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 320 48 C 386 118 398 254 358 360 L 282 360 C 242 254 254 118 320 48 Z' } },
-            { id: 'basket', name: 'סל הכדור', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '234,404 406,404 400,446 360,454 320,456 280,454 240,446' } },
-            { id: 'basket-rim', name: 'שפת הסל', defaultColor: '#F6C945', tag: 'rect', attrs: { x: 234, y: 400, width: 172, height: 14, rx: 6 } }
-          ]
-        },
-
-        9: {
-          level: 9,
-          id: 'friendly-elephant',
-          icon: '🐘',
-          title: 'פיל ידידותי',
-          subtitle: '42 נקודות — פיל שמח עם חדק מורם ושמיכת חג',
-          closeLoop: true,
-          dots: ELEPHANT_DOTS,
-          guideSvg: `
-            <path d="M 278 134 C 336 126 352 214 316 270 C 282 296 248 258 256 196 C 260 160 264 136 278 134 Z" fill="none" stroke="#2a241e" stroke-width="2.8"/>
-            <path d="M 342 110 C 392 118 446 130 476 154 L 466 244 Q 404 264 344 240 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 164 254 C 148 272 130 278 118 266 C 132 258 148 248 164 244 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <path d="M 96 116 Q 90 96 102 88 Q 112 96 106 116 Z M 68 124 Q 54 108 62 96 Q 74 102 74 120 Z M 126 122 Q 134 102 146 106 Q 146 120 132 128 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
-            <path d="M 76 436 L 568 436" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
-          `,
-          overlaySvg: `
-            <circle cx="204" cy="186" r="8" fill="#1f1a14"/>
-            <circle cx="201" cy="183" r="3" fill="#ffffff"/>
-            <path d="M 190 174 Q 204 166 218 174" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M 184 246 Q 200 262 216 250" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M 222 434 A 7 7 0 0 1 236 434 M 240 434 A 7 7 0 0 1 254 434 M 338 434 A 7 7 0 0 1 352 434 M 356 434 A 7 7 0 0 1 370 434 M 468 434 A 7 7 0 0 1 482 434 M 486 434 A 7 7 0 0 1 500 434" fill="#F8E7C9" stroke="#2a241e" stroke-width="2"/>
-          `,
-          regions: [
-            { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 64 436 L 576 436 L 576 472 L 64 472 Z' } },
-            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 544, cy: 84, r: 30 } },
-            { id: 'elephant-body', name: 'גוף הפיל', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: ptsToPath(ELEPHANT_DOTS, true) } },
-            { id: 'elephant-ear', name: 'האוזן הגדולה', defaultColor: '#EC8AB1', tag: 'path', attrs: { d: 'M 278 134 C 336 126 352 214 316 270 C 282 296 248 258 256 196 C 260 160 264 136 278 134 Z' } },
-            { id: 'saddle', name: 'שמיכת החג', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 342 108 C 392 114 446 128 476 154 L 466 244 Q 404 264 344 240 Z' } },
-            { id: 'saddle-trim', name: 'עיטור השמיכה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 344 222 Q 404 246 468 226 L 466 244 Q 404 264 344 240 Z' } },
-            { id: 'tusk', name: 'השן', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 164 254 C 148 272 130 278 118 266 C 132 258 148 248 164 244 Z' } },
-            { id: 'water-splash', name: 'טיפות מים', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 96 116 Q 90 94 102 84 Q 114 94 106 116 Z' } }
-          ]
-        },
-
-        10: {
-          level: 10,
-          id: 'royal-castle',
-          icon: '🏰',
-          title: 'הטירה המלכותית',
-          subtitle: '46 נקודות — טירה מלכותית עם שלושה מגדלים ושער קשת',
-          closeLoop: true,
-          dots: CASTLE_DOTS,
-          guideSvg: `
-            <path d="M 48 434 Q 160 404 320 434 Q 480 404 592 434" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <line x1="272" y1="126" x2="368" y2="126" stroke="#2a241e" stroke-width="2.6"/>
-            <line x1="114" y1="168" x2="202" y2="170" stroke="#2a241e" stroke-width="2.6"/>
-            <line x1="438" y1="170" x2="526" y2="168" stroke="#2a241e" stroke-width="2.6"/>
-            <path d="M 304 260 L 304 224 A 16 16 0 0 1 336 224 L 336 260 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <path d="M 144 276 L 144 242 A 14 14 0 0 1 172 242 L 172 276 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-            <path d="M 468 276 L 468 242 A 14 14 0 0 1 496 242 L 496 276 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
-          `,
-          overlaySvg: `
-            <path d="M 192 294 L 222 294 M 204 306 L 234 306 M 418 294 L 448 294 M 406 306 L 436 306" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
-          `,
-          revealOverlaySvg: `
-            <line x1="320" y1="326" x2="320" y2="434" stroke="#1f1a14" stroke-width="2.6"/>
-            <line x1="278" y1="382" x2="362" y2="382" stroke="#1f1a14" stroke-width="2.4"/>
-            <circle cx="306" cy="398" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
-            <circle cx="334" cy="398" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
-            <line x1="320" y1="22" x2="320" y2="48" stroke="#1f1a14" stroke-width="2.6"/>
-            <line x1="158" y1="66" x2="158" y2="90" stroke="#1f1a14" stroke-width="2.6"/>
-            <line x1="482" y1="66" x2="482" y2="90" stroke="#1f1a14" stroke-width="2.6"/>
-          `,
-          regions: [
-            { id: 'hills', name: 'הגבעות הירוקות', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 48 434 Q 160 404 320 434 Q 480 404 592 434 L 592 472 L 48 472 Z' } },
-            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 80, cy: 76, r: 26 } },
-            { id: 'castle-walls', name: 'חומות הטירה', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 114 434 L 114 168 L 202 170 L 234 204 L 272 204 L 272 126 L 368 126 L 368 204 L 406 204 L 438 170 L 526 168 L 526 434 L 364 434 L 364 386 L 352 344 L 320 326 L 288 344 L 276 386 L 276 434 Z' } },
-            { id: 'roof-center', name: 'גג המגדל המרכזי', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '320,48 368,126 272,126' } },
-            { id: 'roof-left', name: 'גג המגדל השמאלי', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '158,90 202,170 114,168' } },
-            { id: 'roof-right', name: 'גג המגדל הימני', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '482,90 526,168 438,170' } },
-            { id: 'gate', name: 'השער הראשי', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '276,434 276,386 288,344 320,326 352,344 364,386 364,434' } },
-            { id: 'window-center', name: 'חלון מרכזי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 304 260 L 304 224 A 16 16 0 0 1 336 224 L 336 260 Z' } },
-            { id: 'window-left', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 144 276 L 144 242 A 14 14 0 0 1 172 242 L 172 276 Z' } },
-            { id: 'window-right', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 468 276 L 468 242 A 14 14 0 0 1 496 242 L 496 276 Z' } },
-            { id: 'flag-center', name: 'דגל מרכזי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '320,22 354,32 320,42' } },
-            { id: 'flag-left', name: 'דגל שמאלי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '158,66 188,74 158,84' } },
-            { id: 'flag-right', name: 'דגל ימני', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '482,66 512,74 482,84' } }
-          ]
+      function buildPeacockDots() {
+        const cx = 320, cy = 312;
+        const wps = [];
+        const lobes = 9;
+        for (let i = 0; i <= lobes * 2; i++) {
+          const deg = -176 + (i * 172) / (lobes * 2);
+          const rad = (deg * Math.PI) / 180;
+          const isPeak = i % 2 === 1;
+          wps.push([
+            Math.round(cx + Math.cos(rad) * (isPeak ? 262 : 216)),
+            Math.round(cy + Math.sin(rad) * (isPeak ? 256 : 210))
+          ]);
         }
+        wps.push([536, 352], [474, 392], [412, 422], [364, 444], [320, 450], [276, 444], [228, 422], [166, 392], [104, 352]);
+        return sampleClosed(wps, 50);
+      }
+
+      function buildGrandLionDots() {
+        const cx = 304, cy = 204, pts = [];
+        for (let i = 0; i < 58; i++) {
+          const deg = -124 + (i * 360) / 58;
+          const rad = (deg * Math.PI) / 180;
+          const isPeak = i % 2 === 0;
+          let rx = isPeak ? 200 : 162;
+          let ry = isPeak ? 156 : 126;
+          if (deg >= -114 && deg <= -66 && isPeak) {
+            ry = 166;
+          }
+          pts.push([Math.round(cx + Math.cos(rad) * rx), Math.round(cy + Math.sin(rad) * ry)]);
+        }
+        return pts;
+      }
+
+      const DOTS = {
+        lion: buildLionDots(),
+        sun: buildSunDots(),
+        sailboat: [[325,58],[364,108],[402,162],[438,218],[470,276],[496,332],[542,346],[516,396],[458,424],[392,434],[320,436],[248,434],[182,422],[126,392],[100,344],[158,326],[192,272],[226,214],[260,158],[292,104]],
+        iceCream: [[320,58],[372,74],[412,114],[412,164],[452,202],[442,252],[398,272],[376,326],[352,386],[320,452],[288,386],[264,326],[242,272],[198,252],[188,202],[228,164],[228,114],[268,74]],
+        house: [[320,68],[372,100],[418,128],[418,78],[466,78],[466,156],[528,194],[496,232],[496,298],[496,360],[538,398],[496,438],[412,438],[320,438],[228,438],[144,438],[102,398],[144,360],[144,298],[144,232],[112,194],[216,130]],
+        umbrella: [[320,56],[378,66],[434,92],[484,130],[522,180],[544,240],[496,224],[448,246],[402,224],[358,246],[320,228],[282,246],[238,224],[192,246],[144,224],[96,240],[118,180],[156,130],[206,92],[262,66]],
+        butterfly: [[320,178],[364,126],[422,86],[488,86],[536,128],[542,188],[506,240],[516,300],[494,362],[442,408],[382,406],[342,362],[320,398],[298,362],[258,406],[198,408],[146,362],[124,300],[134,240],[98,188],[104,128],[152,86],[218,86],[276,126]],
+        flower: buildFlowerDots(),
+        fish: [[96,250],[122,206],[164,168],[214,142],[244,96],[296,84],[346,102],[378,146],[426,186],[474,146],[532,118],[548,174],[514,224],[514,276],[548,326],[532,382],[474,354],[426,314],[378,354],[336,392],[286,412],[242,376],[192,356],[146,328],[116,292],[136,260]],
+        teapot: [[320,82],[362,108],[402,140],[442,172],[488,174],[532,206],[544,256],[526,306],[484,336],[454,376],[418,412],[368,424],[318,424],[268,424],[218,412],[182,376],[146,334],[110,294],[84,246],[98,204],[140,224],[182,214],[224,152],[276,108]],
+        owl: [[206,66],[244,96],[282,88],[320,86],[358,88],[396,96],[434,66],[446,112],[456,154],[474,194],[492,234],[504,276],[506,318],[492,358],[464,392],[426,412],[388,426],[352,442],[320,450],[288,442],[252,426],[214,412],[176,392],[148,358],[134,318],[136,276],[148,234],[166,194],[184,154],[194,112]],
+        car: [[224,130],[270,120],[318,118],[366,122],[410,138],[446,170],[478,204],[522,218],[556,250],[560,298],[524,330],[496,368],[454,396],[410,372],[378,338],[336,338],[294,338],[252,338],[224,374],[180,396],[138,368],[110,330],[76,300],[78,252],[106,216],[148,202],[186,188],[204,154]],
+        cat: [[190,64],[226,98],[274,98],[310,64],[332,108],[348,150],[344,194],[328,230],[362,260],[386,298],[400,342],[438,356],[470,326],[486,282],[486,236],[474,192],[514,168],[552,194],[560,240],[554,288],[536,336],[508,378],[470,412],[426,434],[376,440],[324,440],[270,440],[214,436],[172,412],[154,368],[158,318],[172,268],[154,196],[164,132]],
+        turtle: [[328,106],[372,112],[414,126],[454,148],[486,180],[510,220],[526,264],[566,286],[530,322],[494,344],[496,394],[450,406],[424,362],[388,350],[350,350],[312,350],[276,354],[256,398],[208,406],[198,358],[180,316],[142,306],[102,294],[70,266],[68,222],[94,184],[138,180],[168,214],[194,178],[224,146],[256,122],[292,110]],
+        balloon: buildBalloonDots(),
+        airplane: [[320,50],[346,84],[358,124],[362,166],[408,184],[454,202],[500,222],[546,246],[520,282],[470,280],[418,278],[366,278],[358,322],[350,366],[392,386],[432,412],[402,444],[354,434],[320,456],[286,434],[238,444],[208,412],[248,386],[290,366],[282,322],[274,278],[222,278],[170,280],[120,282],[94,246],[140,222],[186,202],[232,184],[278,166],[282,124],[294,84]],
+        elephant: [[224,98],[264,92],[306,96],[348,102],[390,110],[432,122],[472,144],[506,174],[530,212],[562,248],[564,294],[526,292],[520,336],[516,384],[508,434],[462,436],[442,396],[416,362],[392,398],[378,436],[332,436],[320,394],[292,362],[272,398],[260,436],[214,436],[200,394],[194,348],[186,304],[146,300],[106,290],[72,266],[56,226],[60,182],[82,144],[122,148],[118,188],[108,228],[144,246],[164,206],[168,162],[188,120]],
+        dolphin: [[66,288],[98,260],[122,226],[144,190],[172,158],[206,134],[244,116],[284,102],[320,82],[358,66],[354,108],[392,122],[428,144],[460,174],[486,208],[504,246],[514,286],[522,326],[562,338],[578,376],[536,388],[498,372],[490,414],[448,418],[448,374],[444,332],[434,290],[414,252],[382,224],[342,212],[302,216],[274,246],[276,288],[252,324],[224,294],[214,254],[182,274],[150,298],[114,314],[80,316]],
+        castle: [[320,48],[344,86],[368,126],[368,164],[368,204],[406,204],[438,170],[462,130],[482,90],[504,130],[526,168],[526,204],[526,246],[526,290],[526,336],[526,384],[526,434],[482,434],[440,434],[400,434],[364,434],[364,386],[352,344],[320,326],[288,344],[276,386],[276,434],[240,434],[200,434],[158,434],[114,434],[114,384],[114,336],[114,290],[114,246],[114,204],[114,168],[136,130],[158,90],[178,130],[202,170],[234,204],[272,204],[272,164],[272,126],[296,86]],
+        lighthouse: sampleClosed([[320,44],[354,68],[364,110],[404,128],[398,162],[368,182],[376,260],[412,260],[456,224],[526,274],[514,352],[578,396],[562,444],[78,444],[74,394],[122,358],[236,358],[272,182],[242,162],[236,128],[276,110],[286,68]], 44),
+        giraffe: sampleClosed([[164,48],[194,72],[224,52],[258,86],[234,122],[262,212],[298,248],[412,236],[480,248],[524,286],[514,338],[484,314],[484,442],[442,442],[426,350],[392,442],[350,442],[342,344],[294,344],[282,442],[240,442],[232,342],[204,262],[174,152],[116,140],[110,98],[152,86]], 48),
+        train: sampleClosed([[122,108],[176,108],[166,198],[234,198],[262,166],[290,198],[348,198],[348,114],[536,114],[522,148],[522,350],[556,376],[522,404],[486,438],[424,438],[388,398],[346,438],[286,438],[252,398],[214,436],[162,436],[128,398],[62,412],[98,340],[98,224],[132,198]], 46),
+        peacock: buildPeacockDots(),
+        rocket: sampleClosed([[320,38],[370,92],[404,164],[408,280],[492,336],[506,420],[428,398],[390,360],[370,424],[320,468],[270,424],[250,360],[212,398],[134,420],[148,336],[232,280],[236,164],[270,92]], 48),
+        dinosaur: sampleClosed([[146,78],[194,100],[218,172],[256,222],[332,198],[418,218],[492,282],[588,334],[522,386],[452,360],[444,444],[392,444],[382,362],[352,362],[334,444],[282,444],[272,362],[244,362],[232,444],[180,444],[170,340],[162,246],[136,168],[86,162],[58,118],[98,78]], 54),
+        toucan: sampleClosed([[232,72],[292,62],[384,68],[472,96],[544,152],[452,178],[372,176],[306,170],[350,232],[364,302],[330,362],[270,392],[258,462],[168,462],[180,366],[136,294],[132,212],[156,132],[186,86]], 52),
+        tallShip: sampleClosed([[320,42],[366,100],[392,148],[442,82],[482,154],[500,224],[510,282],[588,276],[562,360],[502,418],[398,442],[274,442],[168,418],[104,360],[52,292],[124,280],[148,222],[168,154],[198,82],[248,148],[274,100]], 56),
+        hummingbird: sampleClosed([[438,146],[490,164],[578,192],[490,230],[456,264],[424,316],[354,356],[286,390],[254,444],[218,456],[184,404],[150,404],[116,454],[92,430],[176,344],[234,288],[164,260],[84,222],[54,144],[146,142],[226,166],[180,92],[218,40],[302,82],[360,134],[398,148]], 54),
+        grandLion: buildGrandLionDots(),
+        fairyPalace: sampleClosed([[320,42],[358,108],[358,168],[392,168],[414,92],[442,152],[442,212],[480,212],[512,134],[550,204],[546,438],[370,438],[370,368],[320,336],[270,368],[270,438],[94,438],[90,204],[128,134],[160,212],[198,212],[198,152],[226,92],[248,168],[282,168],[282,108]], 60)
       };
 
-      /* Collision-free outward label placement */
+      /* 30 Distinct Charming Puzzles (15 Levels × 2 Drawings per Level) */
+      const PUZZLES_BY_LEVEL = {
+        1: [
+          {
+            level: 1, id: 'smiling-lion', icon: '🦁', title: 'האריה המחייך',
+            subtitle: '18 נקודות — האריה הקלאסי עם הרעמה המרשימה', closeLoop: true, preferOutward: true, dots: DOTS.lion,
+            guideSvg: `
+              <path d="M 90 444 Q 305 404 550 444" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 248 272 C 216 322 206 384 228 420 L 382 420 C 404 384 394 322 362 272" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 246 332 L 246 416 M 276 338 L 276 416 M 334 338 L 334 416 M 364 332 L 364 416" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="261" cy="420" rx="23" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <ellipse cx="349" cy="420" rx="23" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <path d="M 252 426 L 252 418 M 261 428 L 261 418 M 270 426 L 270 418 M 340 426 L 340 418 M 349 428 L 349 418 M 358 426 L 358 418" fill="none" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#2a241e" stroke-width="6" stroke-linecap="round"/>
+              <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 508 320 C 488 302 494 268 518 258 C 538 272 540 304 514 322 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8" stroke-linejoin="round"/>
+              <circle cx="254" cy="148" r="20" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="254" cy="150" r="10" fill="none" stroke="#2a241e" stroke-width="2"/>
+              <circle cx="356" cy="148" r="20" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="356" cy="150" r="10" fill="none" stroke="#2a241e" stroke-width="2"/>
+              <circle cx="305" cy="198" r="68" fill="#fffdf8" stroke="#2a241e" stroke-width="3"/>
+              <path d="M 292 206 Q 305 200 318 206 Q 312 222 305 222 Q 298 222 292 206 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.6" stroke-linejoin="round"/>
+            `,
+            overlaySvg: `
+              <circle cx="254" cy="150" r="9.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
+              <circle cx="356" cy="150" r="9.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
+              <path d="M 268 172 Q 280 163 292 172" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M 318 172 Q 330 163 342 172" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="280" cy="188" r="8.5" fill="#1f1a14"/><circle cx="277" cy="185" r="3" fill="#ffffff"/>
+              <circle cx="330" cy="188" r="8.5" fill="#1f1a14"/><circle cx="327" cy="185" r="3" fill="#ffffff"/>
+              <ellipse cx="258" cy="212" rx="10" ry="6" fill="#EC8AB1" opacity="0.42"/>
+              <ellipse cx="352" cy="212" rx="10" ry="6" fill="#EC8AB1" opacity="0.42"/>
+              <path d="M 305 220 L 305 232 M 280 228 Q 292 244 305 232 Q 318 244 330 228" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 244 206 L 266 212 M 242 220 L 266 220 M 248 232 L 268 226" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 366 206 L 344 212 M 368 220 L 344 220 M 362 232 L 342 226" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 246 332 L 246 410 M 276 338 L 276 410 M 334 338 L 334 410 M 364 332 L 364 410" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M 252 426 L 252 418 M 261 428 L 261 418 M 270 426 L 270 418 M 340 426 L 340 418 M 349 428 L 349 418 M 358 426 L 358 418" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#2a241e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 155 438 Q 162 424 170 438 M 456 438 Q 464 424 472 438" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 90 444 Q 305 404 550 444 L 550 468 L 90 468 Z' } },
+              { id: 'body', name: 'גוף האריה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 248 272 C 216 322 206 384 228 420 L 382 420 C 404 384 394 322 362 272 Z' } },
+              { id: 'tummy', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 305, cy: 368, rx: 25, ry: 38 } },
+              { id: 'left-paw', name: 'כף רגל שמאל', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 261, cy: 420, rx: 23, ry: 13 } },
+              { id: 'right-paw', name: 'כף רגל ימין', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 349, cy: 420, rx: 23, ry: 13 } },
+              { id: 'tail-tuft', name: 'קצה הזנב', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 508 320 C 488 302 494 268 518 258 C 538 272 540 304 514 322 Z' } },
+              { id: 'mane', name: 'הרעמה', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: ptsToPath(DOTS.lion, true) } },
+              { id: 'left-ear', name: 'אוזן שמאל', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 254, cy: 148, r: 20 } },
+              { id: 'right-ear', name: 'אוזן ימין', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 356, cy: 148, r: 20 } },
+              { id: 'face', name: 'פני האריה', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 305, cy: 198, r: 68 } },
+              { id: 'nose', name: 'האף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 292 206 Q 305 200 318 206 Q 312 222 305 222 Q 298 222 292 206 Z' } }
+            ]
+          },
+          {
+            level: 1, id: 'smiling-sun', icon: '☀️', title: 'שמש מחייכת',
+            subtitle: '16 נקודות — שמש זורחת וחמימה בין עננים', closeLoop: true, preferOutward: true, dots: DOTS.sun,
+            guideSvg: `
+              <circle cx="320" cy="248" r="96" fill="#fffdf8" stroke="#2a241e" stroke-width="3"/>
+              <path d="M 52 384 C 52 362 82 356 96 368 C 110 348 150 356 150 378 C 168 384 166 410 140 410 L 64 410 C 44 410 42 392 52 384 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 484 128 C 484 108 510 104 522 114 C 534 96 570 104 570 124 C 586 128 584 152 560 152 L 494 152 C 476 152 474 136 484 128 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="288" cy="232" r="10" fill="#1f1a14"/><circle cx="284" cy="228" r="3.5" fill="#ffffff"/>
+              <circle cx="352" cy="232" r="10" fill="#1f1a14"/><circle cx="348" cy="228" r="3.5" fill="#ffffff"/>
+              <ellipse cx="262" cy="260" rx="14" ry="8" fill="#EC8AB1" opacity="0.48"/>
+              <ellipse cx="378" cy="260" rx="14" ry="8" fill="#EC8AB1" opacity="0.48"/>
+              <path d="M 284 274 Q 320 310 356 274" fill="none" stroke="#1f1a14" stroke-width="3.6" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'sun-rays', name: 'קרני השמש', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: ptsToPath(DOTS.sun, true) } },
+              { id: 'sun-face', name: 'פני השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 320, cy: 248, r: 96 } },
+              { id: 'cloud-left', name: 'ענן שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 52 384 C 52 362 82 356 96 368 C 110 348 150 356 150 378 C 168 384 166 410 140 410 L 64 410 C 44 410 42 392 52 384 Z' } },
+              { id: 'cloud-right', name: 'ענן ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 484 128 C 484 108 510 104 522 114 C 534 96 570 104 570 124 C 586 128 584 152 560 152 L 494 152 C 476 152 474 136 484 128 Z' } },
+              { id: 'cheek-l', name: 'לחי שמאל', defaultColor: '#EC8AB1', tag: 'ellipse', attrs: { cx: 262, cy: 260, rx: 14, ry: 8 } },
+              { id: 'cheek-r', name: 'לחי ימין', defaultColor: '#EC8AB1', tag: 'ellipse', attrs: { cx: 378, cy: 260, rx: 14, ry: 8 } }
+            ]
+          }
+        ],
+
+        2: [
+          {
+            level: 2, id: 'sailboat', icon: '⛵', title: 'סירת מפרש',
+            subtitle: '20 נקודות — סירת מפרש שטה על הגלים', closeLoop: true, dots: DOTS.sailboat,
+            guideSvg: `
+              <circle cx="110" cy="96" r="32" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 110 52 L 110 42 M 110 140 L 110 150 M 66 96 L 56 96 M 154 96 L 164 96 M 78 64 L 71 57 M 142 64 L 149 57 M 78 128 L 71 135 M 142 128 L 149 135" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="325" y1="58" x2="325" y2="346" stroke="#2a241e" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M 325 58 L 375 72 L 325 88 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="112" y1="346" x2="534" y2="346" stroke="#2a241e" stroke-width="2.6"/>
+              <circle cx="236" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="320" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="404" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 60 442 Q 110 424 160 442 T 260 442 T 360 442 T 460 442 T 580 442" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+            `,
+            overlaySvg: `
+              <path d="M 110 52 L 110 42 M 110 140 L 110 150 M 66 96 L 56 96 M 154 96 L 164 96 M 78 64 L 71 57 M 142 64 L 149 57 M 78 128 L 71 135 M 142 128 L 149 135" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="325" y1="58" x2="325" y2="346" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 468 92 Q 480 80 492 92 Q 504 80 516 92" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M 516 122 Q 526 112 536 122 Q 546 112 556 122" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'sea', name: 'הים', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 48 442 Q 110 422 170 442 T 290 442 T 410 442 T 592 442 L 592 474 L 48 474 Z' } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 110, cy: 96, r: 32 } },
+              { id: 'hull', name: 'גוף הסירה', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 100 344 L 542 346 L 516 396 L 458 424 L 392 434 L 320 436 L 248 434 L 182 422 L 126 392 Z' } },
+              { id: 'hull-stripe', name: 'פס הסירה', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: 'M 100 344 L 542 346 L 532 368 L 111 368 Z' } },
+              { id: 'main-sail', name: 'מפרש ראשי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 325 58 L 364 108 L 402 162 L 438 218 L 470 276 L 496 332 L 325 332 Z' } },
+              { id: 'jib-sail', name: 'מפרש קדמי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 325 58 L 292 104 L 260 158 L 226 214 L 192 272 L 158 326 L 325 326 Z' } },
+              { id: 'flag', name: 'הדגלון', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 325 58 L 378 72 L 325 88 Z' } },
+              { id: 'porthole-1', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 236, cy: 386, r: 14 } },
+              { id: 'porthole-2', name: 'חלון מרכזי', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 320, cy: 386, r: 14 } },
+              { id: 'porthole-3', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 404, cy: 386, r: 14 } }
+            ]
+          },
+          {
+            level: 2, id: 'ice-cream', icon: '🍦', title: 'גלידה מתוקה',
+            subtitle: '18 נקודות — גביע גלידה עם שני כדורים ודובדבן', closeLoop: true, dots: DOTS.iceCream,
+            guideSvg: `
+              <path d="M 242 272 Q 320 284 398 272" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 228 164 Q 320 184 412 164" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <circle cx="320" cy="48" r="16" fill="#fffdf8" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 324 32 Q 340 16 356 26" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 264 316 L 364 316 M 280 356 L 348 356 M 298 396 L 332 396" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
+            `,
+            overlaySvg: `
+              <path d="M 324 32 Q 340 16 356 26" fill="none" stroke="#1f1a14" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 262 292 L 340 398 M 298 280 L 364 366 M 378 292 L 300 398 M 342 280 L 276 366" stroke="#2a241e" stroke-width="1.9" stroke-linecap="round"/>
+              <line x1="278" y1="112" x2="292" y2="120" stroke="#DF5353" stroke-width="4" stroke-linecap="round"/>
+              <line x1="344" y1="104" x2="358" y2="114" stroke="#5FB3E4" stroke-width="4" stroke-linecap="round"/>
+              <line x1="312" y1="138" x2="328" y2="134" stroke="#5CB86E" stroke-width="4" stroke-linecap="round"/>
+              <line x1="254" y1="214" x2="270" y2="222" stroke="#9A75CC" stroke-width="4" stroke-linecap="round"/>
+              <line x1="364" y1="216" x2="380" y2="208" stroke="#F6C945" stroke-width="4" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'cone', name: 'גביע הוופל', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '242,272 398,272 376,326 352,386 320,452 288,386 264,326' } },
+              { id: 'scoop-bottom', name: 'כדור תחתון', defaultColor: '#EC8AB1', tag: 'path', attrs: { d: 'M 228 164 Q 320 184 412 164 L 452 202 L 442 252 L 398 272 Q 320 284 242 272 L 198 252 L 188 202 Z' } },
+              { id: 'scoop-top', name: 'כדור עליון', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 320 58 L 372 74 L 412 114 L 412 164 Q 320 184 228 164 L 228 114 L 268 74 Z' } },
+              { id: 'cherry', name: 'הדובדבן', defaultColor: '#DF5353', tag: 'circle', attrs: { cx: 320, cy: 48, r: 16 } },
+              { id: 'wafer', name: 'גליל ופלה', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '382,118 446,74 460,92 396,136' } },
+              { id: 'sauce', name: 'זיגוג שוקולד', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 268 74 L 320 58 L 372 74 Q 354 106 336 96 Q 320 116 304 96 Q 284 106 268 74 Z' } }
+            ]
+          }
+        ],
+
+        3: [
+          {
+            level: 3, id: 'cozy-house', icon: '🏡', title: 'בית חמים',
+            subtitle: '22 נקודות — בית כפרי עם ארובה וגינה', closeLoop: true, dots: DOTS.house,
+            guideSvg: `
+              <circle cx="102" cy="92" r="28" fill="none" stroke="#2a241e" stroke-width="2.5"/>
+              <path d="M 442 66 C 446 50 468 48 474 58 C 488 52 500 66 490 76" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="144" y1="214" x2="496" y2="214" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 282 438 L 282 326 A 38 38 0 0 1 358 326 L 358 438" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <rect x="176" y="256" width="76" height="68" rx="8" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <rect x="388" y="256" width="76" height="68" rx="8" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            `,
+            overlaySvg: `
+              <line x1="214" y1="256" x2="214" y2="324" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="176" y1="290" x2="252" y2="290" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="426" y1="256" x2="426" y2="324" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="388" y1="290" x2="464" y2="290" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="344" cy="382" r="5" fill="#F6C945" stroke="#2a241e" stroke-width="2"/>
+              <path d="M 442 66 C 446 50 468 48 474 58 C 488 52 500 66 490 76" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'lawn', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 64 438 L 576 438 L 576 472 L 64 472 Z' } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 102, cy: 92, r: 28 } },
+              { id: 'chimney', name: 'הארובה', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '418,128 418,78 466,78 466,156' } },
+              { id: 'walls', name: 'קירות הבית', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '144,214 496,214 496,438 144,438' } },
+              { id: 'roof', name: 'הגג', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '320,68 528,194 496,214 144,214 112,194' } },
+              { id: 'door', name: 'הדלת', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 282 438 L 282 326 A 38 38 0 0 1 358 326 L 358 438 Z' } },
+              { id: 'window-left', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 176, y: 256, width: 76, height: 68, rx: 8 } },
+              { id: 'window-right', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 388, y: 256, width: 76, height: 68, rx: 8 } },
+              { id: 'bush-left', name: 'שיח שמאלי', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '144,360 102,398 144,438' } },
+              { id: 'bush-right', name: 'שיח ימני', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '496,360 538,398 496,438' } }
+            ]
+          },
+          {
+            level: 3, id: 'umbrella', icon: '☂️', title: 'מטרייה עליזה',
+            subtitle: '20 נקודות — מטרייה צבעונית עם טיפות גשם', closeLoop: true, dots: DOTS.umbrella,
+            guideSvg: `
+              <path d="M 320 228 L 320 402 A 34 34 0 0 1 252 402" fill="none" stroke="#2a241e" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 320 228 L 320 402 A 34 34 0 0 1 252 402" fill="none" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 320 56 Q 248 136 192 246 M 320 56 Q 284 140 282 246 M 320 56 Q 356 140 358 246 M 320 56 Q 392 136 448 246" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <path d="M 118 326 Q 108 350 118 358 Q 128 350 118 326 Z M 514 314 Q 504 338 514 346 Q 524 338 514 314 Z M 446 376 Q 436 400 446 408 Q 456 400 446 376 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            `,
+            overlaySvg: `
+              <path d="M 320 228 L 320 402 A 34 34 0 0 1 252 402" fill="none" stroke="#1f1a14" stroke-width="9" stroke-linecap="round"/>
+              <path d="M 320 228 L 320 402 A 34 34 0 0 1 252 402" fill="none" stroke="#A5704A" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="320" y1="36" x2="320" y2="56" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'panel-1', name: 'פלח שמאלי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 320 56 L 262 66 L 206 92 L 156 130 L 118 180 L 96 240 L 144 224 L 192 246 Q 248 136 320 56 Z' } },
+              { id: 'panel-2', name: 'פלח אמצע-שמאל', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 320 56 Q 248 136 192 246 L 238 224 L 282 246 Q 284 140 320 56 Z' } },
+              { id: 'panel-3', name: 'פלח מרכזי', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 320 56 Q 284 140 282 246 L 320 228 L 358 246 Q 356 140 320 56 Z' } },
+              { id: 'panel-4', name: 'פלח אמצע-ימין', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 320 56 Q 356 140 358 246 L 402 224 L 448 246 Q 392 136 320 56 Z' } },
+              { id: 'panel-5', name: 'פלח ימני', defaultColor: '#9A75CC', tag: 'path', attrs: { d: 'M 320 56 Q 392 136 448 246 L 496 224 L 544 240 L 522 180 L 484 130 L 434 92 L 378 66 Z' } },
+              { id: 'drop-1', name: 'טיפת גשם שמאלית', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 118 326 Q 106 352 118 362 Q 130 352 118 326 Z' } },
+              { id: 'drop-2', name: 'טיפת גשם ימנית', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 514 314 Q 502 340 514 350 Q 526 340 514 314 Z' } },
+              { id: 'drop-3', name: 'טיפת גשם תחתונה', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 446 376 Q 434 402 446 412 Q 458 402 446 376 Z' } }
+            ]
+          }
+        ],
+
+        4: [
+          {
+            level: 4, id: 'butterfly', icon: '🦋', title: 'פרפר צבעוני',
+            subtitle: '24 נקודות — פרפר עם כנפיים סימטריות', closeLoop: true, dots: DOTS.butterfly,
+            guideSvg: `
+              <circle cx="320" cy="144" r="24" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <ellipse cx="320" cy="276" rx="22" ry="110" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <path d="M 308 122 Q 284 78 260 82 M 332 122 Q 356 78 380 82" fill="none" stroke="#2a241e" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="260" cy="82" r="6" fill="#2a241e"/><circle cx="380" cy="82" r="6" fill="#2a241e"/>
+              <circle cx="204" cy="166" r="32" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="436" cy="166" r="32" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="216" cy="326" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="424" cy="326" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <path d="M 308 122 Q 284 78 260 82 M 332 122 Q 356 78 380 82" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="260" cy="82" r="6" fill="#1f1a14"/><circle cx="380" cy="82" r="6" fill="#1f1a14"/>
+              <circle cx="311" cy="140" r="3.5" fill="#1f1a14"/><circle cx="329" cy="140" r="3.5" fill="#1f1a14"/>
+              <path d="M 311 152 Q 320 160 329 152" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M 300 226 Q 320 234 340 226 M 298 264 Q 320 272 342 264 M 300 302 Q 320 310 340 302 M 304 340 Q 320 348 336 340" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'wing-ur', name: 'כנף עליונה ימנית', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,178 364,126 422,86 488,86 536,128 542,188 506,240 338,246' } },
+              { id: 'wing-lr', name: 'כנף תחתונה ימנית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '338,246 506,240 516,300 494,362 442,408 382,406 342,362 332,310' } },
+              { id: 'wing-ul', name: 'כנף עליונה שמאלית', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,178 276,126 218,86 152,86 104,128 98,188 134,240 302,246' } },
+              { id: 'wing-ll', name: 'כנף תחתונה שמאלית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '302,246 134,240 124,300 146,362 198,408 258,406 298,362 308,310' } },
+              { id: 'spot-ul', name: 'עיגול כנף שמאל עליון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 204, cy: 166, r: 32 } },
+              { id: 'spot-ur', name: 'עיגול כנף ימין עליון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 436, cy: 166, r: 32 } },
+              { id: 'spot-ll', name: 'עיגול כנף שמאל תחתון', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 216, cy: 326, r: 24 } },
+              { id: 'spot-lr', name: 'עיגול כנף ימין תחתון', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 424, cy: 326, r: 24 } },
+              { id: 'body', name: 'גוף הפרפר', defaultColor: '#A5704A', tag: 'ellipse', attrs: { cx: 320, cy: 280, rx: 22, ry: 112 } },
+              { id: 'head', name: 'ראש הפרפר', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 320, cy: 144, r: 24 } }
+            ]
+          },
+          {
+            level: 4, id: 'garden-flower', icon: '🌸', title: 'פרח פורח',
+            subtitle: '22 נקודות — פרח מחייך בעציץ עם עלים ירוקים', closeLoop: true, preferOutward: true, dots: DOTS.flower,
+            guideSvg: `
+              <circle cx="320" cy="196" r="64" fill="#fffdf8" stroke="#2a241e" stroke-width="3"/>
+              <rect x="310" y="330" width="20" height="72" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 310 364 Q 246 330 232 372 Q 268 394 310 378 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 330 364 Q 394 330 408 372 Q 372 394 330 378 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <polygon points="248,402 392,402 376,466 264,466" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <rect x="238" y="392" width="164" height="22" rx="6" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            `,
+            overlaySvg: `
+              <circle cx="298" cy="184" r="7.5" fill="#1f1a14"/><circle cx="295" cy="181" r="2.6" fill="#ffffff"/>
+              <circle cx="342" cy="184" r="7.5" fill="#1f1a14"/><circle cx="339" cy="181" r="2.6" fill="#ffffff"/>
+              <path d="M 294 210 Q 320 234 346 210" fill="none" stroke="#1f1a14" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="278" cy="204" rx="9" ry="5.5" fill="#EC8AB1" opacity="0.45"/>
+              <ellipse cx="362" cy="204" rx="9" ry="5.5" fill="#EC8AB1" opacity="0.45"/>
+            `,
+            regions: [
+              { id: 'stem', name: 'הגבעול', defaultColor: '#5CB86E', tag: 'rect', attrs: { x: 310, y: 310, width: 20, height: 88 } },
+              { id: 'leaf-left', name: 'עלה שמאלי', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 310 364 Q 246 330 232 372 Q 268 394 310 378 Z' } },
+              { id: 'leaf-right', name: 'עלה ימני', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 330 364 Q 394 330 408 372 Q 372 394 330 378 Z' } },
+              { id: 'pot', name: 'העציץ', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '248,408 392,408 376,466 264,466' } },
+              { id: 'pot-rim', name: 'שפת העציץ', defaultColor: '#A5704A', tag: 'rect', attrs: { x: 238, y: 392, width: 164, height: 22, rx: 6 } },
+              { id: 'petals', name: 'עלי הכותרת', defaultColor: '#EC8AB1', tag: 'path', attrs: { d: ptsToPath(DOTS.flower, true) } },
+              { id: 'flower-center', name: 'מרכז הפרח', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 320, cy: 196, r: 64 } }
+            ]
+          }
+        ],
+
+        5: [
+          {
+            level: 5, id: 'happy-fish', icon: '🐠', title: 'דג שמח',
+            subtitle: '26 נקודות — דג טרופי חייכן בין בועות', closeLoop: true, dots: DOTS.fish,
+            guideSvg: `
+              <circle cx="176" cy="220" r="16" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 218 164 Q 246 250 218 336" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 274 148 Q 302 250 274 352 M 326 150 Q 354 250 326 350" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="88" cy="144" r="14" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="116" cy="106" r="10" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="80" cy="84" r="7" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <path d="M 110 462 Q 96 424 114 396 Q 130 424 118 462 Z M 482 462 Q 466 420 486 388 Q 504 420 492 462 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="176" cy="220" r="16" fill="#ffffff" stroke="#1f1a14" stroke-width="2.6"/>
+              <circle cx="172" cy="218" r="8" fill="#1f1a14"/><circle cx="169" cy="215" r="3" fill="#ffffff"/>
+              <path d="M 214 176 Q 238 250 214 324" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 454 226 L 502 186 M 458 250 L 504 250 M 454 274 L 502 314" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="116" cy="106" r="10" fill="#e3eff6" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="80" cy="84" r="7" fill="#e3eff6" stroke="#2a241e" stroke-width="2.2"/>
+            `,
+            regions: [
+              { id: 'dorsal-fin', name: 'סנפיר עליון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '214,142 244,96 296,84 346,102 378,146' } },
+              { id: 'lower-fin', name: 'סנפיר תחתון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '378,354 336,392 286,412 242,376' } },
+              { id: 'tail-fin', name: 'הזנב', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '426,186 474,146 532,118 548,174 514,224 514,276 548,326 532,382 474,354 426,314' } },
+              { id: 'fish-body', name: 'גוף הדג', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '96,250 122,206 164,168 214,142 378,146 426,186 426,314 378,354 242,376 192,356 146,328 116,292 136,260' } },
+              { id: 'stripe-1', name: 'פס קדמי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 244 144 L 296 144 Q 320 250 292 362 L 242 374 Q 268 250 244 144 Z' } },
+              { id: 'stripe-2', name: 'פס אחורי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 334 146 L 378 148 Q 402 250 378 354 L 336 358 Q 360 250 334 146 Z' } },
+              { id: 'bubble-1', name: 'בועת מים', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 88, cy: 144, r: 14 } },
+              { id: 'seaweed-left', name: 'אצה שמאלית', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 110 462 Q 92 422 114 392 Q 134 422 118 462 Z' } },
+              { id: 'seaweed-right', name: 'אצה ימנית', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 482 462 Q 464 418 486 384 Q 508 418 492 462 Z' } }
+            ]
+          },
+          {
+            level: 5, id: 'teapot', icon: '🫖', title: 'קומקום תה חמים',
+            subtitle: '24 נקודות — קומקום מעוטר עם אדים חמימים', closeLoop: true, dots: DOTS.teapot,
+            guideSvg: `
+              <line x1="224" y1="152" x2="402" y2="140" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 182 268 Q 318 294 454 268 M 182 324 Q 318 350 454 324" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 468 210 C 504 210 512 246 502 276 C 492 302 470 308 456 304 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 88 180 Q 74 152 94 134 Q 108 118 92 94 M 122 164 Q 112 138 128 122" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            `,
+            overlaySvg: `
+              <path d="M 88 180 Q 74 152 94 134 Q 108 118 92 94 M 122 164 Q 112 138 128 122" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="318" cy="298" r="14" fill="#F6C945" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="256" cy="294" r="9" fill="#EC8AB1" stroke="#2a241e" stroke-width="2"/>
+              <circle cx="380" cy="294" r="9" fill="#EC8AB1" stroke="#2a241e" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'teapot-body', name: 'גוף הקומקום', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: ptsToPath(DOTS.teapot, true) } },
+              { id: 'handle-hole', name: 'פנים הידית', defaultColor: '#fffdf8', tag: 'path', attrs: { d: 'M 466 208 C 502 208 512 246 502 278 C 492 304 470 310 456 304 Z' } },
+              { id: 'lid', name: 'המכסה', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '320,82 362,108 402,140 224,152 276,108' } },
+              { id: 'band', name: 'הפס המעוטר', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 178 266 Q 318 292 458 266 L 460 326 Q 318 352 176 326 Z' } },
+              { id: 'spout', name: 'הזרבובית', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '182,214 140,224 98,204 84,246 110,294 146,334 182,320' } },
+              { id: 'base', name: 'בסיס הקומקום', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '218,412 418,412 368,424 268,424' } }
+            ]
+          }
+        ],
+
+        6: [
+          {
+            level: 6, id: 'wise-owl', icon: '🦉', title: 'ינשוף חכם',
+            subtitle: '30 נקודות — ינשוף יושב על ענף לאור ירח', closeLoop: true, dots: DOTS.owl,
+            guideSvg: `
+              <path d="M 80 426 Q 320 404 560 428 L 560 444 Q 320 420 80 442 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 88 94 A 30 30 0 1 0 124 128 A 22 22 0 1 1 88 94 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="272" cy="186" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="368" cy="186" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <polygon points="320,204 336,226 320,248 304,226" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <ellipse cx="320" cy="332" rx="86" ry="74" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="272" cy="186" r="16" fill="#1f1a14"/><circle cx="266" cy="180" r="5" fill="#ffffff"/>
+              <circle cx="368" cy="186" r="16" fill="#1f1a14"/><circle cx="362" cy="180" r="5" fill="#ffffff"/>
+              <path d="M 274 306 Q 288 320 302 306 M 338 306 Q 352 320 366 306 M 290 340 Q 304 354 318 340 M 322 340 Q 336 354 350 340 M 306 372 Q 320 386 334 372" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M 278 412 L 272 426 M 288 412 L 288 428 M 298 412 L 304 426 M 342 412 L 336 426 M 352 412 L 352 428 M 362 412 L 368 426" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'moon', name: 'הירח', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 88 94 A 30 30 0 1 0 124 128 A 22 22 0 1 1 88 94 Z' } },
+              { id: 'branch', name: 'הענף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 80 426 Q 320 404 560 428 L 560 444 Q 320 420 80 442 Z' } },
+              { id: 'leaf-left', name: 'עלה שמאלי', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 118 426 Q 92 388 134 382 Q 152 406 118 426 Z' } },
+              { id: 'leaf-right', name: 'עלה ימני', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 520 426 Q 546 386 504 380 Q 486 404 520 426 Z' } },
+              { id: 'owl-body', name: 'גוף הינשוף', defaultColor: '#A5704A', tag: 'path', attrs: { d: ptsToPath(DOTS.owl, true) } },
+              { id: 'wing-left', name: 'כנף שמאלית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 184 196 C 140 240 132 328 176 392 C 206 374 222 320 218 250 Z' } },
+              { id: 'wing-right', name: 'כנף ימנית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 456 196 C 500 240 508 328 464 392 C 434 374 418 320 422 250 Z' } },
+              { id: 'belly', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 320, cy: 332, rx: 84, ry: 72 } },
+              { id: 'eye-left', name: 'מסגרת עין שמאל', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 272, cy: 186, r: 36 } },
+              { id: 'eye-right', name: 'מסגרת עין ימין', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 368, cy: 186, r: 36 } },
+              { id: 'beak', name: 'המקור', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '320,204 336,226 320,248 304,226' } }
+            ]
+          },
+          {
+            level: 6, id: 'classic-car', icon: '🚗', title: 'מכונית קלאסית',
+            subtitle: '28 נקודות — מכונית רטרו חיננית בטיול כפרי', closeLoop: true, dots: DOTS.car,
+            guideSvg: `
+              <line x1="48" y1="398" x2="592" y2="398" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 218 198 L 236 146 L 314 142 L 314 198 Z M 332 142 L 398 148 L 434 198 L 332 198 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <circle cx="180" cy="346" r="46" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="454" cy="346" r="46" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            `,
+            overlaySvg: `
+              <line x1="48" y1="398" x2="592" y2="398" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+              <line x1="322" y1="204" x2="322" y2="334" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="278" y1="234" x2="302" y2="234" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
+              <line x1="344" y1="234" x2="368" y2="234" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="180" cy="346" r="18" fill="#F8E7C9" stroke="#1f1a14" stroke-width="2.6"/>
+              <circle cx="454" cy="346" r="18" fill="#F8E7C9" stroke="#1f1a14" stroke-width="2.6"/>
+            `,
+            regions: [
+              { id: 'road', name: 'הכביש', defaultColor: '#5CB86E', tag: 'rect', attrs: { x: 48, y: 398, width: 544, height: 42 } },
+              { id: 'car-body', name: 'גוף המכונית', defaultColor: '#DF5353', tag: 'path', attrs: { d: ptsToPath(DOTS.car, true) } },
+              { id: 'window-front', name: 'חלון קדמי', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '218,198 236,146 314,142 314,198' } },
+              { id: 'window-rear', name: 'חלון אחורי', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '332,142 398,148 434,198 332,198' } },
+              { id: 'headlight', name: 'הפנס הקדמי', defaultColor: '#F6C945', tag: 'ellipse', attrs: { cx: 92, cy: 256, rx: 14, ry: 20 } },
+              { id: 'wheel-front', name: 'גלגל קדמי', defaultColor: '#4a4035', tag: 'circle', attrs: { cx: 180, cy: 346, r: 46 } },
+              { id: 'wheel-rear', name: 'גלגל אחורי', defaultColor: '#4a4035', tag: 'circle', attrs: { cx: 454, cy: 346, r: 46 } }
+            ]
+          }
+        ],
+
+        7: [
+          {
+            level: 7, id: 'curious-cat', icon: '🐱', title: 'חתול סקרן',
+            subtitle: '34 נקודות — חתול יושב עם זנב מתעגל ופעמון', closeLoop: true, dots: DOTS.cat,
+            guideSvg: `
+              <ellipse cx="318" cy="442" rx="190" ry="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <polygon points="196,86 218,112 184,122" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <polygon points="304,86 282,112 316,122" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <path d="M 186 232 Q 250 250 322 232 L 320 252 Q 250 270 184 252 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="250" cy="268" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 224 344 L 224 436 M 272 344 L 272 438 M 322 344 L 322 438" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            `,
+            overlaySvg: `
+              <circle cx="218" cy="158" r="9" fill="#1f1a14"/><circle cx="215" cy="155" r="3" fill="#ffffff"/>
+              <circle cx="282" cy="158" r="9" fill="#1f1a14"/><circle cx="279" cy="155" r="3" fill="#ffffff"/>
+              <path d="M 250 186 L 250 196 M 230 194 Q 240 206 250 196 Q 260 206 270 194" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 164 176 L 204 180 M 162 190 L 204 190 M 168 204 L 206 198" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 336 176 L 296 180 M 338 190 L 296 190 M 332 204 L 294 198" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 230 344 L 230 436 M 272 344 L 272 438 M 316 344 L 316 438" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'cushion', name: 'הכרית', defaultColor: '#9A75CC', tag: 'ellipse', attrs: { cx: 318, cy: 444, rx: 194, ry: 24 } },
+              { id: 'cat-main', name: 'גוף החתול והזנב', defaultColor: '#F6C945', tag: 'path', attrs: { d: ptsToPath(DOTS.cat, true) } },
+              { id: 'tail-accent', name: 'הזנב המתעגל', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 400 342 L 438 356 L 470 326 L 486 282 L 486 236 L 474 192 L 514 168 L 552 194 L 560 240 L 554 288 L 536 336 L 508 378 L 470 412 L 426 434 L 392 404 Z' } },
+              { id: 'ear-left', name: 'אוזן שמאלית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '196,86 218,112 184,122' } },
+              { id: 'ear-right', name: 'אוזן ימנית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '304,86 282,112 316,122' } },
+              { id: 'nose', name: 'האף', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '240,174 260,174 250,186' } },
+              { id: 'collar', name: 'הקולר', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 178 232 Q 250 250 328 230 L 326 250 Q 250 268 176 252 Z' } },
+              { id: 'bell', name: 'הפעמון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 250, cy: 268, r: 14 } },
+              { id: 'paws', name: 'הכפות', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 218 410 L 328 410 L 324 440 L 214 436 Z' } }
+            ]
+          },
+          {
+            level: 7, id: 'friendly-turtle', icon: '🐢', title: 'צב ידידותי',
+            subtitle: '32 נקודות — צב חייכן עם שריון משושים מעוטר', closeLoop: true, dots: DOTS.turtle,
+            guideSvg: `
+              <path d="M 180 288 Q 354 316 526 274" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <polygon points="354,174 410,196 410,250 354,272 298,250 298,196" fill="none" stroke="#2a241e" stroke-width="2.5"/>
+              <path d="M 354 174 L 354 114 M 410 196 L 478 182 M 298 196 L 228 164 M 410 250 L 494 274 M 298 250 L 204 282" stroke="#2a241e" stroke-width="2.3"/>
+            `,
+            overlaySvg: `
+              <circle cx="106" cy="222" r="8" fill="#1f1a14"/><circle cx="103" cy="219" r="2.8" fill="#ffffff"/>
+              <path d="M 80 262 Q 108 278 134 260" fill="none" stroke="#1f1a14" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 216 404 L 216 392 M 234 404 L 234 392 M 460 404 L 460 392 M 478 402 L 478 390" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'rect', attrs: { x: 64, y: 406, width: 512, height: 34, rx: 12 } },
+              { id: 'turtle-body', name: 'גוף וראש הצב', defaultColor: '#5CB86E', tag: 'path', attrs: { d: ptsToPath(DOTS.turtle, true) } },
+              { id: 'shell', name: 'השריון', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 176 286 Q 186 124 342 108 Q 508 118 526 274 Q 354 316 176 286 Z' } },
+              { id: 'shell-hex', name: 'משושה מרכזי בשריון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '354,174 410,196 410,250 354,272 298,250 298,196' } },
+              { id: 'shell-rim', name: 'שולי השריון', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 176 286 Q 354 316 526 274 L 522 302 Q 354 342 182 314 Z' } },
+              { id: 'belly', name: 'בטן הצב', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 224 318 Q 354 338 468 318 L 452 352 Q 350 360 250 354 Z' } }
+            ]
+          }
+        ],
+
+        8: [
+          {
+            level: 8, id: 'hot-air-balloon', icon: '🎈', title: 'כדור פורח',
+            subtitle: '38 נקודות — כדור פורח צבעוני מרחף בין העננים', closeLoop: true, dots: DOTS.balloon,
+            guideSvg: `
+              <path d="M 320 48 C 254 118 242 254 282 360 M 320 48 C 386 118 398 254 358 360" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 146 156 Q 320 186 494 156 M 142 252 Q 320 282 498 252" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="262" y1="360" x2="378" y2="360" stroke="#2a241e" stroke-width="2.6"/>
+              <line x1="234" y1="404" x2="406" y2="404" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 52 132 C 52 114 76 110 86 120 C 96 104 128 110 128 128 C 142 132 140 154 120 154 L 62 154 C 46 154 44 138 52 132 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <path d="M 508 320 C 508 302 532 298 542 308 C 552 292 584 298 584 316 C 598 320 596 342 576 342 L 518 342 C 502 342 500 326 508 320 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            `,
+            overlaySvg: `
+              <path d="M 320 48 C 254 118 242 254 282 360 M 320 48 C 386 118 398 254 358 360" fill="none" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="292" y1="360" x2="292" y2="402" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="348" y1="360" x2="348" y2="402" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="244" y1="426" x2="396" y2="426" stroke="#2a241e" stroke-width="2"/>
+              <line x1="286" y1="404" x2="288" y2="452" stroke="#2a241e" stroke-width="2"/>
+              <line x1="354" y1="404" x2="352" y2="452" stroke="#2a241e" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'cloud-left', name: 'ענן שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 52 132 C 52 114 76 110 86 120 C 96 104 128 110 128 128 C 142 132 140 154 120 154 L 62 154 C 46 154 44 138 52 132 Z' } },
+              { id: 'cloud-right', name: 'ענן ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 508 320 C 508 302 532 298 542 308 C 552 292 584 298 584 316 C 598 320 596 342 576 342 L 518 342 C 502 342 500 326 508 320 Z' } },
+              { id: 'balloon-top', name: 'חלק עליון', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 320 48 C 420 48 486 96 500 156 Q 320 186 140 156 C 154 96 220 48 320 48 Z' } },
+              { id: 'balloon-mid', name: 'פס מרכזי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 140 156 Q 320 186 500 156 C 512 194 508 228 496 254 Q 320 284 144 254 C 132 228 128 194 140 156 Z' } },
+              { id: 'balloon-low', name: 'חלק תחתון', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 144 254 Q 320 284 496 254 C 470 310 424 344 378 360 L 262 360 C 216 344 170 310 144 254 Z' } },
+              { id: 'panel-center', name: 'רצועה מרכזית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 320 48 C 386 118 398 254 358 360 L 282 360 C 242 254 254 118 320 48 Z' } },
+              { id: 'basket', name: 'סל הכדור', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '234,404 406,404 400,446 360,454 320,456 280,454 240,446' } },
+              { id: 'basket-rim', name: 'שפת הסל', defaultColor: '#F6C945', tag: 'rect', attrs: { x: 234, y: 400, width: 172, height: 14, rx: 6 } }
+            ]
+          },
+          {
+            level: 8, id: 'airplane', icon: '✈️', title: 'מטוס בשחקים',
+            subtitle: '36 נקודות — מטוס ממריא מעל העננים', closeLoop: true, dots: DOTS.airplane,
+            guideSvg: `
+              <path d="M 294 114 Q 320 96 346 114 L 342 138 Q 320 128 298 138 Z" fill="none" stroke="#2a241e" stroke-width="2.5"/>
+              <line x1="278" y1="166" x2="274" y2="278" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="362" y1="166" x2="366" y2="278" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="320" cy="204" r="10" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="320" cy="242" r="10" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="320" cy="280" r="10" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            `,
+            overlaySvg: `
+              <line x1="320" y1="364" x2="320" y2="446" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="320" cy="204" r="9" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2"/>
+              <circle cx="320" cy="242" r="9" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2"/>
+              <circle cx="320" cy="280" r="9" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'fuselage', name: 'גוף המטוס', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: ptsToPath(DOTS.airplane, true) } },
+              { id: 'wing-left', name: 'כנף שמאלית', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '278,166 232,184 186,202 140,222 94,246 120,282 170,280 222,278 274,278' } },
+              { id: 'wing-right', name: 'כנף ימנית', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '362,166 408,184 454,202 500,222 546,246 520,282 470,280 418,278 366,278' } },
+              { id: 'tail-left', name: 'זנב שמאלי', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '290,366 248,386 208,412 238,444 286,434' } },
+              { id: 'tail-right', name: 'זנב ימני', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '350,366 392,386 432,412 402,444 354,434' } },
+              { id: 'cockpit', name: 'תא הטייס', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 294 114 Q 320 96 346 114 L 342 138 Q 320 128 298 138 Z' } },
+              { id: 'nose-cone', name: 'חרטום המטוס', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '320,50 346,84 294,84' } }
+            ]
+          }
+        ],
+
+        9: [
+          {
+            level: 9, id: 'friendly-elephant', icon: '🐘', title: 'פיל ידידותי',
+            subtitle: '42 נקודות — פיל שמח עם חדק מורם ושמיכת חג', closeLoop: true, dots: DOTS.elephant,
+            guideSvg: `
+              <path d="M 278 134 C 336 126 352 214 316 270 C 282 296 248 258 256 196 C 260 160 264 136 278 134 Z" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <path d="M 342 110 C 392 118 446 130 476 154 L 466 244 Q 404 264 344 240 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 164 254 C 148 272 130 278 118 266 C 132 258 148 248 164 244 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 96 116 Q 90 96 102 88 Q 112 96 106 116 Z M 68 124 Q 54 108 62 96 Q 74 102 74 120 Z M 126 122 Q 134 102 146 106 Q 146 120 132 128 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <path d="M 76 436 L 568 436" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            `,
+            overlaySvg: `
+              <circle cx="204" cy="186" r="8" fill="#1f1a14"/><circle cx="201" cy="183" r="3" fill="#ffffff"/>
+              <path d="M 190 174 Q 204 166 218 174" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M 184 246 Q 200 262 216 250" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 222 434 A 7 7 0 0 1 236 434 M 240 434 A 7 7 0 0 1 254 434 M 338 434 A 7 7 0 0 1 352 434 M 356 434 A 7 7 0 0 1 370 434 M 468 434 A 7 7 0 0 1 482 434 M 486 434 A 7 7 0 0 1 500 434" fill="#F8E7C9" stroke="#2a241e" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 64 436 L 576 436 L 576 472 L 64 472 Z' } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 544, cy: 84, r: 30 } },
+              { id: 'elephant-body', name: 'גוף הפיל', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: ptsToPath(DOTS.elephant, true) } },
+              { id: 'elephant-ear', name: 'האוזן הגדולה', defaultColor: '#EC8AB1', tag: 'path', attrs: { d: 'M 278 134 C 336 126 352 214 316 270 C 282 296 248 258 256 196 C 260 160 264 136 278 134 Z' } },
+              { id: 'saddle', name: 'שמיכת החג', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 342 108 C 392 114 446 128 476 154 L 466 244 Q 404 264 344 240 Z' } },
+              { id: 'saddle-trim', name: 'עיטור השמיכה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 344 222 Q 404 246 468 226 L 466 244 Q 404 264 344 240 Z' } },
+              { id: 'tusk', name: 'השן', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 164 254 C 148 272 130 278 118 266 C 132 258 148 248 164 244 Z' } },
+              { id: 'water-splash', name: 'טיפות מים', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 96 116 Q 90 94 102 84 Q 114 94 106 116 Z' } }
+            ]
+          },
+          {
+            level: 9, id: 'leaping-dolphin', icon: '🐬', title: 'דולפין קופץ',
+            subtitle: '40 נקודות — דולפין עליז קופץ מעל גלי הים', closeLoop: true, dots: DOTS.dolphin,
+            guideSvg: `
+              <circle cx="546" cy="84" r="30" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 48 436 Q 116 410 184 436 T 320 436 T 456 436 T 592 436" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 142 292 Q 254 188 416 244" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-dasharray="6 4"/>
+            `,
+            overlaySvg: `
+              <circle cx="154" cy="236" r="8" fill="#1f1a14"/><circle cx="151" cy="233" r="2.8" fill="#ffffff"/>
+              <path d="M 86 296 Q 118 302 146 286" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'waves', name: 'גלי הים', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: 'M 48 436 Q 116 410 184 436 T 320 436 T 456 436 T 592 436 L 592 474 L 48 474 Z' } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 546, cy: 84, r: 30 } },
+              { id: 'dolphin-body', name: 'גוף הדולפין', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: ptsToPath(DOTS.dolphin, true) } },
+              { id: 'dolphin-belly', name: 'בטן הדולפין', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 146 296 Q 222 222 318 206 Q 388 204 426 266 L 414 252 L 382 224 L 342 212 L 302 216 L 274 246 L 214 254 L 182 274 Z' } },
+              { id: 'dorsal', name: 'סנפיר הגב', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '284,102 320,82 358,66 354,108' } },
+              { id: 'flukes', name: 'סנפיר הזנב', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '522,326 562,338 578,376 536,388 498,372 490,414 448,418 448,374' } }
+            ]
+          }
+        ],
+
+        10: [
+          {
+            level: 10, id: 'royal-castle', icon: '🏰', title: 'הטירה המלכותית',
+            subtitle: '46 נקודות — טירה מלכותית עם שלושה מגדלים ושער קשת', closeLoop: true, dots: DOTS.castle,
+            guideSvg: `
+              <path d="M 48 434 Q 160 404 320 434 Q 480 404 592 434" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="272" y1="126" x2="368" y2="126" stroke="#2a241e" stroke-width="2.6"/>
+              <line x1="114" y1="168" x2="202" y2="170" stroke="#2a241e" stroke-width="2.6"/>
+              <line x1="438" y1="170" x2="526" y2="168" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 304 260 L 304 224 A 16 16 0 0 1 336 224 L 336 260 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 144 276 L 144 242 A 14 14 0 0 1 172 242 L 172 276 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 468 276 L 468 242 A 14 14 0 0 1 496 242 L 496 276 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <path d="M 192 294 L 222 294 M 204 306 L 234 306 M 418 294 L 448 294 M 406 306 L 436 306" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
+            `,
+            revealOverlaySvg: `
+              <line x1="320" y1="326" x2="320" y2="434" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="278" y1="382" x2="362" y2="382" stroke="#1f1a14" stroke-width="2.4"/>
+              <circle cx="306" cy="398" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+              <circle cx="334" cy="398" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+              <line x1="320" y1="22" x2="320" y2="48" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="158" y1="66" x2="158" y2="90" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="482" y1="66" x2="482" y2="90" stroke="#1f1a14" stroke-width="2.6"/>
+            `,
+            regions: [
+              { id: 'hills', name: 'הגבעות הירוקות', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 48 434 Q 160 404 320 434 Q 480 404 592 434 L 592 472 L 48 472 Z' } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 80, cy: 76, r: 26 } },
+              { id: 'castle-walls', name: 'חומות הטירה', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 114 434 L 114 168 L 202 170 L 234 204 L 272 204 L 272 126 L 368 126 L 368 204 L 406 204 L 438 170 L 526 168 L 526 434 L 364 434 L 364 386 L 352 344 L 320 326 L 288 344 L 276 386 L 276 434 Z' } },
+              { id: 'roof-center', name: 'גג המגדל המרכזי', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '320,48 368,126 272,126' } },
+              { id: 'roof-left', name: 'גג המגדל השמאלי', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '158,90 202,170 114,168' } },
+              { id: 'roof-right', name: 'גג המגדל הימני', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '482,90 526,168 438,170' } },
+              { id: 'gate', name: 'השער הראשי', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '276,434 276,386 288,344 320,326 352,344 364,386 364,434' } },
+              { id: 'window-center', name: 'חלון מרכזי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 304 260 L 304 224 A 16 16 0 0 1 336 224 L 336 260 Z' } },
+              { id: 'window-left', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 144 276 L 144 242 A 14 14 0 0 1 172 242 L 172 276 Z' } },
+              { id: 'window-right', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 468 276 L 468 242 A 14 14 0 0 1 496 242 L 496 276 Z' } },
+              { id: 'flag-center', name: 'דגל מרכזי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '320,22 354,32 320,42' } },
+              { id: 'flag-left', name: 'דגל שמאלי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '158,66 188,74 158,84' } },
+              { id: 'flag-right', name: 'דגל ימני', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '482,66 512,74 482,84' } }
+            ]
+          },
+          {
+            level: 10, id: 'lighthouse', icon: '🗼', title: 'מגדלור על החוף',
+            subtitle: '44 נקודות — מגדלור פסים מאיר מעל הצוק והגלים', closeLoop: true, dots: DOTS.lighthouse,
+            guideSvg: `
+              <line x1="264" y1="224" x2="372" y2="224" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="254" y1="286" x2="378" y2="286" stroke="#2a241e" stroke-width="2.4"/>
+              <rect x="436" y="294" width="44" height="36" rx="4" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 384 96 L 560 56 M 384 110 L 564 128 M 256 96 L 80 56 M 256 110 L 76 128" stroke="#2a241e" stroke-width="2" stroke-dasharray="8 6"/>
+            `,
+            overlaySvg: `
+              <line x1="458" y1="294" x2="458" y2="330" stroke="#1f1a14" stroke-width="2"/>
+              <line x1="436" y1="312" x2="480" y2="312" stroke="#1f1a14" stroke-width="2"/>
+              <path d="M 304 356 L 304 318 A 16 16 0 0 1 336 318 L 336 356 Z" fill="#A5704A" stroke="#1f1a14" stroke-width="2.4"/>
+            `,
+            regions: [
+              { id: 'sea', name: 'הים', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 48, y: 444, width: 544, height: 34 } },
+              { id: 'cliff', name: 'הצוק הסלעי', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '78,444 74,394 122,358 514,352 578,396 562,444' } },
+              { id: 'tower-base', name: 'גוף המגדלור', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '272,182 368,182 384,356 236,358' } },
+              { id: 'stripe-1', name: 'פס עליון', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '264,224 372,224 376,286 254,286' } },
+              { id: 'lantern', name: 'חדר הפנס', defaultColor: '#F6C945', tag: 'rect', attrs: { x: 276, y: 72, width: 88, height: 56 } },
+              { id: 'dome', name: 'כיפת המגדלור', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '320,44 354,68 286,68' } },
+              { id: 'gallery', name: 'מרפסת התצפית', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '236,128 404,128 398,162 242,162' } },
+              { id: 'cottage-wall', name: 'בית השומר', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '376,274 514,274 514,352 376,354' } },
+              { id: 'cottage-roof', name: 'גג בית השומר', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '376,260 412,260 456,224 526,274 376,274' } },
+              { id: 'cottage-win', name: 'חלון הבית', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 436, y: 294, width: 44, height: 36, rx: 4 } }
+            ]
+          }
+        ],
+
+        11: [
+          {
+            level: 11, id: 'tall-giraffe', icon: '🦒', title: 'ג׳ירפה גבוהה',
+            subtitle: '48 נקודות — ג׳ירפה מנוקדת עם צוואר ארוך וחיוך', closeLoop: true, dots: DOTS.giraffe,
+            guideSvg: `
+              <circle cx="348" cy="284" r="20" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="412" cy="274" r="18" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="290" cy="304" r="16" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="222" cy="204" r="14" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="204" cy="154" r="12" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <line x1="70" y1="444" x2="564" y2="444" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="164" cy="102" r="6.5" fill="#1f1a14"/><circle cx="162" cy="100" r="2.2" fill="#ffffff"/>
+              <path d="M 118 124 Q 134 134 150 124" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="164" cy="48" r="6" fill="#A5704A" stroke="#1f1a14" stroke-width="2"/>
+              <circle cx="224" cy="52" r="6" fill="#A5704A" stroke="#1f1a14" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'savanna', name: 'הסוואנה', defaultColor: '#5CB86E', tag: 'rect', attrs: { x: 64, y: 442, width: 512, height: 30, rx: 10 } },
+              { id: 'giraffe-body', name: 'גוף הג׳ירפה', defaultColor: '#F6C945', tag: 'path', attrs: { d: ptsToPath(DOTS.giraffe, true) } },
+              { id: 'spot-1', name: 'כתם גדול בגב', defaultColor: '#A5704A', tag: 'circle', attrs: { cx: 348, cy: 284, r: 20 } },
+              { id: 'spot-2', name: 'כתם אחורי', defaultColor: '#A5704A', tag: 'circle', attrs: { cx: 412, cy: 274, r: 18 } },
+              { id: 'spot-3', name: 'כתם כתף', defaultColor: '#A5704A', tag: 'circle', attrs: { cx: 290, cy: 304, r: 16 } },
+              { id: 'spot-4', name: 'כתם צוואר תחתון', defaultColor: '#A5704A', tag: 'circle', attrs: { cx: 222, cy: 204, r: 14 } },
+              { id: 'spot-5', name: 'כתם צוואר עליון', defaultColor: '#A5704A', tag: 'circle', attrs: { cx: 204, cy: 154, r: 12 } },
+              { id: 'tail-tuft', name: 'קצה הזנב', defaultColor: '#A5704A', tag: 'ellipse', attrs: { cx: 512, cy: 326, rx: 14, ry: 20 } }
+            ]
+          },
+          {
+            level: 11, id: 'steam-train', icon: '🚂', title: 'רכבת קיטור',
+            subtitle: '46 נקודות — קטר קיטור קלאסי על הפסים', closeLoop: true, dots: DOTS.train,
+            guideSvg: `
+              <rect x="382" y="156" width="108" height="96" rx="10" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <circle cx="456" cy="396" r="42" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="316" cy="396" r="42" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="188" cy="398" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <path d="M 150 92 C 134 72 158 50 182 62 C 200 44 236 56 230 82" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            `,
+            overlaySvg: `
+              <line x1="48" y1="440" x2="592" y2="440" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
+              <line x1="188" y1="398" x2="456" y2="396" stroke="#1f1a14" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="456" cy="396" r="14" fill="#F6C945" stroke="#1f1a14" stroke-width="2.4"/>
+              <circle cx="316" cy="396" r="14" fill="#F6C945" stroke="#1f1a14" stroke-width="2.4"/>
+              <circle cx="188" cy="398" r="12" fill="#F6C945" stroke="#1f1a14" stroke-width="2.4"/>
+              <path d="M 150 92 C 134 72 158 50 182 62 C 200 44 236 56 230 82" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'boiler', name: 'דוד הקטר', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: ptsToPath(DOTS.train, true) } },
+              { id: 'cab', name: 'תא הנהג', defaultColor: '#DF5353', tag: 'rect', attrs: { x: 348, y: 148, width: 174, height: 222 } },
+              { id: 'cab-roof', name: 'גג תא הנהג', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '348,114 536,114 522,148 348,148' } },
+              { id: 'cab-window', name: 'חלון תא הנהג', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 382, y: 162, width: 108, height: 92, rx: 10 } },
+              { id: 'smokestack', name: 'הארובה', defaultColor: '#4a4035', tag: 'polygon', attrs: { points: '122,108 176,108 166,198 132,198' } },
+              { id: 'cowcatcher', name: 'מגן החזית', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '98,340 128,398 62,412' } },
+              { id: 'wheel-rear', name: 'גלגל אחורי', defaultColor: '#DF5353', tag: 'circle', attrs: { cx: 456, cy: 396, r: 42 } },
+              { id: 'wheel-mid', name: 'גלגל אמצעי', defaultColor: '#DF5353', tag: 'circle', attrs: { cx: 316, cy: 396, r: 42 } },
+              { id: 'wheel-front', name: 'גלגל קדמי', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 188, cy: 398, r: 36 } }
+            ]
+          }
+        ],
+
+        12: [
+          {
+            level: 12, id: 'peacock', icon: '🦚', title: 'טווס מלכותי',
+            subtitle: '50 נקודות — טווס פורש מניפת נוצות מרהיבה', closeLoop: true, preferOutward: true, dots: DOTS.peacock,
+            guideSvg: `
+              <ellipse cx="320" cy="364" rx="58" ry="64" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <path d="M 294 316 C 296 254 298 220 320 218 C 342 220 344 254 346 316" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="320" cy="212" r="28" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="152" cy="240" r="18" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="212" cy="148" r="18" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="320" cy="112" r="18" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="428" cy="148" r="18" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="488" cy="240" r="18" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            `,
+            overlaySvg: `
+              <path d="M 320 184 L 304 160 M 320 184 L 320 156 M 320 184 L 336 160" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="304" cy="158" r="4.5" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+              <circle cx="320" cy="154" r="4.5" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+              <circle cx="336" cy="158" r="4.5" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+              <circle cx="310" cy="208" r="4.5" fill="#1f1a14"/><circle cx="330" cy="208" r="4.5" fill="#1f1a14"/>
+              <polygon points="320,214 330,226 320,234 310,226" fill="#F6C945" stroke="#1f1a14" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'fan', name: 'מניפת הנוצות', defaultColor: '#5CB86E', tag: 'path', attrs: { d: ptsToPath(DOTS.peacock, true) } },
+              { id: 'eye-1', name: 'עין נוצה שמאלית', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 152, cy: 240, r: 19 } },
+              { id: 'eye-2', name: 'עין נוצה עליונה-שמאל', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 212, cy: 148, r: 19 } },
+              { id: 'eye-3', name: 'עין נוצה מרכזית', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 320, cy: 112, r: 19 } },
+              { id: 'eye-4', name: 'עין נוצה עליונה-ימין', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 428, cy: 148, r: 19 } },
+              { id: 'eye-5', name: 'עין נוצה ימנית', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 488, cy: 240, r: 19 } },
+              { id: 'body', name: 'גוף הטווס', defaultColor: '#2E6FA8', tag: 'ellipse', attrs: { cx: 320, cy: 364, rx: 58, ry: 64 } },
+              { id: 'neck', name: 'צוואר הטווס', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: 'M 294 316 C 296 254 298 220 320 218 C 342 220 344 254 346 316 Z' } },
+              { id: 'head', name: 'ראש הטווס', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 320, cy: 212, r: 28 } }
+            ]
+          },
+          {
+            level: 12, id: 'space-rocket', icon: '🚀', title: 'טיל לחלל',
+            subtitle: '48 נקודות — טיל חלל ממריא בין כוכבים', closeLoop: true, dots: DOTS.rocket,
+            guideSvg: `
+              <line x1="256" y1="126" x2="384" y2="126" stroke="#2a241e" stroke-width="2.6"/>
+              <circle cx="320" cy="212" r="44" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="320" cy="212" r="30" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <circle cx="116" cy="116" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <ellipse cx="116" cy="116" rx="44" ry="12" transform="rotate(-18 116 116)" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+              <polygon points="528,112 536,132 556,134 540,146 544,166 528,154 512,166 516,146 500,134 520,132" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            `,
+            overlaySvg: `
+              <ellipse cx="116" cy="116" rx="44" ry="12" transform="rotate(-18 116 116)" fill="none" stroke="#1f1a14" stroke-width="2.6"/>
+              <path d="M 304 196 Q 318 188 332 196" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'planet', name: 'כוכב הלכת', defaultColor: '#9A75CC', tag: 'circle', attrs: { cx: 116, cy: 116, r: 24 } },
+              { id: 'star', name: 'כוכב זוהר', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '528,112 536,132 556,134 540,146 544,166 528,154 512,166 516,146 500,134 520,132' } },
+              { id: 'flame', name: 'להבת השיגור', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '250,360 390,360 370,424 320,468 270,424' } },
+              { id: 'fin-left', name: 'סנפיר שמאלי', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '232,280 148,336 134,420 212,398 250,360' } },
+              { id: 'fin-right', name: 'סנפיר ימני', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '408,280 492,336 506,420 428,398 390,360' } },
+              { id: 'rocket-body', name: 'גוף הטיל', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '256,126 384,126 404,164 408,280 390,360 250,360 232,280 236,164' } },
+              { id: 'nose', name: 'חרטום הטיל', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '320,38 370,92 384,126 256,126 270,92' } },
+              { id: 'porthole-ring', name: 'מסגרת החלון', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 320, cy: 212, r: 44 } },
+              { id: 'porthole', name: 'חלון החללית', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 320, cy: 212, r: 30 } }
+            ]
+          }
+        ],
+
+        13: [
+          {
+            level: 13, id: 'friendly-dinosaur', icon: '🦕', title: 'דינוזאור חייכן',
+            subtitle: '54 נקודות — דינוזאור ידידותי עם כתמים צבעוניים', closeLoop: true, dots: DOTS.dinosaur,
+            guideSvg: `
+              <circle cx="324" cy="252" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="386" cy="274" r="18" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <circle cx="268" cy="284" r="16" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="64" y1="444" x2="576" y2="444" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="122" cy="112" r="7" fill="#1f1a14"/><circle cx="120" cy="110" r="2.4" fill="#ffffff"/>
+              <path d="M 80 142 Q 108 156 134 140" fill="none" stroke="#1f1a14" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M 190 442 A 6 6 0 0 1 202 442 M 208 442 A 6 6 0 0 1 220 442 M 292 442 A 6 6 0 0 1 304 442 M 310 442 A 6 6 0 0 1 322 442 M 402 442 A 6 6 0 0 1 414 442 M 420 442 A 6 6 0 0 1 432 442" fill="#F8E7C9" stroke="#2a241e" stroke-width="2"/>
+            `,
+            regions: [
+              { id: 'meadow', name: 'האדמה', defaultColor: '#A5704A', tag: 'rect', attrs: { x: 64, y: 444, width: 512, height: 28, rx: 10 } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 534, cy: 84, r: 30 } },
+              { id: 'dino-body', name: 'גוף הדינוזאור', defaultColor: '#5CB86E', tag: 'path', attrs: { d: ptsToPath(DOTS.dinosaur, true) } },
+              { id: 'spot-1', name: 'כתם גדול בגב', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 324, cy: 252, r: 24 } },
+              { id: 'spot-2', name: 'כתם אחורי', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 386, cy: 274, r: 18 } },
+              { id: 'spot-3', name: 'כתם קדמי', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 268, cy: 284, r: 16 } },
+              { id: 'belly-patch', name: 'בטן הדינוזאור', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 184 316 Q 290 302 384 328 L 368 358 Q 280 356 206 356 Z' } }
+            ]
+          },
+          {
+            level: 13, id: 'tropical-toucan', icon: '🦜', title: 'טוקן טרופי',
+            subtitle: '52 נקודות — טוקן ססגוני על ענף ביער גשם', closeLoop: true, dots: DOTS.toucan,
+            guideSvg: `
+              <path d="M 90 380 Q 320 358 552 382 L 552 400 Q 320 376 90 398 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 306 70 Q 320 120 306 170" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 188 186 C 244 196 276 266 254 342 C 204 352 152 310 144 242 C 142 204 164 184 188 186 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+              <circle cx="242" cy="118" r="18" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="242" cy="118" r="9" fill="#1f1a14"/><circle cx="239" cy="115" r="3" fill="#ffffff"/>
+              <path d="M 464 100 Q 478 136 462 174" fill="none" stroke="#1f1a14" stroke-width="2.4"/>
+              <path d="M 308 122 Q 422 134 532 150" fill="none" stroke="#1f1a14" stroke-width="2.6"/>
+            `,
+            regions: [
+              { id: 'branch', name: 'הענף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 90 380 Q 320 358 552 382 L 552 400 Q 320 376 90 398 Z' } },
+              { id: 'leaf-1', name: 'עלה טרופי', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 476 376 Q 502 312 562 324 Q 546 372 476 376 Z' } },
+              { id: 'toucan-body', name: 'גוף הטוקן', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: ptsToPath(DOTS.toucan, true) } },
+              { id: 'chest', name: 'החזה הצהוב', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 252 156 L 306 170 L 350 232 L 354 294 Q 290 290 256 232 Z' } },
+              { id: 'wing', name: 'הכנף', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 188 186 C 244 196 276 266 254 342 C 204 352 152 310 144 242 C 142 204 164 184 188 186 Z' } },
+              { id: 'beak', name: 'המקור הגדול', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '306,64 384,68 472,96 544,152 452,178 372,176 306,170' } },
+              { id: 'beak-tip', name: 'קצה המקור', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '466,96 544,152 462,176' } },
+              { id: 'eye-ring', name: 'טבעת העין', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 242, cy: 118, r: 18 } }
+            ]
+          }
+        ],
+
+        14: [
+          {
+            level: 14, id: 'sailing-ship', icon: '⛵', title: 'אוניית מפרשים',
+            subtitle: '56 נקודות — אוניית מפרשים תלת-תורנית בים פתוח', closeLoop: true, dots: DOTS.tallShip,
+            guideSvg: `
+              <line x1="124" y1="280" x2="584" y2="278" stroke="#2a241e" stroke-width="2.6"/>
+              <line x1="320" y1="42" x2="320" y2="280" stroke="#2a241e" stroke-width="2.8"/>
+              <line x1="198" y1="82" x2="198" y2="280" stroke="#2a241e" stroke-width="2.6"/>
+              <line x1="442" y1="82" x2="442" y2="280" stroke="#2a241e" stroke-width="2.6"/>
+              <path d="M 48 442 Q 112 418 176 442 T 304 442 T 432 442 T 592 442" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            `,
+            overlaySvg: `
+              <line x1="320" y1="42" x2="320" y2="280" stroke="#1f1a14" stroke-width="3.2"/>
+              <line x1="198" y1="82" x2="198" y2="280" stroke="#1f1a14" stroke-width="2.8"/>
+              <line x1="442" y1="82" x2="442" y2="280" stroke="#1f1a14" stroke-width="2.8"/>
+              <circle cx="216" cy="346" r="11" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2.2"/>
+              <circle cx="284" cy="346" r="11" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2.2"/>
+              <circle cx="352" cy="346" r="11" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2.2"/>
+              <circle cx="420" cy="346" r="11" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2.2"/>
+              <circle cx="488" cy="346" r="11" fill="#5FB3E4" stroke="#1f1a14" stroke-width="2.2"/>
+            `,
+            regions: [
+              { id: 'waves', name: 'גלי האוקיינוס', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: 'M 48 442 Q 112 418 176 442 T 304 442 T 432 442 T 592 442 L 592 476 L 48 476 Z' } },
+              { id: 'sail-center', name: 'מפרש מרכזי', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '320,42 366,100 392,148 398,280 242,280 248,148 274,100' } },
+              { id: 'sail-left', name: 'מפרש קדמי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '198,82 248,148 242,280 124,280 148,222 168,154' } },
+              { id: 'sail-right', name: 'מפרש אחורי', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '442,82 482,154 500,224 510,282 398,280 392,148' } },
+              { id: 'hull', name: 'גוף האונייה', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '52,292 124,280 588,276 562,360 502,418 398,442 274,442 168,418 104,360' } },
+              { id: 'hull-trim', name: 'פס עיטור הגוף', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '112,282 580,278 572,312 108,312' } },
+              { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 88, cy: 84, r: 28 } }
+            ]
+          },
+          {
+            level: 14, id: 'hummingbird', icon: '🐦', title: 'יונק דבש',
+            subtitle: '54 נקודות — יונק דבש מרחף עם כנפיים פרושות', closeLoop: true, dots: DOTS.hummingbird,
+            guideSvg: `
+              <path d="M 226 166 Q 312 204 388 264" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 226 166 Q 178 216 234 288" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 286 390 Q 224 358 176 344" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <circle cx="440" cy="186" r="7" fill="#1f1a14"/><circle cx="442" cy="184" r="2.4" fill="#ffffff"/>
+              <path d="M 102 184 L 188 188 M 114 216 L 194 212 M 214 82 L 266 132 M 248 64 L 298 124" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'wing-back', name: 'כנף אחורית', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '226,166 146,142 54,144 84,222 164,260 234,288' } },
+              { id: 'wing-front', name: 'כנף קדמית', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '226,166 180,92 218,40 302,82 360,134 398,148 340,214' } },
+              { id: 'tail', name: 'הזנב המפוצל', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '176,344 286,390 254,444 218,456 184,404 150,404 116,454 92,430' } },
+              { id: 'bird-body', name: 'גוף הציפור', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '398,148 438,146 490,164 490,230 456,264 424,316 354,356 286,390 176,344 234,288 340,214' } },
+              { id: 'throat', name: 'הגרון הוורוד', defaultColor: '#EC8AB1', tag: 'path', attrs: { d: 'M 426 210 L 486 226 L 456 264 L 424 316 Q 382 280 426 210 Z' } },
+              { id: 'beak', name: 'המקור', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '488,164 578,192 488,228' } }
+            ]
+          }
+        ],
+
+        15: [
+          {
+            level: 15, id: 'grand-smiling-lion', icon: '🦁', title: 'האריה המלכותי המחייך',
+            subtitle: '58 נקודות — מלך החיות עם רעמה מפוארת וכתר מזהב', closeLoop: true, preferOutward: true, dots: DOTS.grandLion,
+            guideSvg: `
+              <path d="M 76 446 Q 304 408 564 446" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M 232 324 C 204 358 198 402 222 432 L 386 432 C 410 402 404 358 376 324" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 240 356 L 240 426 M 272 362 L 272 426 M 336 362 L 336 426 M 368 356 L 368 426" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="256" cy="432" rx="25" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <ellipse cx="352" cy="432" rx="25" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <path d="M 398 406 C 466 414 522 388 532 324" fill="none" stroke="#2a241e" stroke-width="6" stroke-linecap="round"/>
+              <path d="M 398 406 C 466 414 522 388 532 324" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 530 326 C 510 306 516 270 540 258 C 562 272 564 306 536 328 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <polygon points="262,140 272,102 292,124 304,96 316,124 336,102 346,140" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8" stroke-linejoin="round"/>
+              <circle cx="240" cy="158" r="22" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="368" cy="158" r="22" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+              <circle cx="304" cy="212" r="76" fill="#fffdf8" stroke="#2a241e" stroke-width="3"/>
+              <path d="M 290 220 Q 304 214 318 220 Q 312 238 304 238 Q 296 238 290 220 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.6"/>
+            `,
+            overlaySvg: `
+              <circle cx="240" cy="160" r="10.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
+              <circle cx="368" cy="160" r="10.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
+              <circle cx="304" cy="126" r="4.5" fill="#DF5353" stroke="#1f1a14" stroke-width="1.5"/>
+              <circle cx="278" cy="128" r="3.5" fill="#5FB3E4" stroke="#1f1a14" stroke-width="1.4"/>
+              <circle cx="330" cy="128" r="3.5" fill="#5FB3E4" stroke="#1f1a14" stroke-width="1.4"/>
+              <path d="M 264 184 Q 278 174 292 184 M 316 184 Q 330 174 344 184" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="278" cy="202" r="9.5" fill="#1f1a14"/><circle cx="275" cy="198" r="3.2" fill="#ffffff"/>
+              <circle cx="330" cy="202" r="9.5" fill="#1f1a14"/><circle cx="327" cy="198" r="3.2" fill="#ffffff"/>
+              <ellipse cx="254" cy="228" rx="11" ry="6.5" fill="#EC8AB1" opacity="0.42"/>
+              <ellipse cx="354" cy="228" rx="11" ry="6.5" fill="#EC8AB1" opacity="0.42"/>
+              <path d="M 304 236 L 304 248 M 276 244 Q 290 262 304 248 Q 318 262 332 244" fill="none" stroke="#2a241e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 238 220 L 264 226 M 236 236 L 264 236 M 242 250 L 266 244" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 370 220 L 344 226 M 372 236 L 344 236 M 366 250 L 342 244" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 240 356 L 240 422 M 272 362 L 272 422 M 336 362 L 336 422 M 368 356 L 368 422" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M 246 438 L 246 430 M 256 440 L 256 430 M 266 438 L 266 430 M 342 438 L 342 430 M 352 440 L 352 430 M 362 438 L 362 430" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M 398 406 C 466 414 522 388 532 324" fill="none" stroke="#2a241e" stroke-width="4.2" stroke-linecap="round"/>
+            `,
+            regions: [
+              { id: 'savanna-hill', name: 'גבעת הסוואנה', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 76 446 Q 304 408 564 446 L 564 472 L 76 472 Z' } },
+              { id: 'body', name: 'גוף האריה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 236 318 C 206 354 198 402 222 432 L 386 432 C 410 402 402 354 372 318 Z' } },
+              { id: 'tummy', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 304, cy: 386, rx: 26, ry: 34 } },
+              { id: 'left-paw', name: 'כף רגל שמאל', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 256, cy: 432, rx: 25, ry: 13 } },
+              { id: 'right-paw', name: 'כף רגל ימין', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 352, cy: 432, rx: 25, ry: 13 } },
+              { id: 'tail-tuft', name: 'קצה הזנב', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 530 326 C 510 306 516 270 540 258 C 562 272 564 306 536 328 Z' } },
+              { id: 'mane', name: 'הרעמה המלכותית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: ptsToPath(DOTS.grandLion, true) } },
+              { id: 'crown', name: 'הכתר המלכותי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '262,140 272,102 292,124 304,96 316,124 336,102 346,140' } },
+              { id: 'left-ear', name: 'אוזן שמאל', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 240, cy: 158, r: 22 } },
+              { id: 'right-ear', name: 'אוזן ימין', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 368, cy: 158, r: 22 } },
+              { id: 'face', name: 'פני האריה', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 304, cy: 212, r: 76 } },
+              { id: 'nose', name: 'האף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 290 220 Q 304 214 318 220 Q 312 238 304 238 Q 296 238 290 220 Z' } }
+            ]
+          },
+          {
+            level: 15, id: 'fairy-palace', icon: '🏯', title: 'ארמון האגדות',
+            subtitle: '60 נקודות — ארמון אגדות מפואר עם חמישה צריחים', closeLoop: true, dots: DOTS.fairyPalace,
+            guideSvg: `
+              <line x1="282" y1="108" x2="358" y2="108" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="198" y1="152" x2="248" y2="152" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="392" y1="152" x2="442" y2="152" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="90" y1="204" x2="160" y2="204" stroke="#2a241e" stroke-width="2.4"/>
+              <line x1="480" y1="204" x2="550" y2="204" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 304 260 L 304 220 A 16 16 0 0 1 336 220 L 336 260 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 112 296 L 112 262 A 14 14 0 0 1 140 262 L 140 296 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+              <path d="M 500 296 L 500 262 A 14 14 0 0 1 528 262 L 528 296 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            `,
+            overlaySvg: `
+              <path d="M 188 308 L 222 308 M 418 308 L 452 308" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            `,
+            revealOverlaySvg: `
+              <line x1="320" y1="336" x2="320" y2="438" stroke="#1f1a14" stroke-width="2.6"/>
+              <line x1="274" y1="388" x2="366" y2="388" stroke="#1f1a14" stroke-width="2.4"/>
+              <circle cx="306" cy="404" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+              <circle cx="334" cy="404" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+            `,
+            regions: [
+              { id: 'hills', name: 'גבעות הארמון', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 48 438 Q 180 412 320 438 Q 460 412 592 438 L 592 474 L 48 474 Z' } },
+              { id: 'moon', name: 'ירח האגדות', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 68 84 A 24 24 0 1 0 98 112 A 18 18 0 1 1 68 84 Z' } },
+              { id: 'palace-walls', name: 'חומות הארמון', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 94 438 L 90 204 L 160 212 L 198 212 L 198 152 L 248 168 L 282 168 L 282 108 L 358 108 L 358 168 L 392 168 L 442 152 L 442 212 L 480 212 L 550 204 L 546 438 L 370 438 L 370 368 L 320 336 L 270 368 L 270 438 Z' } },
+              { id: 'spire-center', name: 'צריח מרכזי', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,42 358,108 282,108' } },
+              { id: 'spire-il', name: 'צריח פנימי שמאלי', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '226,92 248,168 198,152' } },
+              { id: 'spire-ir', name: 'צריח פנימי ימני', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '414,92 442,152 392,168' } },
+              { id: 'spire-ol', name: 'צריח חיצוני שמאלי', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '128,134 160,212 90,204' } },
+              { id: 'spire-or', name: 'צריח חיצוני ימני', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '512,134 550,204 480,212' } },
+              { id: 'gate', name: 'שער הארמון', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '270,438 270,368 320,336 370,368 370,438' } },
+              { id: 'win-c', name: 'חלון מרכזי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 304 260 L 304 220 A 16 16 0 0 1 336 220 L 336 260 Z' } },
+              { id: 'win-l', name: 'חלון שמאלי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 112 296 L 112 262 A 14 14 0 0 1 140 262 L 140 296 Z' } },
+              { id: 'win-r', name: 'חלון ימני', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 500 296 L 500 262 A 14 14 0 0 1 528 262 L 528 296 Z' } }
+            ]
+          }
+        ]
+      };
+
+      const ALL_PUZZLES_LIST = [];
+      for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+        PUZZLES_BY_LEVEL[lvl].forEach((p) => ALL_PUZZLES_LIST.push(p));
+      }
+
+      /* Non-repeating puzzle & twist history (so the game changes almost every time!) */
+      function loadRecentState() {
+        try {
+          const raw = window.sessionStorage.getItem(RECENT_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                lastByLevel: parsed.lastByLevel || {},
+                lastTwistId: parsed.lastTwistId || null,
+                variedStep: Number(parsed.variedStep) || 0,
+                skipStep: Number(parsed.skipStep) || 0,
+                expertStep: Number(parsed.expertStep) || 0
+              };
+            }
+          }
+        } catch (e) {}
+        return { lastByLevel: {}, lastTwistId: null, variedStep: 0, skipStep: 0, expertStep: 0 };
+      }
+
+      function saveRecentState(st) {
+        try {
+          window.sessionStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(st));
+        } catch (e) {}
+      }
+
+      const recentState = loadRecentState();
+
+      function pickPuzzleForLevel(level, forceDifferentFromId, explicitPuzzleId) {
+        const list = PUZZLES_BY_LEVEL[clampLevel(level)];
+        if (explicitPuzzleId) {
+          const exact = list.find((p) => p.id === explicitPuzzleId);
+          if (exact) {
+            recentState.lastByLevel[level] = exact.id;
+            saveRecentState(recentState);
+            return exact;
+          }
+        }
+        const avoidId = forceDifferentFromId || recentState.lastByLevel[level] || null;
+        let chosen = null;
+        if (!avoidId) {
+          // Very first visit to this level starts with the flagship drawing (e.g., L1 Smiling Lion, L15 Grand Smiling Lion)
+          chosen = list[0];
+        } else {
+          const others = list.filter((p) => p.id !== avoidId);
+          chosen = others.length > 0 ? others[0] : list[0];
+        }
+        recentState.lastByLevel[level] = chosen.id;
+        saveRecentState(recentState);
+        return chosen;
+      }
+
+      function buildSequenceLabels(seqType, count) {
+        const labels = [];
+        if (seqType === 'classic') {
+          for (let i = 0; i < count; i++) labels.push(String(i + 1));
+          return {
+            seqId: 'classic',
+            seqName: 'מספור רגיל',
+            ruleText: 'סדר רגיל: 1 ← 2 ← 3...',
+            labels
+          };
+        }
+        if (seqType === 'skip2') {
+          for (let i = 0; i < count; i++) labels.push(String((i + 1) * 2));
+          return {
+            seqId: 'skip2',
+            seqName: 'דילוגים של 2',
+            ruleText: 'דילוגים של 2: 2 ← 4 ← 6...',
+            labels
+          };
+        }
+        if (seqType === 'skip3') {
+          for (let i = 0; i < count; i++) labels.push(String((i + 1) * 3));
+          return {
+            seqId: 'skip3',
+            seqName: 'דילוגים של 3',
+            ruleText: 'דילוגים של 3: 3 ← 6 ← 9...',
+            labels
+          };
+        }
+        if (seqType === 'skip5') {
+          for (let i = 0; i < count; i++) labels.push(String((i + 1) * 5));
+          return {
+            seqId: 'skip5',
+            seqName: 'דילוגים של 5',
+            ruleText: 'דילוגים של 5: 5 ← 10 ← 15...',
+            labels
+          };
+        }
+        if (seqType === 'skipOdd') {
+          for (let i = 0; i < count; i++) labels.push(String(i * 2 + 1));
+          return {
+            seqId: 'skipOdd',
+            seqName: 'אי-זוגיים',
+            ruleText: 'מספרים אי-זוגיים: 1 ← 3 ← 5...',
+            labels
+          };
+        }
+        if (seqType === 'countdown') {
+          for (let i = 0; i < count; i++) labels.push(String(count - i));
+          return {
+            seqId: 'countdown',
+            seqName: 'ספירה לאחור',
+            ruleText: 'ספירה לאחור מ-' + count + ' עד 1: ' + count + ' ← ' + (count - 1) + ' ← ...',
+            labels
+          };
+        }
+        if (seqType === 'hebrew') {
+          for (let i = 0; i < count; i++) {
+            if (i % 2 === 0) {
+              labels.push(String(Math.floor(i / 2) + 1));
+            } else {
+              const k = Math.floor(i / 2);
+              labels.push(k < HEB_LETTERS.length ? HEB_LETTERS[k] : (HEB_LETTERS[k - HEB_LETTERS.length] + '2'));
+            }
+          }
+          return {
+            seqId: 'hebrew',
+            seqName: 'מספרים ואותיות',
+            ruleText: 'לסירוגין מספר ואות: 1 ← א ← 2 ← ב...',
+            labels
+          };
+        }
+        for (let i = 0; i < count; i++) labels.push(String(i + 1));
+        return { seqId: 'classic', seqName: 'מספור רגיל', ruleText: 'סדר רגיל: 1 ← 2 ← 3...', labels };
+      }
+
+      const SKIP_ROTATION = ['skip2', 'skip5', 'skipOdd', 'skip3'];
+      const EXPERT_ROTATION = ['skip2', 'countdown', 'hebrew', 'skipOdd', 'skip3', 'skip5'];
+      const VARIED_ROTATION = [
+        { id: 'classic',   seq: 'classic',   hideGuides: false, hideStartArrow: false, badge: 'רגיל (1, 2, 3)' },
+        { id: 'skip2',     seq: 'skip2',     hideGuides: false, hideStartArrow: false, badge: 'דילוגים של 2' },
+        { id: 'countdown', seq: 'countdown', hideGuides: false, hideStartArrow: false, badge: 'ספירה לאחור' },
+        { id: 'hebrew',    seq: 'hebrew',    hideGuides: false, hideStartArrow: false, badge: 'מספרים ואותיות' },
+        { id: 'mystery',   seq: 'classic',   hideGuides: true,  hideStartArrow: false, badge: 'ציור הפתעה' },
+        { id: 'skip5',     seq: 'skip5',     hideGuides: false, hideStartArrow: false, badge: 'דילוגים של 5' },
+        { id: 'skipOdd',   seq: 'skipOdd',   hideGuides: false, hideStartArrow: false, badge: 'אי-זוגיים' },
+        { id: 'skip3',     seq: 'skip3',     hideGuides: false, hideStartArrow: false, badge: 'דילוגים של 3' }
+      ];
+
+      function buildTwistForMode(mode, dotCount, level) {
+        if (mode === 'classic') {
+          const seq = buildSequenceLabels('classic', dotCount);
+          return {
+            id: 'classic',
+            mode: 'classic',
+            label: 'רגיל (1, 2, 3)',
+            ruleText: seq.ruleText,
+            labels: seq.labels,
+            hideGuides: false,
+            hideStartArrow: false
+          };
+        }
+        if (mode === 'skip') {
+          const stepSeq = SKIP_ROTATION[recentState.skipStep % SKIP_ROTATION.length];
+          recentState.skipStep += 1;
+          saveRecentState(recentState);
+          const seq = buildSequenceLabels(stepSeq, dotCount);
+          return {
+            id: stepSeq,
+            mode: 'skip',
+            label: seq.seqName,
+            ruleText: seq.ruleText,
+            labels: seq.labels,
+            hideGuides: false,
+            hideStartArrow: false
+          };
+        }
+        if (mode === 'countdown') {
+          const seq = buildSequenceLabels('countdown', dotCount);
+          return {
+            id: 'countdown',
+            mode: 'countdown',
+            label: 'ספירה לאחור',
+            ruleText: seq.ruleText,
+            labels: seq.labels,
+            hideGuides: false,
+            hideStartArrow: false
+          };
+        }
+        if (mode === 'hebrew') {
+          const seq = buildSequenceLabels('hebrew', dotCount);
+          return {
+            id: 'hebrew',
+            mode: 'hebrew',
+            label: 'מספרים ואותיות',
+            ruleText: seq.ruleText,
+            labels: seq.labels,
+            hideGuides: false,
+            hideStartArrow: false
+          };
+        }
+        if (mode === 'mystery') {
+          const seq = buildSequenceLabels('classic', dotCount);
+          return {
+            id: 'mystery',
+            mode: 'mystery',
+            label: 'ציור הפתעה',
+            ruleText: 'ציור הפתעה (ללא קווי עזר): ' + seq.ruleText,
+            labels: seq.labels,
+            hideGuides: true,
+            hideStartArrow: false
+          };
+        }
+        if (mode === 'expert') {
+          const stepSeq = EXPERT_ROTATION[recentState.expertStep % EXPERT_ROTATION.length];
+          recentState.expertStep += 1;
+          saveRecentState(recentState);
+          const seq = buildSequenceLabels(stepSeq, dotCount);
+          return {
+            id: 'expert-' + stepSeq,
+            mode: 'expert',
+            label: 'מומחים • ' + seq.seqName,
+            ruleText: 'אתגר מומחים (ללא קווי עזר וללא חץ) — ' + seq.ruleText,
+            labels: seq.labels,
+            hideGuides: true,
+            hideStartArrow: true
+          };
+        }
+
+        // Default: 'varied' — changes every single game!
+        // Keep Level 1 approachable on the very first visit (index 0 = classic), then rotate through fresh twists!
+        let pickIdx = recentState.variedStep % VARIED_ROTATION.length;
+        if (recentState.variedStep === 0 && level > 2) {
+          // On higher levels starting fresh in varied mode, jump straight into an exciting twist!
+          pickIdx = 1;
+          recentState.variedStep = 2;
+        } else {
+          recentState.variedStep += 1;
+        }
+        let chosen = VARIED_ROTATION[pickIdx];
+        if (chosen.id === recentState.lastTwistId) {
+          pickIdx = (pickIdx + 1) % VARIED_ROTATION.length;
+          chosen = VARIED_ROTATION[pickIdx];
+        }
+        recentState.lastTwistId = chosen.id;
+        saveRecentState(recentState);
+
+        const seq = buildSequenceLabels(chosen.seq, dotCount);
+        const prefix = chosen.hideGuides ? 'ציור הפתעה (ללא קווי עזר): ' : '';
+        return {
+          id: chosen.id,
+          mode: 'varied',
+          label: chosen.badge,
+          ruleText: prefix + seq.ruleText,
+          labels: seq.labels,
+          hideGuides: chosen.hideGuides,
+          hideStartArrow: chosen.hideStartArrow
+        };
+      }
+
+      /* Collision-free outward label placement with strict nearest-dot ownership */
       function distToSegment(px, py, x1, y1, x2, y2) {
         const dx = x2 - x1;
         const dy = y2 - y1;
@@ -1596,8 +2507,17 @@
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
       }
 
-      function computeDotLabels(rawPts, closeLoop, preferOutward) {
+      function estimateLabelBox(text, isDense) {
+        const str = String(text);
+        const charW = isDense ? 9.0 : 10.2;
+        const h = isDense ? 17.5 : 19.5;
+        const w = Math.max(14, Math.round(str.length * charW + 5));
+        return { w, h };
+      }
+
+      function computeDotLabels(rawPts, closeLoop, preferOutward, labelStrings) {
         const n = rawPts.length;
+        const isDense = n >= 46;
         let cx = 0, cy = 0;
         for (let i = 0; i < n; i++) {
           cx += rawPts[i][0];
@@ -1637,13 +2557,15 @@
           const baseAngle = Math.atan2(ny, nx);
           const centAngle = Math.atan2(y - cy, x - cx);
 
-          const labelW = (i + 1) >= 10 ? 22 : 14;
-          const labelH = 16;
+          const lblText = labelStrings ? labelStrings[i] : String(i + 1);
+          const box = estimateLabelBox(lblText, isDense || lblText.length >= 3);
+          const labelW = box.w;
+          const labelH = box.h;
           let best = null;
           let bestScore = -Infinity;
 
-          const radii = i === 0 ? [22, 24, 20] : [19, 21, 23, 17];
-          const preferredDist = i === 0 ? 22 : 20;
+          const radii = i === 0 ? [22, 24, 20, 26] : (isDense ? [18, 20, 23, 16, 26] : [19, 21, 23, 17, 26]);
+          const preferredDist = i === 0 ? 22 : (isDense ? 19 : 20);
           const outWeight = preferOutward ? 28 : (cross < -0.05 ? 0 : 18);
           const centWeight = preferOutward ? 26 : (cross < -0.05 ? 0 : 8);
           const clearanceScale = preferOutward ? 0.6 : 2.0;
@@ -1655,7 +2577,7 @@
               const lx = Math.round(x + Math.cos(ang) * dist);
               const ly = Math.round(y + Math.sin(ang) * dist);
 
-              if (lx < 18 + labelW / 2 || lx > 622 - labelW / 2 || ly < 18 + labelH / 2 || ly > 482 - labelH / 2) {
+              if (lx < 10 + labelW / 2 || lx > 630 - labelW / 2 || ly < 10 + labelH / 2 || ly > 490 - labelH / 2) {
                 continue;
               }
 
@@ -1668,12 +2590,12 @@
                 if (d < minOtherDotD) minOtherDotD = d;
               }
               const ownMargin = minOtherDotD - dist;
-              if (ownMargin < 10) {
-                score -= 500 + (10 - ownMargin) * 60;
-              } else if (ownMargin < 18) {
-                score -= (18 - ownMargin) * 14;
+              if (ownMargin < 6) {
+                score -= 900 + (6 - ownMargin) * 80;
+              } else if (ownMargin < 12) {
+                score -= (12 - ownMargin) * 28;
               } else {
-                score += Math.min(38, ownMargin) * clearanceScale;
+                score += Math.min(36, ownMargin) * clearanceScale;
               }
 
               let minSegD = Infinity;
@@ -1682,15 +2604,15 @@
                 const d = distToSegment(lx, ly, a[0], a[1], b[0], b[1]);
                 if (d < minSegD) minSegD = d;
               }
-              if (minSegD < 13) score -= (13 - minSegD) * 35;
-              else if (minSegD < 18) score -= (18 - minSegD) * 5;
+              if (minSegD < 11) score -= (11 - minSegD) * 35;
+              else if (minSegD < 16) score -= (16 - minSegD) * 4;
 
               for (let p = 0; p < placed.length; p++) {
                 const pl = placed[p];
-                const overlapX = (labelW + pl.w) / 2 + 6 - Math.abs(lx - pl.lx);
-                const overlapY = (labelH + pl.h) / 2 + 5 - Math.abs(ly - pl.ly);
+                const overlapX = (labelW + pl.w) / 2 + 4.5 - Math.abs(lx - pl.lx);
+                const overlapY = (labelH + pl.h) / 2 + 4.0 - Math.abs(ly - pl.ly);
                 if (overlapX > 0 && overlapY > 0) {
-                  score -= 800 + overlapX * overlapY * 12;
+                  score -= 1200 + overlapX * overlapY * 16;
                 }
               }
 
@@ -1701,7 +2623,7 @@
             }
           }
 
-          placed.push(best || { lx: x, ly: Math.max(24, y - 20), w: labelW, h: labelH });
+          placed.push(best || { lx: x, ly: Math.max(18, y - 18), w: labelW, h: labelH });
         }
 
         return placed;
@@ -1723,16 +2645,19 @@
         screenPlay: document.getElementById('screen-play'),
         screenResults: document.getElementById('screen-results'),
         levelSelect: document.getElementById('levelSelect'),
+        difficultySelect: document.getElementById('difficultySelect'),
         levelDescription: document.getElementById('levelDescription'),
         btnStartSession: document.getElementById('btnStartSession'),
         instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
         instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
         hudStats: document.getElementById('hudStats'),
+        btnNewPuzzle: document.getElementById('btnNewPuzzle'),
         btnHint: document.getElementById('btnHint'),
         btnPause: document.getElementById('btnPause'),
         statusBanner: document.getElementById('statusBanner'),
         gameStage: document.getElementById('gameStage'),
         puzzleTitleLabel: document.getElementById('puzzleTitleLabel'),
+        modeBadgePlay: document.getElementById('modeBadgePlay'),
         phaseBadge: document.getElementById('phaseBadge'),
         dotsSvg: document.getElementById('dotsSvg'),
         coloringToolbar: document.getElementById('coloringToolbar'),
@@ -1785,26 +2710,37 @@
       }
 
       function setHud(chips) {
-        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+        dom.hudStats.innerHTML = chips.map((c) => {
+          if (typeof c === 'object') {
+            return '<div class="stat-chip ' + (c.cls || '') + '">' + c.text + '</div>';
+          }
+          return '<div class="stat-chip">' + c + '</div>';
+        }).join('');
       }
 
       function updateLevelUI() {
         const lvl = clampLevel(dom.levelSelect.value);
-        const pz = PUZZLES[lvl];
-        dom.levelDescription.textContent = 'רמה ' + lvl + ' — ' + pz.icon + ' ' + pz.title + ' (' + pz.subtitle + ')';
-        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+        const pair = PUZZLES_BY_LEVEL[lvl];
+        const modeObj = DIFFICULTY_MODES[dom.difficultySelect.value] || DIFFICULTY_MODES.varied;
+        const names = pair.map((p) => p.icon + ' ' + p.title + ' (' + p.dots.length + ')').join(' או ');
+        dom.levelDescription.textContent = 'רמה ' + lvl + ': ' + names + ' • ' + modeObj.desc;
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl + ' מתוך ' + MAX_LEVEL;
       }
 
       function initShellUI() {
         dom.levelSelect.innerHTML = '';
-        for (let lvl = 1; lvl <= 10; lvl++) {
-          const pz = PUZZLES[lvl];
+        for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+          const pair = PUZZLES_BY_LEVEL[lvl];
+          const minD = Math.min(pair[0].dots.length, pair[1].dots.length);
+          const maxD = Math.max(pair[0].dots.length, pair[1].dots.length);
+          const rangeText = minD === maxD ? (minD + ' נקודות') : (minD + '–' + maxD + ' נקודות');
           const opt = document.createElement('option');
           opt.value = String(lvl);
-          opt.textContent = 'רמה ' + lvl + ' — ' + pz.title + ' (' + pz.dots.length + ' נקודות)';
+          opt.textContent = 'רמה ' + lvl + ' — ' + pair[0].title + ' / ' + pair[1].title;
           dom.levelSelect.appendChild(opt);
         }
         dom.levelSelect.value = String(currentAdaptedLevel);
+        dom.difficultySelect.value = game.difficultyMode;
         updateLevelUI();
       }
 
@@ -1819,7 +2755,7 @@
 
       function renderColorPalette() {
         dom.colorPalette.innerHTML = '';
-        PALETTE.forEach((swatch, idx) => {
+        PALETTE.forEach((swatch) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'color-swatch' + (swatch.hex === game.selectedColor ? ' selected' : '');
@@ -1841,9 +2777,12 @@
       function buildArtworkSnapshot() {
         const cloneSvg = dom.dotsSvg.cloneNode(true);
         cloneSvg.removeAttribute('id');
+        cloneSvg.classList.remove('is-mystery');
         cloneSvg.classList.add('is-coloring');
         const dotsLayer = cloneSvg.querySelector('.dots-layer');
         if (dotsLayer) dotsLayer.remove();
+        const guidesLayer = cloneSvg.querySelector('.puzzle-guides');
+        if (guidesLayer) guidesLayer.remove();
         const arrowHint = cloneSvg.querySelector('.start-arrow-hint');
         if (arrowHint) arrowHint.remove();
         const previewLine = cloneSvg.querySelector('.drag-preview-line');
@@ -1854,7 +2793,7 @@
       function completeSession(gameInstance) {
         const result = gameInstance.getResult();
         const playedLevel = gameInstance.level || currentAdaptedLevel;
-        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        const nextLevel = Math.max(1, Math.min(MAX_LEVEL, playedLevel + result.levelDelta));
         currentAdaptedLevel = nextLevel;
         dom.levelSelect.value = String(nextLevel);
         updateLevelUI();
@@ -1876,13 +2815,14 @@
         dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
         dom.resLevel.textContent = String(playedLevel);
 
-        const pz = PUZZLES[playedLevel];
+        const pz = gameInstance.rawPuzzle;
         dom.resultsArtworkCaption.textContent = pz.icon + ' הציור שלכם: ' + pz.title;
         dom.resultsArtworkPreview.innerHTML = '';
         dom.resultsArtworkPreview.appendChild(buildArtworkSnapshot());
 
         const extraParts = [
-          'ציור שהושלם: ' + pz.title + ' (' + pz.dots.length + ' נקודות)',
+          'ציור: ' + pz.title + ' (' + pz.dots.length + ' נקודות)',
+          'אתגר: ' + (gameInstance.activeTwist ? gameInstance.activeTwist.label : 'רגיל'),
           'אזורים שנצבעו: ' + gameInstance.coloredCount + ' מתוך ' + pz.regions.length
         ];
         if (gameInstance.hintsUsed > 0) {
@@ -1901,13 +2841,13 @@
         dom.adaptationBanner.className = 'adaptation-banner';
         if (result.levelDelta === 1) {
           dom.adaptationBanner.classList.add('up');
-          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + ' (' + PUZZLES[nextLevel].title + ').';
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + '.';
         } else if (result.levelDelta === -1) {
           dom.adaptationBanner.classList.add('down');
           dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול רגוע ונוח יותר.';
-        } else if (playedLevel === 10 && result.accuracy > 80) {
+        } else if (playedLevel === MAX_LEVEL && result.accuracy > 80) {
           dom.adaptationBanner.classList.add('up');
-          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10 — הטירה המלכותית) עם דיוק מרשים!';
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה ' + MAX_LEVEL + ') עם דיוק מרשים!';
         } else {
           dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
         }
@@ -1925,10 +2865,16 @@
         id: GAME_ID,
         skills: GAME_SKILLS,
         level: 1,
+        maxLevel: MAX_LEVEL,
+        totalPuzzles: ALL_PUZZLES_LIST.length,
         phase: 'instructions', // 'instructions' | 'connecting' | 'coloring' | 'results'
+        difficultyMode: 'varied',
+        activeTwist: null,
         puzzle: null,
+        rawPuzzle: null,
         dots: [],
         nextIndex: 0,
+        nextLabel: '',
         errors: 0,
         hintsUsed: 0,
         score: 0,
@@ -1954,19 +2900,59 @@
           regionEls: {}
         },
 
-        init(level) {
+        getAllPuzzlesMeta() {
+          return ALL_PUZZLES_LIST.map((p) => ({
+            level: p.level,
+            id: p.id,
+            icon: p.icon,
+            title: p.title,
+            dotsCount: p.dots.length,
+            regionCount: p.regions.length,
+            closeLoop: !!p.closeLoop,
+            preferOutward: !!p.preferOutward
+          }));
+        },
+
+        setDifficultyMode(mode) {
+          if (DIFFICULTY_MODES[mode]) {
+            this.difficultyMode = mode;
+            if (dom.difficultySelect) dom.difficultySelect.value = mode;
+            updateLevelUI();
+          }
+        },
+
+        init(level, options) {
           this.cleanup();
+          const opts = options && typeof options === 'object' ? options : {};
           this.level = clampLevel(level);
-          const rawPuzzle = PUZZLES[this.level];
-          const labels = computeDotLabels(rawPuzzle.dots, rawPuzzle.closeLoop, !!rawPuzzle.preferOutward);
+          if (opts.difficultyMode && DIFFICULTY_MODES[opts.difficultyMode]) {
+            this.difficultyMode = opts.difficultyMode;
+            if (dom.difficultySelect) dom.difficultySelect.value = this.difficultyMode;
+          } else if (dom.difficultySelect && DIFFICULTY_MODES[dom.difficultySelect.value]) {
+            this.difficultyMode = dom.difficultySelect.value;
+          }
+
+          const rawPuzzle = pickPuzzleForLevel(this.level, opts.avoidPuzzleId || null, opts.puzzleId || null);
+          this.rawPuzzle = rawPuzzle;
+
+          const twist = buildTwistForMode(this.difficultyMode, rawPuzzle.dots.length, this.level);
+          this.activeTwist = twist;
+
+          const labelPositions = computeDotLabels(
+            rawPuzzle.dots,
+            rawPuzzle.closeLoop,
+            !!rawPuzzle.preferOutward,
+            twist.labels
+          );
 
           this.dots = rawPuzzle.dots.map((pt, idx) => ({
             index: idx,
             number: idx + 1,
+            label: twist.labels[idx],
             x: pt[0],
             y: pt[1],
-            lx: labels[idx].lx,
-            ly: labels[idx].ly,
+            lx: labelPositions[idx].lx,
+            ly: labelPositions[idx].ly,
             connected: false
           }));
 
@@ -1984,6 +2970,7 @@
 
           this.phase = 'connecting';
           this.nextIndex = 0;
+          this.nextLabel = this.dots.length > 0 ? this.dots[0].label : '';
           this.errors = 0;
           this.hintsUsed = 0;
           this.score = 0;
@@ -1997,15 +2984,21 @@
           this.selectedColor = PALETTE[0].hex;
           this.selectedColorName = PALETTE[0].name;
 
-          dom.puzzleTitleLabel.textContent = rawPuzzle.icon + ' ' + rawPuzzle.title;
+          dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + this.level + ' מתוך ' + MAX_LEVEL;
+          dom.puzzleTitleLabel.textContent = twist.hideGuides
+            ? '🎁 ציור הפתעה (רמה ' + this.level + ')'
+            : (rawPuzzle.icon + ' ' + rawPuzzle.title);
+          dom.modeBadgePlay.textContent = 'אתגר: ' + twist.label;
           dom.phaseBadge.textContent = 'שלב 1: חיבור נקודות';
           dom.phaseBadge.classList.remove('coloring');
           dom.coloringToolbar.classList.remove('active');
           dom.btnHint.style.display = '';
           dom.btnHint.disabled = false;
+          dom.btnNewPuzzle.style.display = '';
           dom.dotsSvg.classList.remove('is-coloring');
+          dom.dotsSvg.classList.toggle('is-mystery', !!twist.hideGuides);
 
-          this.buildSvgBoard(rawPuzzle);
+          this.buildSvgBoard(rawPuzzle, twist);
           renderColorPalette();
           dom.selectedColorLabel.textContent = 'צבע נבחר: ' + this.selectedColorName;
           this.updateHud();
@@ -2014,7 +3007,16 @@
         start() {
           this.startAt = performance.now();
           this.lastStepAt = this.startAt;
-          setStatus('התחילו מנקודה 1 וחברו אל נקודה 2 (בלחיצה או בגרירה)!', 'info');
+          const firstLbl = this.dots[0] ? this.dots[0].label : '1';
+          const secondLbl = this.dots[1] ? this.dots[1].label : '2';
+          setStatus(this.activeTwist.ruleText + ' — התחילו מ-"' + firstLbl + '" אל "' + secondLbl + '"!', 'info');
+        },
+
+        switchPuzzle() {
+          if (this.isPaused) return;
+          const currentId = this.puzzle ? this.puzzle.id : null;
+          this.init(this.level, { avoidPuzzleId: currentId });
+          this.start();
         },
 
         pause() {
@@ -2036,12 +3038,11 @@
           }
         },
 
-        buildSvgBoard(rawPuzzle) {
+        buildSvgBoard(rawPuzzle, twist) {
           const svg = dom.dotsSvg;
           svg.innerHTML = '';
-          svg.setAttribute('aria-label', 'לוח נקודה לנקודה — ' + rawPuzzle.title);
+          svg.setAttribute('aria-label', 'לוח נקודה לנקודה — ' + (twist.hideGuides ? 'ציור הפתעה' : rawPuzzle.title));
 
-          // Defs for crisp directional arrow marker
           const defs = createSvgEl('defs');
           const marker = createSvgEl('marker', {
             id: 'startArrowHead',
@@ -2056,12 +3057,12 @@
           defs.appendChild(marker);
           svg.appendChild(defs);
 
-          // 1. Pre-drawn interior guides (visible during connecting phase)
+          // 1. Pre-drawn interior guides
           const guidesLayer = createSvgEl('g', { class: 'puzzle-guides' });
           guidesLayer.innerHTML = rawPuzzle.guideSvg;
           svg.appendChild(guidesLayer);
 
-          // 2. Colorable SVG regions (hidden during connecting, interactive in coloring phase)
+          // 2. Colorable SVG regions
           const regionsLayer = createSvgEl('g', { class: 'coloring-regions', id: 'coloringRegions' });
           const regionEls = {};
           rawPuzzle.regions.forEach((reg) => {
@@ -2093,7 +3094,7 @@
           const linesLayer = createSvgEl('g', { class: 'connected-lines', id: 'connectedLines' });
           svg.appendChild(linesLayer);
 
-          // 4. Overlay crisp facial & ink details (always above colors!)
+          // 4. Overlay crisp facial & ink details
           const overlayLayer = createSvgEl('g', { class: 'puzzle-overlay-art' });
           overlayLayer.innerHTML = rawPuzzle.overlaySvg;
           svg.appendChild(overlayLayer);
@@ -2112,10 +3113,10 @@
           });
           svg.appendChild(dragPreview);
 
-          // 6. Gentle directional arrow hint from dot 1 to dot 2
+          // 6. Gentle directional arrow hint from dot 0 to dot 1 (hidden in expert mode)
           const arrowHint = createSvgEl('g', {
             id: 'startArrowHint',
-            class: 'start-arrow-hint',
+            class: 'start-arrow-hint' + (twist.hideStartArrow ? ' hidden' : ''),
             'aria-hidden': 'true'
           });
           if (this.dots.length >= 2) {
@@ -2126,8 +3127,8 @@
             const dist = Math.hypot(dx, dy) || 1;
             const ux = dx / dist;
             const uy = dy / dist;
-            const padStart = 14;
-            const padEnd = 12;
+            const padStart = Math.min(14, dist * 0.28);
+            const padEnd = Math.min(12, dist * 0.25);
             const ax1 = Math.round(d1.x + ux * padStart);
             const ay1 = Math.round(d1.y + uy * padStart);
             const ax2 = Math.round(d2.x - ux * padEnd);
@@ -2144,17 +3145,19 @@
           }
           svg.appendChild(arrowHint);
 
-          // 7. Interactive numbered dots layer
+          // 7. Interactive numbered/labeled dots layer
           const dotsLayer = createSvgEl('g', { class: 'dots-layer', id: 'dotsLayer' });
           const dotGroups = [];
+          const isDense = this.dots.length >= 46;
           this.dots.forEach((dot) => {
             const g = createSvgEl('g', {
-              class: 'dot-group' + (dot.index === 0 ? ' is-start' : ''),
+              class: 'dot-group' + (dot.index === 0 && !twist.hideStartArrow ? ' is-start' : ''),
               'data-dot-index': dot.index,
               'data-dot-number': dot.number,
+              'data-dot-label': dot.label,
               role: 'button',
               tabindex: '0',
-              'aria-label': 'נקודה ' + dot.number
+              'aria-label': 'נקודה ' + dot.label
             });
 
             const hit = createSvgEl('circle', {
@@ -2173,16 +3176,17 @@
               class: 'dot-core',
               cx: dot.x,
               cy: dot.y,
-              r: dot.index === 0 ? 7.5 : 6
+              r: dot.index === 0 && !twist.hideStartArrow ? 7 : (isDense ? 5 : 6)
             });
+            const isHebrewLbl = /[\u0590-\u05FF]/.test(dot.label);
             const label = createSvgEl('text', {
-              class: 'dot-label',
+              class: 'dot-label' + (isDense || dot.label.length >= 3 ? ' is-dense' : '') + (isHebrewLbl ? ' is-hebrew' : ''),
               x: dot.lx,
               y: dot.ly,
               'text-anchor': 'middle',
               'dominant-baseline': 'central'
             });
-            label.textContent = String(dot.number);
+            label.textContent = dot.label;
 
             g.appendChild(hit);
             g.appendChild(halo);
@@ -2196,7 +3200,6 @@
 
             g.addEventListener('pointerdown', (evt) => {
               if (this.phase !== 'connecting' || this.isPaused) return;
-              // Allow smooth drag-to-connect starting from dot 1 (if not started) or from last connected dot
               if (dot.index === 0 && this.nextIndex === 0) {
                 this.handleDotAttempt(0);
                 this.startDrag(evt, 0);
@@ -2227,7 +3230,6 @@
             regionEls
           };
 
-          // Ensure dot 1 is on top z-order initially
           this.raiseNextDot();
         },
 
@@ -2265,9 +3267,7 @@
             if (evt.pointerId != null && dom.dotsSvg.setPointerCapture) {
               dom.dotsSvg.setPointerCapture(evt.pointerId);
             }
-          } catch (e) {
-            // Ignore pointer capture errors on synthetic events
-          }
+          } catch (e) {}
         },
 
         onSvgPointerMove(evt) {
@@ -2306,8 +3306,6 @@
         handleDotAttempt(idx) {
           if (this.phase !== 'connecting' || this.isPaused) return;
           if (idx < 0 || idx >= this.dots.length) return;
-
-          // Ignore taps on already-connected dots so seniors aren't penalized for double taps
           if (this.dots[idx].connected) return;
 
           if (idx === this.nextIndex) {
@@ -2318,7 +3316,6 @@
             this.dots[idx].connected = true;
             this.score += 15;
 
-            // Clear any hint or wrong indicator
             if (this.hintedIndex >= 0 && this.svgRefs.dotGroups[this.hintedIndex]) {
               this.svgRefs.dotGroups[this.hintedIndex].classList.remove('is-hinted');
               this.hintedIndex = -1;
@@ -2334,7 +3331,6 @@
               g.classList.add('is-connected');
             }
 
-            // Draw segment from previous dot to current dot
             if (idx > 0) {
               const prev = this.dots[idx - 1];
               const cur = this.dots[idx];
@@ -2350,14 +3346,13 @@
             }
 
             this.nextIndex += 1;
+            this.nextLabel = this.nextIndex < this.dots.length ? this.dots[this.nextIndex].label : '';
 
-            // Hide directional arrow once dot 2 is connected
             if (this.nextIndex >= 2 && this.svgRefs.arrowHint) {
               this.svgRefs.arrowHint.classList.add('hidden');
             }
 
             if (this.nextIndex >= this.dots.length) {
-              // Draw closing segment back to dot 1 if loop puzzle
               if (this.puzzle.closeLoop && this.dots.length > 2) {
                 const last = this.dots[this.dots.length - 1];
                 const first = this.dots[0];
@@ -2375,8 +3370,7 @@
             } else {
               this.raiseNextDot();
               this.updateHud();
-              const nextNum = this.dots[this.nextIndex].number;
-              setStatus('מצוין! המשיכו אל נקודה ' + nextNum + '.', 'ok');
+              setStatus('מצוין! המשיכו אל "' + this.nextLabel + '".', 'ok');
             }
           } else {
             this.errors += 1;
@@ -2392,9 +3386,9 @@
               if (this.wrongIndex === idx) this.wrongIndex = -1;
             }, 900);
 
-            const expectedNum = this.dots[this.nextIndex].number;
+            const expectedLbl = this.dots[this.nextIndex].label;
             this.updateHud();
-            setStatus('כמעט! מחברים לפי הסדר — הנקודה הבאה היא ' + expectedNum + '.', 'warn');
+            setStatus('כמעט! מחברים לפי הסדר — הנקודה הבאה היא "' + expectedLbl + '".', 'warn');
           }
         },
 
@@ -2410,15 +3404,18 @@
             targetG.classList.add('is-hinted');
             this.raiseNextDot();
           }
-          const nextNum = this.dots[this.nextIndex].number;
-          setStatus('💡 רמז: נקודה ' + nextNum + ' מהבהבת כעת בצהוב-זהב על הלוח.', 'info');
+          const nextLbl = this.dots[this.nextIndex].label;
+          setStatus('💡 רמז: הנקודה "' + nextLbl + '" מהבהבת כעת בצהוב-זהב על הלוח.', 'info');
           this.updateHud();
         },
 
         enterColoringPhase() {
           this.endDrag();
           this.phase = 'coloring';
+          this.nextLabel = '';
           dom.dotsSvg.classList.add('is-coloring');
+          dom.dotsSvg.setAttribute('aria-label', 'צביעת הציור — ' + this.puzzle.title);
+          dom.puzzleTitleLabel.textContent = this.puzzle.icon + ' ' + this.puzzle.title;
           dom.phaseBadge.textContent = 'שלב 2: צביעה חופשית';
           dom.phaseBadge.classList.add('coloring');
           dom.coloringToolbar.classList.add('active');
@@ -2459,7 +3456,7 @@
 
         autoColor() {
           if (this.phase !== 'coloring' || this.isPaused) return;
-          const rawPuzzle = PUZZLES[this.level];
+          const rawPuzzle = this.rawPuzzle;
           let newlyColored = 0;
           rawPuzzle.regions.forEach((reg) => {
             const el = this.svgRefs.regionEls[reg.id];
@@ -2482,7 +3479,7 @@
 
         clearColors() {
           if (this.phase !== 'coloring' || this.isPaused) return;
-          const rawPuzzle = PUZZLES[this.level];
+          const rawPuzzle = this.rawPuzzle;
           rawPuzzle.regions.forEach((reg) => {
             const el = this.svgRefs.regionEls[reg.id];
             if (!el) return;
@@ -2510,12 +3507,12 @@
               'נצבעו: ' + this.coloredCount + ' / ' + this.puzzle.regionCount
             ]);
           } else {
-            const nextLabel = this.nextIndex < this.dots.length ? String(this.dots[this.nextIndex].number) : 'סיום';
+            const nextStr = this.nextIndex < this.dots.length ? this.dots[this.nextIndex].label : 'סיום';
             setHud([
               'רמה: ' + this.level,
-              'נקודה הבאה: ' + nextLabel,
-              'התקדמות: ' + this.nextIndex + ' / ' + this.dots.length,
-              'שגיאות: ' + this.errors
+              { text: 'אתגר: ' + this.activeTwist.label, cls: 'twist-chip' },
+              'הבא: ' + nextStr,
+              'התקדמות: ' + this.nextIndex + ' / ' + this.dots.length
             ]);
           }
         },
@@ -2534,7 +3531,8 @@
             ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
             : 0;
           const colorBonus = Math.min(40, this.coloredCount * 5);
-          const computedScore = Math.max(0, connected * 15 - this.errors * 5 + colorBonus);
+          const challengeBonus = this.activeTwist && this.activeTwist.id !== 'classic' ? 20 : 0;
+          const computedScore = Math.max(0, connected * 15 - this.errors * 5 + colorBonus + challengeBonus);
           this.score = computedScore;
           return {
             accuracy,
@@ -2552,6 +3550,9 @@
       dom.dotsSvg.addEventListener('pointerleave', () => game.endDrag());
 
       dom.levelSelect.addEventListener('change', updateLevelUI);
+      dom.difficultySelect.addEventListener('change', () => {
+        game.setDifficultyMode(dom.difficultySelect.value);
+      });
 
       dom.btnStartSession.addEventListener('click', () => {
         const lvl = clampLevel(dom.levelSelect.value);
@@ -2562,6 +3563,7 @@
         game.start();
       });
 
+      dom.btnNewPuzzle.addEventListener('click', () => game.switchPuzzle());
       dom.btnHint.addEventListener('click', () => game.showHint());
       dom.btnAutoColor.addEventListener('click', () => game.autoColor());
       dom.btnClearColors.addEventListener('click', () => game.clearColors());

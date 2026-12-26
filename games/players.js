@@ -211,7 +211,7 @@
   function sanitizeRecord(rec, fallbackGameId) {
     if (!rec || typeof rec !== 'object') return null;
     const score = Math.max(0, Math.round(Number(rec.score) || 0));
-    const level = Math.max(1, Math.min(10, Math.round(Number(rec.level) || 1)));
+    const level = Math.max(1, Math.min(30, Math.round(Number(rec.level) || 1)));
     const accuracy = Math.max(0, Math.min(100, Math.round(Number(rec.accuracy) || 0)));
     const avgReactionMs = Math.max(0, Math.round(Number(rec.avgReactionMs) || 0));
     const date = typeof rec.date === 'string' && rec.date ? rec.date : new Date().toISOString();

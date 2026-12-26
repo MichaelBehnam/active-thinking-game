@@ -226,7 +226,7 @@ test.describe('UFOV Focus (מבט רחב) — games/ufov-focus.html', () => {
     const ufovCard = page.locator('.game-card', { hasText: 'מבט רחב' });
     await expect(ufovCard).toBeVisible();
     await expect(ufovCard).toContainText('#54');
-    await expect(ufovCard.locator('.new-tag')).toContainText('חדש');
+    await expect(ufovCard.locator('.new-tag')).toHaveCount(0);
 
     await ufovCard.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/ufov-focus\.html$/);
