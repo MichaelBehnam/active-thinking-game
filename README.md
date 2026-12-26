@@ -248,3 +248,5 @@ active-thinking-game/
 <div align="center" dir="rtl">
   <sub>נבנה באהבה לחשיבה צלולה, רגועה ומהנה בכל יום.</sub>
 </div>
+
+<!-- ruleset test -->
