@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>נקודה לנקודה — אימון חשיבה אקטיבית</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --surface: #fffdf9;
+      --surface-soft: #f3ede1;
+      --ink: #1f1a14;
+      --ink-muted: #4a4035;
+      --border: #d5cbb8;
+      --border-strong: #7c6f5e;
+      --primary: #1b4965;
+      --primary-hover: #123449;
+      --primary-soft: #e3eff6;
+      --success: #1b6b52;
+      --success-hover: #134f3c;
+      --success-soft: #e0f2eb;
+      --warn: #9a4d06;
+      --warn-soft: #fef0d6;
+      --focus: #d97706;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Rubik', 'Segoe UI', 'Arial', 'Tahoma', sans-serif;
+      font-size: 21px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 21px;
+    }
+
+    button { cursor: pointer; }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1e3a8a;
+      border: 2px solid #93c5fd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #115e59;
+      border: 2px solid #5eead4;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .btn {
+      min-height: 56px;
+      min-width: 56px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #64748b; }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-warn { background: var(--warn-soft); color: #78350f; border-color: #d97706; }
+    .btn-warn:hover:not(:disabled) { background: #fde68a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+
+    .instructions-intro { font-size: 22px; margin: 0 0 14px; }
+    .rules-list { margin: 0 0 20px; padding-right: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+    .example-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .example-title { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+
+    .demo-steps-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .demo-step-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92em;
+      font-weight: 700;
+    }
+
+    .demo-step-icon {
+      font-size: 1.55em;
+      flex: 0 0 auto;
+    }
+
+    .setup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .level-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .level-select {
+      min-height: 56px;
+      padding: 8px 14px;
+      font-size: 21px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #64748b;
+      background: #ffffff;
+      color: var(--ink);
+      max-width: 100%;
+    }
+
+    .level-summary-note { margin: 12px 0 0; font-size: 19px; color: var(--ink-muted); }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 20px;
+      font-weight: 700;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .status-banner {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      overflow-wrap: break-word;
+    }
+
+    .status-banner.ok { background: var(--success-soft); border-color: var(--success); color: #115e59; }
+    .status-banner.warn { background: var(--warn-soft); border-color: #d97706; color: #78350f; }
+    .status-banner.info { background: var(--primary-soft); border-color: var(--primary); color: #123449; }
+
+    .stage-wrap {
+      position: relative;
+      min-height: 360px;
+    }
+
+    /* Connect-the-Dots Workspace */
+    .dots-workspace {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 720px;
+      background: #fffdf8;
+      border: 3px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(45, 36, 24, 0.08);
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-title-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px 10px;
+      border-bottom: 2px dashed var(--border);
+      margin-bottom: 8px;
+    }
+
+    .canvas-puzzle-title {
+      font-weight: 800;
+      font-size: 1.05em;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1.5px solid #9ec0d6;
+      color: var(--primary);
+      font-size: 0.84em;
+      font-weight: 800;
+    }
+
+    .canvas-phase-pill.coloring {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .dots-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 640 / 500;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      background: #fffdf8;
+      border-radius: 12px;
+    }
+
+    .dots-svg.is-coloring {
+      touch-action: manipulation;
+    }
+
+    /* SVG Elements */
+    .puzzle-guides path,
+    .puzzle-guides circle,
+    .puzzle-guides ellipse,
+    .puzzle-guides line,
+    .puzzle-guides polyline,
+    .puzzle-guides polygon {
+      vector-effect: non-scaling-stroke;
+    }
+
+    .connected-line {
+      fill: none;
+      stroke: #1b4965;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease;
+    }
+
+    .dots-svg.is-coloring .connected-line {
+      stroke: #1f1a14;
+      stroke-width: 3.5;
+    }
+
+    .drag-preview-line {
+      stroke: #d97706;
+      stroke-width: 3.5;
+      stroke-dasharray: 8 6;
+      stroke-linecap: round;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .drag-preview-line.active {
+      opacity: 0.92;
+    }
+
+    .start-arrow-hint {
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .start-arrow-hint.hidden {
+      opacity: 0;
+      display: none;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.16); opacity: 0.5; }
+    }
+
+    @keyframes arrowBounce {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.45; }
+    }
+
+    .start-arrow-hint path,
+    .start-arrow-hint polygon {
+      animation: arrowBounce 1.8s ease-in-out infinite;
+    }
+
+    .dots-layer {
+      transition: opacity 0.3s ease;
+    }
+
+    .dots-svg.is-coloring .dots-layer,
+    .dots-svg.is-coloring .puzzle-guides {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dot-group {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .dot-group:focus-visible .dot-halo {
+      stroke: #d97706;
+      stroke-width: 3.5;
+      fill: rgba(217, 119, 6, 0.22);
+      opacity: 1;
+    }
+
+    .dot-hit {
+      fill: transparent;
+    }
+
+    .dot-halo {
+      fill: rgba(27, 73, 101, 0.14);
+      stroke: transparent;
+      stroke-width: 2.5;
+      opacity: 0;
+      transition: opacity 0.18s ease, fill 0.18s ease, stroke 0.18s ease;
+    }
+
+    .dot-group:hover .dot-halo {
+      opacity: 1;
+    }
+
+    .dot-core {
+      fill: #1f1a14;
+      stroke: #fffdf8;
+      stroke-width: 2;
+      transition: fill 0.18s ease, r 0.18s ease;
+    }
+
+    .dot-group.is-start .dot-core {
+      fill: #1b6b52;
+    }
+
+    .dot-group.is-start .dot-halo {
+      fill: rgba(27, 107, 82, 0.18);
+      stroke: #1b6b52;
+      opacity: 1;
+    }
+
+    .dot-group.is-connected .dot-core {
+      fill: #1b6b52;
+      stroke: #fffdf8;
+      stroke-width: 1.5;
+    }
+
+    .dot-group.is-connected {
+      cursor: default;
+    }
+
+    .dot-group.is-connected .dot-label {
+      fill: #4a7866;
+      opacity: 0.65;
+    }
+
+    .dot-group.is-hinted .dot-halo {
+      fill: rgba(217, 119, 6, 0.28);
+      stroke: #d97706;
+      stroke-width: 3.5;
+      opacity: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gentlePulse 1.15s ease-in-out infinite;
+    }
+
+    .dot-group.is-hinted .dot-core {
+      fill: #d97706;
+    }
+
+    .dot-group.is-hinted .dot-label {
+      fill: #9a4d06;
+      font-size: 18px;
+    }
+
+    .dot-group.is-wrong .dot-halo {
+      fill: rgba(217, 119, 6, 0.28);
+      stroke: #c2591a;
+      stroke-width: 3;
+      stroke-dasharray: 4 3;
+      opacity: 1;
+    }
+
+    .dot-label {
+      font-family: 'Rubik', 'Segoe UI', 'Arial', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      fill: #1f1a14;
+      paint-order: stroke;
+      stroke: #fffdf8;
+      stroke-width: 4.5px;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      pointer-events: all;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Coloring Regions Layer */
+    .coloring-regions {
+      display: none;
+      pointer-events: none;
+    }
+
+    .dots-svg.is-coloring .coloring-regions {
+      display: inline;
+      pointer-events: all;
+    }
+
+    .color-region {
+      cursor: pointer;
+      stroke: #1f1a14;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: filter 0.15s ease;
+    }
+
+    .puzzle-overlay-art {
+      pointer-events: none;
+    }
+
+    .puzzle-reveal-only {
+      display: none;
+      pointer-events: none;
+    }
+
+    .dots-svg.is-coloring .puzzle-reveal-only {
+      display: inline;
+    }
+
+    /* Coloring Toolbar */
+    .coloring-toolbar {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface-soft);
+      border: 2.5px solid var(--success);
+      border-radius: 18px;
+      padding: 18px 20px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .coloring-toolbar.active {
+      display: flex;
+    }
+
+    .coloring-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .coloring-title {
+      margin: 0;
+      font-size: 1.08em;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .coloring-counter {
+      font-size: 0.9em;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .color-swatch {
+      width: 52px;
+      height: 52px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 3px solid rgba(31, 26, 20, 0.35);
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 0 rgba(31, 26, 20, 0.16);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .color-swatch:hover {
+      transform: translateY(-2px);
+    }
+
+    .color-swatch.selected {
+      border-color: #1f1a14;
+      border-width: 4px;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--primary);
+    }
+
+    .color-swatch-check {
+      display: none;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      line-height: 1;
+    }
+
+    .color-swatch.selected .color-swatch-check {
+      display: inline;
+    }
+
+    .selected-color-label {
+      text-align: center;
+      font-size: 0.92em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .coloring-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .coloring-utility-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Overlays */
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.97);
+      border: 3px solid var(--border-strong);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 20;
+    }
+
+    .board-overlay.active { display: flex; }
+    .overlay-title { margin: 0; font-size: 30px; font-weight: 800; }
+    .overlay-text { margin: 0; font-size: 21px; max-width: 540px; line-height: 1.55; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    /* Results Screen */
+    .results-artwork-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 18px;
+      padding: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .results-artwork-caption {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.96em;
+    }
+
+    .results-artwork-preview {
+      width: 100%;
+      max-width: 320px;
+      background: #fffdf8;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .results-artwork-preview svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin: 18px 0 20px;
+    }
+
+    .result-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .result-box-label { font-size: 18px; color: var(--ink-muted); margin-bottom: 6px; }
+    .result-box-value { font-size: 30px; font-weight: 800; color: var(--ink); }
+
+    .adaptation-banner {
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .adaptation-banner.up { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .adaptation-banner.down { background: var(--warn-soft); border-color: #d97706; color: var(--warn); }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .history-wrap { margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--border); }
+    .history-title { margin: 0 0 10px; font-size: 21px; font-weight: 800; }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 18px;
+      background: var(--surface);
+    }
+    .history-table th, .history-table td {
+      border: 1.5px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .history-table th { background: var(--surface-soft); font-weight: 800; }
+
+    /* High Contrast overrides */
+    html[data-contrast="high"] .canvas-frame,
+    html[data-contrast="high"] .coloring-toolbar,
+    html[data-contrast="high"] .demo-step-card,
+    html[data-contrast="high"] .results-artwork-wrap {
+      border-width: 3px !important;
+      border-color: #000000 !important;
+    }
+
+    html[data-contrast="high"] .dot-label {
+      fill: #000000;
+      stroke: #ffffff;
+      stroke-width: 5.5px;
+    }
+
+    html[data-contrast="high"] .connected-line {
+      stroke: #000000;
+      stroke-width: 4.5;
+    }
+
+    html[data-contrast="high"] .color-swatch {
+      border-color: #000000;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-frame { padding: 6px; border-radius: 14px; }
+      .coloring-toolbar { padding: 14px 12px; }
+      .coloring-actions { flex-direction: column; align-items: stretch; }
+      .coloring-utility-btns { justify-content: center; }
+      .coloring-actions .btn { width: 100%; }
+      .color-swatch { width: 48px; height: 48px; }
+      .results-actions .btn { width: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="senior-theme.css" />
+  <style>
+    /* Ensure all primary play buttons remain >= 48px tall even on compact mobile viewports */
+    body.at-playing #screen-play .hud-bar .btn,
+    body.at-playing #screen-play .coloring-actions .btn {
+      min-height: 48px !important;
+    }
+    .color-region:hover {
+      filter: brightness(0.95);
+    }
+    .color-region:focus-visible {
+      outline: none;
+      stroke: #d97706;
+      stroke-width: 5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-bar">
+      <div class="brand-group">
+        <h1 class="game-title">🖍️ נקודה לנקודה</h1>
+        <span class="skill-badge">קשב ומהירות</span>
+        <span class="mode-badge">מצב נינוח — ללא הגבלת זמן</span>
+      </div>
+      <div class="header-actions">
+        <div id="headerLevelInfo" class="stat-chip">רמה נוכחית: 1</div>
+        <a href="../index.html" class="btn btn-secondary"><span aria-hidden="true">🏠</span> חזרה לדף הבית</a>
+      </div>
+    </header>
+
+    <!-- INSTRUCTIONS SCREEN -->
+    <main id="screen-instructions" class="card-panel screen active" aria-labelledby="instructionsHeading">
+      <h2 id="instructionsHeading">איך משחקים ב"נקודה לנקודה"?</h2>
+      <p class="instructions-intro">
+        משחק רגוע ומהנה שמשלב ריכוז ויצירה: מחברים את הנקודות לפי סדר המספרים כדי לחשוף ציור מפתיע, ולאחר מכן צובעים אותו בצבעים נעימים!
+      </p>
+
+      <ol class="rules-list">
+        <li><span><strong>מתחילים מנקודה 1:</strong> לחצו על נקודה 1 ואז המשיכו אל 2, 3, 4... לפי הסדר העולה. חץ עדין יראה לכם את הכיוון מ-1 אל 2.</span></li>
+        <li><span><strong>לחיצה או גרירה:</strong> אפשר ללחוץ על כל נקודה בתורה, או ללחוץ ולגרור קו ישירות מהנקודה האחרונה אל הנקודה הבאה.</span></li>
+        <li><span><strong>צריכים עזרה?</strong> כפתור <em>"💡 רמז"</em> ידגיש בעדינות את הנקודה הבאה. לחיצה בטעות על מספר אחר לא עוצרת את המשחק.</span></li>
+        <li><span><strong>צובעים בהנאה:</strong> כשהציור נחשף במלואו, בוחרים צבע מפלטת הצבעים ולוחצים על האזורים בציור כדי לצבוע אותם (או משתמשים במילוי אוטומטי).</span></li>
+      </ol>
+
+      <div class="example-box">
+        <h3 class="example-title">שני שלבים נעימים בכל ציור</h3>
+        <div class="demo-steps-row">
+          <div class="demo-step-card">
+            <span class="demo-step-icon" aria-hidden="true">🔢</span>
+            <span><strong>שלב 1 — חיבור נקודות:</strong> מחברים 1 ← 2 ← 3... עד שהציור נסגר ונחשף.</span>
+          </div>
+          <div class="demo-step-card">
+            <span class="demo-step-icon" aria-hidden="true">🎨</span>
+            <span><strong>שלב 2 — צביעה חופשית:</strong> בוחרים צבעים וצובעים את האריה, הסירה או הטירה!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-controls">
+        <div class="level-selector-wrap">
+          <label for="levelSelect" style="font-weight:700;">באיזו רמה תרצו להתחיל?</label>
+          <select id="levelSelect" class="level-select"></select>
+        </div>
+        <button id="btnStartSession" class="btn btn-primary" type="button">▶ התחל לשחק</button>
+      </div>
+      <p id="levelDescription" class="level-summary-note"></p>
+
+      <div id="instructionsHistoryWrap" class="history-wrap" style="display:none;">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="instructionsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- PLAY SCREEN -->
+    <section id="screen-play" class="card-panel screen" aria-label="מסך המשחק">
+      <div class="hud-bar">
+        <div class="hud-stats" id="hudStats"></div>
+        <div class="hud-actions">
+          <button id="btnHint" class="btn btn-secondary" type="button">💡 רמז</button>
+          <button id="btnPause" class="btn btn-warn" type="button">⏸ הפסקה</button>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+        התחילו מנקודה 1 וחברו לפי הסדר!
+      </div>
+
+      <div class="stage-wrap">
+        <div id="gameStage" class="dots-workspace">
+          <div class="canvas-frame">
+            <div class="canvas-title-bar">
+              <span id="puzzleTitleLabel" class="canvas-puzzle-title">🦁 האריה המחייך</span>
+              <span id="phaseBadge" class="canvas-phase-pill">שלב 1: חיבור נקודות</span>
+            </div>
+            <svg
+              id="dotsSvg"
+              class="dots-svg"
+              viewBox="0 0 640 500"
+              role="img"
+              aria-label="לוח נקודה לנקודה"
+            ></svg>
+          </div>
+
+          <!-- Coloring Stage Toolbar -->
+          <div id="coloringToolbar" class="coloring-toolbar" aria-label="כלי צביעה">
+            <div class="coloring-header">
+              <h3 class="coloring-title">🎨 צבעו את הציור!</h3>
+              <span id="coloringCounter" class="coloring-counter">נצבעו: 0 אזורים</span>
+            </div>
+            <div id="colorPalette" class="color-palette" role="radiogroup" aria-label="פלטת צבעים"></div>
+            <div id="selectedColorLabel" class="selected-color-label">צבע נבחר: צהוב שמש</div>
+            <div class="coloring-actions">
+              <div class="coloring-utility-btns">
+                <button id="btnAutoColor" type="button" class="btn btn-secondary">✨ מילוי צבע אוטומטי</button>
+                <button id="btnClearColors" type="button" class="btn btn-secondary">🧹 ניקוי צבעים</button>
+              </div>
+              <button id="btnFinishColoring" type="button" class="btn btn-success">✓ סיום וצפייה בתוצאות</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="board-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle" class="overlay-title">⏸ המשחק מושהה</h2>
+          <p class="overlay-text">אפשר לקחת הפסקה קצרה ולהמשיך מאותה נקודה בדיוק בכל רגע.</p>
+          <div class="overlay-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">▶ המשך משחק</button>
+            <button id="btnQuitToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="screen-results" class="card-panel screen" aria-labelledby="resultsHeading">
+      <h2 id="resultsHeading" style="margin-top:0;font-size:28px;">🎉 סיכום המשחק — נקודה לנקודה</h2>
+      <p id="resultsPraise" style="font-size:22px;margin-top:0;"></p>
+
+      <div id="resultsArtworkWrap" class="results-artwork-wrap">
+        <div id="resultsArtworkCaption" class="results-artwork-caption">הציור שלכם</div>
+        <div id="resultsArtworkPreview" class="results-artwork-preview"></div>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-box"><div class="result-box-label">ציון כולל</div><div class="result-box-value" id="resScore">0</div></div>
+        <div class="result-box"><div class="result-box-label">דיוק</div><div class="result-box-value" id="resAccuracy">0%</div></div>
+        <div class="result-box"><div class="result-box-label">זמן ממוצע לנקודה</div><div class="result-box-value" id="resReaction">0 שנ׳</div></div>
+        <div class="result-box"><div class="result-box-label">רמה ששוחקה</div><div class="result-box-value" id="resLevel">1</div></div>
+      </div>
+
+      <div id="resultsExtra" style="margin-bottom:16px;font-size:20px;font-weight:700;color:var(--ink-muted);"></div>
+      <div id="adaptationBanner" class="adaptation-banner"></div>
+
+      <div class="results-actions">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">▶ שחק שוב</button>
+        <button id="btnBackToInstructions" class="btn btn-secondary" type="button">חזרה להסבר</button>
+        <a href="../index.html" class="btn btn-secondary"><span aria-hidden="true">🏠</span> חזרה לדף הבית</a>
+      </div>
+
+      <div id="resultsHistoryWrap" class="history-wrap">
+        <h3 class="history-title">היסטוריית המשחקים האחרונים</h3>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>שעה</th><th>רמה</th><th>דיוק</th><th>זמן ממוצע</th><th>ציון</th></tr>
+            </thead>
+            <tbody id="resultsHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="players.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const GAME_ID = 'connect-the-dots';
+      const GAME_SKILLS = ['attention', 'speed'];
+
+      const PALETTE = [
+        { hex: '#F6C945', name: 'צהוב שמש' },
+        { hex: '#EB8A3E', name: 'כתום אריה' },
+        { hex: '#DF5353', name: 'אדום תות' },
+        { hex: '#EC8AB1', name: 'ורוד רך' },
+        { hex: '#9A75CC', name: 'סגול לבנדר' },
+        { hex: '#5FB3E4', name: 'תכלת שמיים' },
+        { hex: '#2E6FA8', name: 'כחול ים' },
+        { hex: '#5CB86E', name: 'ירוק דשא' },
+        { hex: '#A5704A', name: 'חום חמים' },
+        { hex: '#F8E7C9', name: 'שמנת בהירה' }
+      ];
+
+      function clampLevel(lvl) {
+        return Math.max(1, Math.min(10, Math.round(Number(lvl) || 1)));
+      }
+
+      function computeLevelDelta(accuracy, level) {
+        if (accuracy > 80 && level < 10) return 1;
+        if (accuracy < 60 && level > 1) return -1;
+        return 0;
+      }
+
+      function ptsToPath(pts, closeLoop) {
+        if (!pts || !pts.length) return '';
+        let d = 'M ' + pts[0][0] + ' ' + pts[0][1];
+        for (let i = 1; i < pts.length; i++) {
+          d += ' L ' + pts[i][0] + ' ' + pts[i][1];
+        }
+        if (closeLoop) d += ' Z';
+        return d;
+      }
+
+      function buildLionDots() {
+        const cx = 305, cy = 198;
+        const pts = [];
+        for (let i = 0; i < 18; i++) {
+          const angle = ((-140 + i * 20) * Math.PI) / 180;
+          const isPeak = i % 2 === 0;
+          const rx = isPeak ? 136 : 104;
+          const ry = isPeak ? 128 : 98;
+          pts.push([
+            Math.round(cx + Math.cos(angle) * rx),
+            Math.round(cy + Math.sin(angle) * ry)
+          ]);
+        }
+        return pts;
+      }
+
+      function buildBalloonDots() {
+        const pts = [];
+        const cx = 320, cy = 204, rx = 188, ry = 158;
+        for (let i = 0; i < 14; i++) {
+          const deg = -90 + (i * 146) / 13;
+          const rad = (deg * Math.PI) / 180;
+          const taper = deg > 10 ? 1 - ((deg - 10) / 160) * 0.24 : 1;
+          pts.push([
+            Math.round(cx + Math.cos(rad) * rx * taper),
+            Math.round(cy + Math.sin(rad) * ry)
+          ]);
+        }
+        pts.push(
+          [378, 360], [374, 394], [406, 404], [400, 446],
+          [360, 454], [320, 456], [280, 454], [240, 446],
+          [234, 404], [266, 394], [262, 360]
+        );
+        for (let i = 13; i >= 1; i--) {
+          const deg = -90 + (i * 146) / 13;
+          const rad = (deg * Math.PI) / 180;
+          const taper = deg > 10 ? 1 - ((deg - 10) / 160) * 0.24 : 1;
+          pts.push([
+            Math.round(cx - Math.cos(rad) * rx * taper),
+            Math.round(cy + Math.sin(rad) * ry)
+          ]);
+        }
+        return pts;
+      }
+
+      const LION_DOTS = buildLionDots();
+      const SAILBOAT_DOTS = [
+        [325, 58], [364, 108], [402, 162], [438, 218], [470, 276],
+        [496, 332], [542, 346], [516, 396], [458, 424], [392, 434],
+        [320, 436], [248, 434], [182, 422], [126, 392], [100, 344],
+        [158, 326], [192, 272], [226, 214], [260, 158], [292, 104]
+      ];
+      const HOUSE_DOTS = [
+        [320, 68], [372, 100], [418, 128], [418, 78], [466, 78],
+        [466, 156], [528, 194], [496, 232], [496, 298], [496, 360],
+        [538, 398], [496, 438], [412, 438], [320, 438], [228, 438],
+        [144, 438], [102, 398], [144, 360], [144, 298], [144, 232],
+        [112, 194], [216, 130]
+      ];
+      const BUTTERFLY_DOTS = [
+        [320, 178], [364, 126], [422, 86], [488, 86], [536, 128],
+        [542, 188], [506, 240], [516, 300], [494, 362], [442, 408],
+        [382, 406], [342, 362], [320, 398], [298, 362], [258, 406],
+        [198, 408], [146, 362], [124, 300], [134, 240], [98, 188],
+        [104, 128], [152, 86], [218, 86], [276, 126]
+      ];
+      const FISH_DOTS = [
+        [96, 250], [122, 206], [164, 168], [214, 142], [244, 96],
+        [296, 84], [346, 102], [378, 146], [426, 186], [474, 146],
+        [532, 118], [548, 174], [514, 224], [514, 276], [548, 326],
+        [532, 382], [474, 354], [426, 314], [378, 354], [336, 392],
+        [286, 412], [242, 376], [192, 356], [146, 328], [116, 292],
+        [136, 260]
+      ];
+      const OWL_DOTS = [
+        [206, 66], [244, 96], [282, 88], [320, 86], [358, 88],
+        [396, 96], [434, 66], [446, 112], [456, 154], [474, 194],
+        [492, 234], [504, 276], [506, 318], [492, 358], [464, 392],
+        [426, 412], [388, 426], [352, 442], [320, 450], [288, 442],
+        [252, 426], [214, 412], [176, 392], [148, 358], [134, 318],
+        [136, 276], [148, 234], [166, 194], [184, 154], [194, 112]
+      ];
+      const CAT_DOTS = [
+        [190, 64], [226, 98], [274, 98], [310, 64], [332, 108],
+        [348, 150], [344, 194], [328, 230], [362, 260], [386, 298],
+        [400, 342], [438, 356], [470, 326], [486, 282], [486, 236],
+        [474, 192], [514, 168], [552, 194], [560, 240], [554, 288],
+        [536, 336], [508, 378], [470, 412], [426, 434], [376, 440],
+        [324, 440], [270, 440], [214, 436], [172, 412], [154, 368],
+        [158, 318], [172, 268], [154, 196], [164, 132]
+      ];
+      const BALLOON_DOTS = buildBalloonDots();
+      const ELEPHANT_DOTS = [
+        [224, 98], [264, 92], [306, 96], [348, 102], [390, 110],
+        [432, 122], [472, 144], [506, 174], [530, 212], [562, 248],
+        [564, 294], [526, 292], [520, 336], [516, 384], [508, 434],
+        [462, 436], [442, 396], [416, 362], [392, 398], [378, 436],
+        [332, 436], [320, 394], [292, 362], [272, 398], [260, 436],
+        [214, 436], [200, 394], [194, 348], [186, 304], [146, 300],
+        [106, 290], [72, 266], [56, 226], [60, 182], [82, 144],
+        [122, 148], [118, 188], [108, 228], [144, 246], [164, 206],
+        [168, 162], [188, 120]
+      ];
+      const CASTLE_DOTS = [
+        [320, 48], [344, 86], [368, 126], [368, 164], [368, 204],
+        [406, 204], [438, 170], [462, 130], [482, 90], [504, 130],
+        [526, 168], [526, 204], [526, 246], [526, 290], [526, 336],
+        [526, 384], [526, 434], [482, 434], [440, 434], [400, 434],
+        [364, 434], [364, 386], [352, 344], [320, 326], [288, 344],
+        [276, 386], [276, 434], [240, 434], [200, 434], [158, 434],
+        [114, 434], [114, 384], [114, 336], [114, 290], [114, 246],
+        [114, 204], [114, 168], [136, 130], [158, 90], [178, 130],
+        [202, 170], [234, 204], [272, 204], [272, 164], [272, 126],
+        [296, 86]
+      ];
+
+      /* 10 Distinct Charming Puzzles (Levels 1 to 10) */
+      const PUZZLES = {
+        1: {
+          level: 1,
+          id: 'smiling-lion',
+          icon: '🦁',
+          title: 'האריה המחייך',
+          subtitle: '18 נקודות — האריה הקלאסי עם הרעמה המרשימה',
+          closeLoop: true,
+          preferOutward: true,
+          dots: LION_DOTS,
+          guideSvg: `
+            <!-- Soft meadow ground line -->
+            <path d="M 90 444 Q 305 404 550 444" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Sitting lion body, paws & swishing tail -->
+            <path d="M 248 272 C 216 322 206 384 228 420 L 382 420 C 404 384 394 322 362 272" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 246 332 L 246 416 M 276 338 L 276 416 M 334 338 L 334 416 M 364 332 L 364 416" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="261" cy="420" rx="23" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+            <ellipse cx="349" cy="420" rx="23" ry="13" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+            <path d="M 252 426 L 252 418 M 261 428 L 261 418 M 270 426 L 270 418 M 340 426 L 340 418 M 349 428 L 349 418 M 358 426 L 358 418" fill="none" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
+            <!-- Curved tail & tuft -->
+            <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#2a241e" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 508 320 C 488 302 494 268 518 258 C 538 272 540 304 514 322 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Rounded lion ears & smiling face inside mane -->
+            <circle cx="254" cy="148" r="20" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+            <circle cx="254" cy="150" r="10" fill="none" stroke="#2a241e" stroke-width="2"/>
+            <circle cx="356" cy="148" r="20" fill="#fffdf8" stroke="#2a241e" stroke-width="2.8"/>
+            <circle cx="356" cy="150" r="10" fill="none" stroke="#2a241e" stroke-width="2"/>
+            <circle cx="305" cy="198" r="68" fill="#fffdf8" stroke="#2a241e" stroke-width="3"/>
+            <path d="M 292 206 Q 305 200 318 206 Q 312 222 305 222 Q 298 222 292 206 Z" fill="#fffdf8" stroke="#2a241e" stroke-width="2.6" stroke-linejoin="round"/>
+          `,
+          overlaySvg: `
+            <!-- Inner ear lines -->
+            <circle cx="254" cy="150" r="9.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
+            <circle cx="356" cy="150" r="9.5" fill="#EC8AB1" opacity="0.45" stroke="#2a241e" stroke-width="1.8"/>
+            <!-- Friendly sparkling eyes & brows -->
+            <path d="M 268 172 Q 280 163 292 172" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 318 172 Q 330 163 342 172" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="280" cy="188" r="8.5" fill="#1f1a14"/>
+            <circle cx="277" cy="185" r="3" fill="#ffffff"/>
+            <circle cx="330" cy="188" r="8.5" fill="#1f1a14"/>
+            <circle cx="327" cy="185" r="3" fill="#ffffff"/>
+            <!-- Rosy cheeks -->
+            <ellipse cx="258" cy="212" rx="10" ry="6" fill="#EC8AB1" opacity="0.42"/>
+            <ellipse cx="352" cy="212" rx="10" ry="6" fill="#EC8AB1" opacity="0.42"/>
+            <!-- Happy lion smile & whiskers -->
+            <path d="M 305 220 L 305 232 M 280 228 Q 292 244 305 232 Q 318 244 330 228" fill="none" stroke="#2a241e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 244 206 L 266 212 M 242 220 L 266 220 M 248 232 L 268 226" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 366 206 L 344 212 M 368 220 L 344 220 M 362 232 L 342 226" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Front legs flanking tummy cleanly, paw toes & tail stem -->
+            <path d="M 246 332 L 246 410 M 276 338 L 276 410 M 334 338 L 334 410 M 364 332 L 364 410" fill="none" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 252 426 L 252 418 M 261 428 L 261 418 M 270 426 L 270 418 M 340 426 L 340 418 M 349 428 L 349 418 M 358 426 L 358 418" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 392 392 C 456 398 504 374 510 318" fill="none" stroke="#2a241e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 155 438 Q 162 424 170 438 M 456 438 Q 464 424 472 438" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+          `,
+          regions: [
+            { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 90 444 Q 305 404 550 444 L 550 468 L 90 468 Z' } },
+            { id: 'body', name: 'גוף האריה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 248 272 C 216 322 206 384 228 420 L 382 420 C 404 384 394 322 362 272 Z' } },
+            { id: 'tummy', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 305, cy: 368, rx: 25, ry: 38 } },
+            { id: 'left-paw', name: 'כף רגל שמאל', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 261, cy: 420, rx: 23, ry: 13 } },
+            { id: 'right-paw', name: 'כף רגל ימין', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 349, cy: 420, rx: 23, ry: 13 } },
+            { id: 'tail-tuft', name: 'קצה הזנב', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 508 320 C 488 302 494 268 518 258 C 538 272 540 304 514 322 Z' } },
+            { id: 'mane', name: 'הרעמה', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: ptsToPath(LION_DOTS, true) } },
+            { id: 'left-ear', name: 'אוזן שמאל', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 254, cy: 148, r: 20 } },
+            { id: 'right-ear', name: 'אוזן ימין', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 356, cy: 148, r: 20 } },
+            { id: 'face', name: 'פני האריה', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 305, cy: 198, r: 68 } },
+            { id: 'nose', name: 'האף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 292 206 Q 305 200 318 206 Q 312 222 305 222 Q 298 222 292 206 Z' } }
+          ]
+        },
+
+        2: {
+          level: 2,
+          id: 'sailboat',
+          icon: '⛵',
+          title: 'סירת מפרש',
+          subtitle: '20 נקודות — סירת מפרש שטה על הגלים',
+          closeLoop: true,
+          dots: SAILBOAT_DOTS,
+          guideSvg: `
+            <circle cx="110" cy="96" r="32" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 110 52 L 110 42 M 110 140 L 110 150 M 66 96 L 56 96 M 154 96 L 164 96 M 78 64 L 71 57 M 142 64 L 149 57 M 78 128 L 71 135 M 142 128 L 149 135" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="325" y1="58" x2="325" y2="346" stroke="#2a241e" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M 325 58 L 375 72 L 325 88 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <line x1="112" y1="346" x2="534" y2="346" stroke="#2a241e" stroke-width="2.6"/>
+            <circle cx="236" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="320" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="404" cy="382" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <path d="M 60 442 Q 110 424 160 442 T 260 442 T 360 442 T 460 442 T 580 442" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+          `,
+          overlaySvg: `
+            <path d="M 110 52 L 110 42 M 110 140 L 110 150 M 66 96 L 56 96 M 154 96 L 164 96 M 78 64 L 71 57 M 142 64 L 149 57 M 78 128 L 71 135 M 142 128 L 149 135" stroke="#2a241e" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="325" y1="58" x2="325" y2="346" stroke="#1f1a14" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 468 92 Q 480 80 492 92 Q 504 80 516 92" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M 516 122 Q 526 112 536 122 Q 546 112 556 122" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+          `,
+          regions: [
+            { id: 'sea', name: 'הים', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 48 442 Q 110 422 170 442 T 290 442 T 410 442 T 592 442 L 592 474 L 48 474 Z' } },
+            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 110, cy: 96, r: 32 } },
+            { id: 'hull', name: 'גוף הסירה', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 100 344 L 542 346 L 516 396 L 458 424 L 392 434 L 320 436 L 248 434 L 182 422 L 126 392 Z' } },
+            { id: 'hull-stripe', name: 'פס הסירה', defaultColor: '#2E6FA8', tag: 'path', attrs: { d: 'M 100 344 L 542 346 L 532 368 L 111 368 Z' } },
+            { id: 'main-sail', name: 'מפרש ראשי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 325 58 L 364 108 L 402 162 L 438 218 L 470 276 L 496 332 L 325 332 Z' } },
+            { id: 'jib-sail', name: 'מפרש קדמי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 325 58 L 292 104 L 260 158 L 226 214 L 192 272 L 158 326 L 325 326 Z' } },
+            { id: 'flag', name: 'הדגלון', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 325 58 L 378 72 L 325 88 Z' } },
+            { id: 'porthole-1', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 236, cy: 386, r: 14 } },
+            { id: 'porthole-2', name: 'חלון מרכזי', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 320, cy: 386, r: 14 } },
+            { id: 'porthole-3', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 404, cy: 386, r: 14 } }
+          ]
+        },
+
+        3: {
+          level: 3,
+          id: 'cozy-house',
+          icon: '🏡',
+          title: 'בית חמים',
+          subtitle: '22 נקודות — בית כפרי עם ארובה וגינה',
+          closeLoop: true,
+          dots: HOUSE_DOTS,
+          guideSvg: `
+            <circle cx="102" cy="92" r="28" fill="none" stroke="#2a241e" stroke-width="2.5"/>
+            <path d="M 442 66 C 446 50 468 48 474 58 C 488 52 500 66 490 76" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="144" y1="214" x2="496" y2="214" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 282 438 L 282 326 A 38 38 0 0 1 358 326 L 358 438" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <rect x="176" y="256" width="76" height="68" rx="8" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            <rect x="388" y="256" width="76" height="68" rx="8" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+          `,
+          overlaySvg: `
+            <line x1="214" y1="256" x2="214" y2="324" stroke="#2a241e" stroke-width="2.4"/>
+            <line x1="176" y1="290" x2="252" y2="290" stroke="#2a241e" stroke-width="2.4"/>
+            <line x1="426" y1="256" x2="426" y2="324" stroke="#2a241e" stroke-width="2.4"/>
+            <line x1="388" y1="290" x2="464" y2="290" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="344" cy="382" r="5" fill="#F6C945" stroke="#2a241e" stroke-width="2"/>
+            <path d="M 442 66 C 446 50 468 48 474 58 C 488 52 500 66 490 76" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+          `,
+          regions: [
+            { id: 'lawn', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 64 438 L 576 438 L 576 472 L 64 472 Z' } },
+            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 102, cy: 92, r: 28 } },
+            { id: 'chimney', name: 'הארובה', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '418,128 418,78 466,78 466,156' } },
+            { id: 'walls', name: 'קירות הבית', defaultColor: '#F8E7C9', tag: 'polygon', attrs: { points: '144,214 496,214 496,438 144,438' } },
+            { id: 'roof', name: 'הגג', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '320,68 528,194 496,214 144,214 112,194' } },
+            { id: 'door', name: 'הדלת', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 282 438 L 282 326 A 38 38 0 0 1 358 326 L 358 438 Z' } },
+            { id: 'window-left', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 176, y: 256, width: 76, height: 68, rx: 8 } },
+            { id: 'window-right', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'rect', attrs: { x: 388, y: 256, width: 76, height: 68, rx: 8 } },
+            { id: 'bush-left', name: 'שיח שמאלי', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '144,360 102,398 144,438' } },
+            { id: 'bush-right', name: 'שיח ימני', defaultColor: '#5CB86E', tag: 'polygon', attrs: { points: '496,360 538,398 496,438' } }
+          ]
+        },
+
+        4: {
+          level: 4,
+          id: 'butterfly',
+          icon: '🦋',
+          title: 'פרפר צבעוני',
+          subtitle: '24 נקודות — פרפר עם כנפיים סימטריות',
+          closeLoop: true,
+          dots: BUTTERFLY_DOTS,
+          guideSvg: `
+            <circle cx="320" cy="144" r="24" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <ellipse cx="320" cy="276" rx="22" ry="110" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <path d="M 308 122 Q 284 78 260 82 M 332 122 Q 356 78 380 82" fill="none" stroke="#2a241e" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="260" cy="82" r="6" fill="#2a241e"/>
+            <circle cx="380" cy="82" r="6" fill="#2a241e"/>
+            <circle cx="204" cy="166" r="32" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="436" cy="166" r="32" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="216" cy="326" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="424" cy="326" r="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+          `,
+          overlaySvg: `
+            <path d="M 308 122 Q 284 78 260 82 M 332 122 Q 356 78 380 82" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="260" cy="82" r="6" fill="#1f1a14"/>
+            <circle cx="380" cy="82" r="6" fill="#1f1a14"/>
+            <circle cx="311" cy="140" r="3.5" fill="#1f1a14"/>
+            <circle cx="329" cy="140" r="3.5" fill="#1f1a14"/>
+            <path d="M 311 152 Q 320 160 329 152" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M 300 226 Q 320 234 340 226 M 298 264 Q 320 272 342 264 M 300 302 Q 320 310 340 302 M 304 340 Q 320 348 336 340" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+          `,
+          regions: [
+            { id: 'wing-ur', name: 'כנף עליונה ימנית', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,178 364,126 422,86 488,86 536,128 542,188 506,240 338,246' } },
+            { id: 'wing-lr', name: 'כנף תחתונה ימנית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '338,246 506,240 516,300 494,362 442,408 382,406 342,362 332,310' } },
+            { id: 'wing-ul', name: 'כנף עליונה שמאלית', defaultColor: '#9A75CC', tag: 'polygon', attrs: { points: '320,178 276,126 218,86 152,86 104,128 98,188 134,240 302,246' } },
+            { id: 'wing-ll', name: 'כנף תחתונה שמאלית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '302,246 134,240 124,300 146,362 198,408 258,406 298,362 308,310' } },
+            { id: 'spot-ul', name: 'עיגול כנף שמאל עליון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 204, cy: 166, r: 32 } },
+            { id: 'spot-ur', name: 'עיגול כנף ימין עליון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 436, cy: 166, r: 32 } },
+            { id: 'spot-ll', name: 'עיגול כנף שמאל תחתון', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 216, cy: 326, r: 24 } },
+            { id: 'spot-lr', name: 'עיגול כנף ימין תחתון', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 424, cy: 326, r: 24 } },
+            { id: 'body', name: 'גוף הפרפר', defaultColor: '#A5704A', tag: 'ellipse', attrs: { cx: 320, cy: 280, rx: 22, ry: 112 } },
+            { id: 'head', name: 'ראש הפרפר', defaultColor: '#EB8A3E', tag: 'circle', attrs: { cx: 320, cy: 144, r: 24 } }
+          ]
+        },
+
+        5: {
+          level: 5,
+          id: 'happy-fish',
+          icon: '🐠',
+          title: 'דג שמח',
+          subtitle: '26 נקודות — דג טרופי חייכן בין בועות',
+          closeLoop: true,
+          dots: FISH_DOTS,
+          guideSvg: `
+            <circle cx="176" cy="220" r="16" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 218 164 Q 246 250 218 336" fill="none" stroke="#2a241e" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 274 148 Q 302 250 274 352 M 326 150 Q 354 250 326 350" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="88" cy="144" r="14" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <circle cx="116" cy="106" r="10" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <circle cx="80" cy="84" r="7" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <path d="M 110 462 Q 96 424 114 396 Q 130 424 118 462 Z M 482 462 Q 466 420 486 388 Q 504 420 492 462 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+          `,
+          overlaySvg: `
+            <circle cx="176" cy="220" r="16" fill="#ffffff" stroke="#1f1a14" stroke-width="2.6"/>
+            <circle cx="172" cy="218" r="8" fill="#1f1a14"/>
+            <circle cx="169" cy="215" r="3" fill="#ffffff"/>
+            <path d="M 214 176 Q 238 250 214 324" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 454 226 L 502 186 M 458 250 L 504 250 M 454 274 L 502 314" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="116" cy="106" r="10" fill="#e3eff6" stroke="#2a241e" stroke-width="2.2"/>
+            <circle cx="80" cy="84" r="7" fill="#e3eff6" stroke="#2a241e" stroke-width="2.2"/>
+          `,
+          regions: [
+            { id: 'dorsal-fin', name: 'סנפיר עליון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '214,142 244,96 296,84 346,102 378,146' } },
+            { id: 'lower-fin', name: 'סנפיר תחתון', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '378,354 336,392 286,412 242,376' } },
+            { id: 'tail-fin', name: 'הזנב', defaultColor: '#EB8A3E', tag: 'polygon', attrs: { points: '426,186 474,146 532,118 548,174 514,224 514,276 548,326 532,382 474,354 426,314' } },
+            { id: 'fish-body', name: 'גוף הדג', defaultColor: '#5FB3E4', tag: 'polygon', attrs: { points: '96,250 122,206 164,168 214,142 378,146 426,186 426,314 378,354 242,376 192,356 146,328 116,292 136,260' } },
+            { id: 'stripe-1', name: 'פס קדמי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 244 144 L 296 144 Q 320 250 292 362 L 242 374 Q 268 250 244 144 Z' } },
+            { id: 'stripe-2', name: 'פס אחורי', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 334 146 L 378 148 Q 402 250 378 354 L 336 358 Q 360 250 334 146 Z' } },
+            { id: 'bubble-1', name: 'בועת מים', defaultColor: '#5FB3E4', tag: 'circle', attrs: { cx: 88, cy: 144, r: 14 } },
+            { id: 'seaweed-left', name: 'אצה שמאלית', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 110 462 Q 92 422 114 392 Q 134 422 118 462 Z' } },
+            { id: 'seaweed-right', name: 'אצה ימנית', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 482 462 Q 464 418 486 384 Q 508 418 492 462 Z' } }
+          ]
+        },
+
+        6: {
+          level: 6,
+          id: 'wise-owl',
+          icon: '🦉',
+          title: 'ינשוף חכם',
+          subtitle: '30 נקודות — ינשוף יושב על ענף לאור ירח',
+          closeLoop: true,
+          dots: OWL_DOTS,
+          guideSvg: `
+            <path d="M 80 426 Q 320 404 560 428 L 560 444 Q 320 420 80 442 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 88 94 A 30 30 0 1 0 124 128 A 22 22 0 1 1 88 94 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="272" cy="186" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <circle cx="368" cy="186" r="36" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <polygon points="320,204 336,226 320,248 304,226" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <ellipse cx="320" cy="332" rx="86" ry="74" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+          `,
+          overlaySvg: `
+            <circle cx="272" cy="186" r="16" fill="#1f1a14"/>
+            <circle cx="266" cy="180" r="5" fill="#ffffff"/>
+            <circle cx="368" cy="186" r="16" fill="#1f1a14"/>
+            <circle cx="362" cy="180" r="5" fill="#ffffff"/>
+            <path d="M 274 306 Q 288 320 302 306 M 338 306 Q 352 320 366 306 M 290 340 Q 304 354 318 340 M 322 340 Q 336 354 350 340 M 306 372 Q 320 386 334 372" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M 278 412 L 272 426 M 288 412 L 288 428 M 298 412 L 304 426 M 342 412 L 336 426 M 352 412 L 352 428 M 362 412 L 368 426" fill="none" stroke="#1f1a14" stroke-width="3" stroke-linecap="round"/>
+          `,
+          regions: [
+            { id: 'moon', name: 'הירח', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 88 94 A 30 30 0 1 0 124 128 A 22 22 0 1 1 88 94 Z' } },
+            { id: 'branch', name: 'הענף', defaultColor: '#A5704A', tag: 'path', attrs: { d: 'M 80 426 Q 320 404 560 428 L 560 444 Q 320 420 80 442 Z' } },
+            { id: 'leaf-left', name: 'עלה שמאלי', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 118 426 Q 92 388 134 382 Q 152 406 118 426 Z' } },
+            { id: 'leaf-right', name: 'עלה ימני', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 520 426 Q 546 386 504 380 Q 486 404 520 426 Z' } },
+            { id: 'owl-body', name: 'גוף הינשוף', defaultColor: '#A5704A', tag: 'path', attrs: { d: ptsToPath(OWL_DOTS, true) } },
+            { id: 'wing-left', name: 'כנף שמאלית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 184 196 C 140 240 132 328 176 392 C 206 374 222 320 218 250 Z' } },
+            { id: 'wing-right', name: 'כנף ימנית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 456 196 C 500 240 508 328 464 392 C 434 374 418 320 422 250 Z' } },
+            { id: 'belly', name: 'הבטן', defaultColor: '#F8E7C9', tag: 'ellipse', attrs: { cx: 320, cy: 332, rx: 84, ry: 72 } },
+            { id: 'eye-left', name: 'מסגרת עין שמאל', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 272, cy: 186, r: 36 } },
+            { id: 'eye-right', name: 'מסגרת עין ימין', defaultColor: '#F8E7C9', tag: 'circle', attrs: { cx: 368, cy: 186, r: 36 } },
+            { id: 'beak', name: 'המקור', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '320,204 336,226 320,248 304,226' } }
+          ]
+        },
+
+        7: {
+          level: 7,
+          id: 'curious-cat',
+          icon: '🐱',
+          title: 'חתול סקרן',
+          subtitle: '34 נקודות — חתול יושב עם זנב מתעגל ופעמון',
+          closeLoop: true,
+          dots: CAT_DOTS,
+          guideSvg: `
+            <ellipse cx="318" cy="442" rx="190" ry="24" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <polygon points="196,86 218,112 184,122" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <polygon points="304,86 282,112 316,122" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <path d="M 186 232 Q 250 250 322 232 L 320 252 Q 250 270 184 252 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <circle cx="250" cy="268" r="14" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <path d="M 224 344 L 224 436 M 272 344 L 272 438 M 322 344 L 322 438" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+          `,
+          overlaySvg: `
+            <circle cx="218" cy="158" r="9" fill="#1f1a14"/>
+            <circle cx="215" cy="155" r="3" fill="#ffffff"/>
+            <circle cx="282" cy="158" r="9" fill="#1f1a14"/>
+            <circle cx="279" cy="155" r="3" fill="#ffffff"/>
+            <path d="M 250 186 L 250 196 M 230 194 Q 240 206 250 196 Q 260 206 270 194" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 164 176 L 204 180 M 162 190 L 204 190 M 168 204 L 206 198" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 336 176 L 296 180 M 338 190 L 296 190 M 332 204 L 294 198" fill="none" stroke="#2a241e" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 230 344 L 230 436 M 272 344 L 272 438 M 316 344 L 316 438" fill="none" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+          `,
+          regions: [
+            { id: 'cushion', name: 'הכרית', defaultColor: '#9A75CC', tag: 'ellipse', attrs: { cx: 318, cy: 444, rx: 194, ry: 24 } },
+            { id: 'cat-main', name: 'גוף החתול והזנב', defaultColor: '#F6C945', tag: 'path', attrs: { d: ptsToPath(CAT_DOTS, true) } },
+            { id: 'tail-accent', name: 'הזנב המתעגל', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 400 342 L 438 356 L 470 326 L 486 282 L 486 236 L 474 192 L 514 168 L 552 194 L 560 240 L 554 288 L 536 336 L 508 378 L 470 412 L 426 434 L 392 404 Z' } },
+            { id: 'ear-left', name: 'אוזן שמאלית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '196,86 218,112 184,122' } },
+            { id: 'ear-right', name: 'אוזן ימנית', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '304,86 282,112 316,122' } },
+            { id: 'nose', name: 'האף', defaultColor: '#EC8AB1', tag: 'polygon', attrs: { points: '240,174 260,174 250,186' } },
+            { id: 'collar', name: 'הקולר', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 178 232 Q 250 250 328 230 L 326 250 Q 250 268 176 252 Z' } },
+            { id: 'bell', name: 'הפעמון', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 250, cy: 268, r: 14 } },
+            { id: 'paws', name: 'הכפות', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 218 410 L 328 410 L 324 440 L 214 436 Z' } }
+          ]
+        },
+
+        8: {
+          level: 8,
+          id: 'hot-air-balloon',
+          icon: '🎈',
+          title: 'כדור פורח',
+          subtitle: '38 נקודות — כדור פורח צבעוני מרחף בין העננים',
+          closeLoop: true,
+          dots: BALLOON_DOTS,
+          guideSvg: `
+            <path d="M 320 48 C 254 118 242 254 282 360 M 320 48 C 386 118 398 254 358 360" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <path d="M 146 156 Q 320 186 494 156 M 142 252 Q 320 282 498 252" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <line x1="262" y1="360" x2="378" y2="360" stroke="#2a241e" stroke-width="2.6"/>
+            <line x1="234" y1="404" x2="406" y2="404" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 52 132 C 52 114 76 110 86 120 C 96 104 128 110 128 128 C 142 132 140 154 120 154 L 62 154 C 46 154 44 138 52 132 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <path d="M 508 320 C 508 302 532 298 542 308 C 552 292 584 298 584 316 C 598 320 596 342 576 342 L 518 342 C 502 342 500 326 508 320 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+          `,
+          overlaySvg: `
+            <path d="M 320 48 C 254 118 242 254 282 360 M 320 48 C 386 118 398 254 358 360" fill="none" stroke="#1f1a14" stroke-width="2.6"/>
+            <line x1="292" y1="360" x2="292" y2="402" stroke="#1f1a14" stroke-width="2.6"/>
+            <line x1="348" y1="360" x2="348" y2="402" stroke="#1f1a14" stroke-width="2.6"/>
+            <line x1="244" y1="426" x2="396" y2="426" stroke="#2a241e" stroke-width="2"/>
+            <line x1="286" y1="404" x2="288" y2="452" stroke="#2a241e" stroke-width="2"/>
+            <line x1="354" y1="404" x2="352" y2="452" stroke="#2a241e" stroke-width="2"/>
+          `,
+          regions: [
+            { id: 'cloud-left', name: 'ענן שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 52 132 C 52 114 76 110 86 120 C 96 104 128 110 128 128 C 142 132 140 154 120 154 L 62 154 C 46 154 44 138 52 132 Z' } },
+            { id: 'cloud-right', name: 'ענן ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 508 320 C 508 302 532 298 542 308 C 552 292 584 298 584 316 C 598 320 596 342 576 342 L 518 342 C 502 342 500 326 508 320 Z' } },
+            { id: 'balloon-top', name: 'חלק עליון', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 320 48 C 420 48 486 96 500 156 Q 320 186 140 156 C 154 96 220 48 320 48 Z' } },
+            { id: 'balloon-mid', name: 'פס מרכזי', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 140 156 Q 320 186 500 156 C 512 194 508 228 496 254 Q 320 284 144 254 C 132 228 128 194 140 156 Z' } },
+            { id: 'balloon-low', name: 'חלק תחתון', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 144 254 Q 320 284 496 254 C 470 310 424 344 378 360 L 262 360 C 216 344 170 310 144 254 Z' } },
+            { id: 'panel-center', name: 'רצועה מרכזית', defaultColor: '#EB8A3E', tag: 'path', attrs: { d: 'M 320 48 C 386 118 398 254 358 360 L 282 360 C 242 254 254 118 320 48 Z' } },
+            { id: 'basket', name: 'סל הכדור', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '234,404 406,404 400,446 360,454 320,456 280,454 240,446' } },
+            { id: 'basket-rim', name: 'שפת הסל', defaultColor: '#F6C945', tag: 'rect', attrs: { x: 234, y: 400, width: 172, height: 14, rx: 6 } }
+          ]
+        },
+
+        9: {
+          level: 9,
+          id: 'friendly-elephant',
+          icon: '🐘',
+          title: 'פיל ידידותי',
+          subtitle: '42 נקודות — פיל שמח עם חדק מורם ושמיכת חג',
+          closeLoop: true,
+          dots: ELEPHANT_DOTS,
+          guideSvg: `
+            <path d="M 278 134 C 336 126 352 214 316 270 C 282 296 248 258 256 196 C 260 160 264 136 278 134 Z" fill="none" stroke="#2a241e" stroke-width="2.8"/>
+            <path d="M 342 110 C 392 118 446 130 476 154 L 466 244 Q 404 264 344 240 Z" fill="none" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 164 254 C 148 272 130 278 118 266 C 132 258 148 248 164 244 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <path d="M 96 116 Q 90 96 102 88 Q 112 96 106 116 Z M 68 124 Q 54 108 62 96 Q 74 102 74 120 Z M 126 122 Q 134 102 146 106 Q 146 120 132 128 Z" fill="none" stroke="#2a241e" stroke-width="2.2"/>
+            <path d="M 76 436 L 568 436" stroke="#2a241e" stroke-width="2.4" stroke-linecap="round"/>
+          `,
+          overlaySvg: `
+            <circle cx="204" cy="186" r="8" fill="#1f1a14"/>
+            <circle cx="201" cy="183" r="3" fill="#ffffff"/>
+            <path d="M 190 174 Q 204 166 218 174" fill="none" stroke="#1f1a14" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M 184 246 Q 200 262 216 250" fill="none" stroke="#1f1a14" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 222 434 A 7 7 0 0 1 236 434 M 240 434 A 7 7 0 0 1 254 434 M 338 434 A 7 7 0 0 1 352 434 M 356 434 A 7 7 0 0 1 370 434 M 468 434 A 7 7 0 0 1 482 434 M 486 434 A 7 7 0 0 1 500 434" fill="#F8E7C9" stroke="#2a241e" stroke-width="2"/>
+          `,
+          regions: [
+            { id: 'grass', name: 'הדשא', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 64 436 L 576 436 L 576 472 L 64 472 Z' } },
+            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 544, cy: 84, r: 30 } },
+            { id: 'elephant-body', name: 'גוף הפיל', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: ptsToPath(ELEPHANT_DOTS, true) } },
+            { id: 'elephant-ear', name: 'האוזן הגדולה', defaultColor: '#EC8AB1', tag: 'path', attrs: { d: 'M 278 134 C 336 126 352 214 316 270 C 282 296 248 258 256 196 C 260 160 264 136 278 134 Z' } },
+            { id: 'saddle', name: 'שמיכת החג', defaultColor: '#DF5353', tag: 'path', attrs: { d: 'M 342 108 C 392 114 446 128 476 154 L 466 244 Q 404 264 344 240 Z' } },
+            { id: 'saddle-trim', name: 'עיטור השמיכה', defaultColor: '#F6C945', tag: 'path', attrs: { d: 'M 344 222 Q 404 246 468 226 L 466 244 Q 404 264 344 240 Z' } },
+            { id: 'tusk', name: 'השן', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 164 254 C 148 272 130 278 118 266 C 132 258 148 248 164 244 Z' } },
+            { id: 'water-splash', name: 'טיפות מים', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 96 116 Q 90 94 102 84 Q 114 94 106 116 Z' } }
+          ]
+        },
+
+        10: {
+          level: 10,
+          id: 'royal-castle',
+          icon: '🏰',
+          title: 'הטירה המלכותית',
+          subtitle: '46 נקודות — טירה מלכותית עם שלושה מגדלים ושער קשת',
+          closeLoop: true,
+          dots: CASTLE_DOTS,
+          guideSvg: `
+            <path d="M 48 434 Q 160 404 320 434 Q 480 404 592 434" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <line x1="272" y1="126" x2="368" y2="126" stroke="#2a241e" stroke-width="2.6"/>
+            <line x1="114" y1="168" x2="202" y2="170" stroke="#2a241e" stroke-width="2.6"/>
+            <line x1="438" y1="170" x2="526" y2="168" stroke="#2a241e" stroke-width="2.6"/>
+            <path d="M 304 260 L 304 224 A 16 16 0 0 1 336 224 L 336 260 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <path d="M 144 276 L 144 242 A 14 14 0 0 1 172 242 L 172 276 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+            <path d="M 468 276 L 468 242 A 14 14 0 0 1 496 242 L 496 276 Z" fill="none" stroke="#2a241e" stroke-width="2.4"/>
+          `,
+          overlaySvg: `
+            <path d="M 192 294 L 222 294 M 204 306 L 234 306 M 418 294 L 448 294 M 406 306 L 436 306" stroke="#2a241e" stroke-width="2" stroke-linecap="round"/>
+          `,
+          revealOverlaySvg: `
+            <line x1="320" y1="326" x2="320" y2="434" stroke="#1f1a14" stroke-width="2.6"/>
+            <line x1="278" y1="382" x2="362" y2="382" stroke="#1f1a14" stroke-width="2.4"/>
+            <circle cx="306" cy="398" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+            <circle cx="334" cy="398" r="4" fill="#F6C945" stroke="#1f1a14" stroke-width="1.6"/>
+            <line x1="320" y1="22" x2="320" y2="48" stroke="#1f1a14" stroke-width="2.6"/>
+            <line x1="158" y1="66" x2="158" y2="90" stroke="#1f1a14" stroke-width="2.6"/>
+            <line x1="482" y1="66" x2="482" y2="90" stroke="#1f1a14" stroke-width="2.6"/>
+          `,
+          regions: [
+            { id: 'hills', name: 'הגבעות הירוקות', defaultColor: '#5CB86E', tag: 'path', attrs: { d: 'M 48 434 Q 160 404 320 434 Q 480 404 592 434 L 592 472 L 48 472 Z' } },
+            { id: 'sun', name: 'השמש', defaultColor: '#F6C945', tag: 'circle', attrs: { cx: 80, cy: 76, r: 26 } },
+            { id: 'castle-walls', name: 'חומות הטירה', defaultColor: '#F8E7C9', tag: 'path', attrs: { d: 'M 114 434 L 114 168 L 202 170 L 234 204 L 272 204 L 272 126 L 368 126 L 368 204 L 406 204 L 438 170 L 526 168 L 526 434 L 364 434 L 364 386 L 352 344 L 320 326 L 288 344 L 276 386 L 276 434 Z' } },
+            { id: 'roof-center', name: 'גג המגדל המרכזי', defaultColor: '#2E6FA8', tag: 'polygon', attrs: { points: '320,48 368,126 272,126' } },
+            { id: 'roof-left', name: 'גג המגדל השמאלי', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '158,90 202,170 114,168' } },
+            { id: 'roof-right', name: 'גג המגדל הימני', defaultColor: '#DF5353', tag: 'polygon', attrs: { points: '482,90 526,168 438,170' } },
+            { id: 'gate', name: 'השער הראשי', defaultColor: '#A5704A', tag: 'polygon', attrs: { points: '276,434 276,386 288,344 320,326 352,344 364,386 364,434' } },
+            { id: 'window-center', name: 'חלון מרכזי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 304 260 L 304 224 A 16 16 0 0 1 336 224 L 336 260 Z' } },
+            { id: 'window-left', name: 'חלון שמאלי', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 144 276 L 144 242 A 14 14 0 0 1 172 242 L 172 276 Z' } },
+            { id: 'window-right', name: 'חלון ימני', defaultColor: '#5FB3E4', tag: 'path', attrs: { d: 'M 468 276 L 468 242 A 14 14 0 0 1 496 242 L 496 276 Z' } },
+            { id: 'flag-center', name: 'דגל מרכזי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '320,22 354,32 320,42' } },
+            { id: 'flag-left', name: 'דגל שמאלי', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '158,66 188,74 158,84' } },
+            { id: 'flag-right', name: 'דגל ימני', defaultColor: '#F6C945', tag: 'polygon', attrs: { points: '482,66 512,74 482,84' } }
+          ]
+        }
+      };
+
+      /* Collision-free outward label placement */
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function computeDotLabels(rawPts, closeLoop, preferOutward) {
+        const n = rawPts.length;
+        let cx = 0, cy = 0;
+        for (let i = 0; i < n; i++) {
+          cx += rawPts[i][0];
+          cy += rawPts[i][1];
+        }
+        cx /= n;
+        cy /= n;
+
+        const segs = [];
+        const segCount = closeLoop ? n : n - 1;
+        for (let i = 0; i < segCount; i++) {
+          segs.push([rawPts[i], rawPts[(i + 1) % n]]);
+        }
+
+        const placed = [];
+        for (let i = 0; i < n; i++) {
+          const x = rawPts[i][0];
+          const y = rawPts[i][1];
+          const prev = rawPts[(i - 1 + n) % n];
+          const next = rawPts[(i + 1) % n];
+
+          const vx1 = x - prev[0], vy1 = y - prev[1];
+          const vx2 = next[0] - x, vy2 = next[1] - y;
+          const len1 = Math.hypot(vx1, vy1) || 1;
+          const len2 = Math.hypot(vx2, vy2) || 1;
+          const ux1 = vx1 / len1, uy1 = vy1 / len1;
+          const ux2 = vx2 / len2, uy2 = vy2 / len2;
+          const cross = ux1 * uy2 - uy1 * ux2;
+          const tx = ux1 + ux2;
+          const ty = uy1 + uy2;
+          let nx = ty;
+          let ny = -tx;
+          if (Math.hypot(nx, ny) < 0.15) {
+            nx = x - cx;
+            ny = y - cy;
+          }
+          const baseAngle = Math.atan2(ny, nx);
+          const centAngle = Math.atan2(y - cy, x - cx);
+
+          const labelW = (i + 1) >= 10 ? 22 : 14;
+          const labelH = 16;
+          let best = null;
+          let bestScore = -Infinity;
+
+          const radii = i === 0 ? [22, 24, 20] : [19, 21, 23, 17];
+          const preferredDist = i === 0 ? 22 : 20;
+          const outWeight = preferOutward ? 28 : (cross < -0.05 ? 0 : 18);
+          const centWeight = preferOutward ? 26 : (cross < -0.05 ? 0 : 8);
+          const clearanceScale = preferOutward ? 0.6 : 2.0;
+
+          for (let rIdx = 0; rIdx < radii.length; rIdx++) {
+            const dist = radii[rIdx];
+            for (let k = 0; k < 36; k++) {
+              const ang = baseAngle + (k * Math.PI * 2) / 36;
+              const lx = Math.round(x + Math.cos(ang) * dist);
+              const ly = Math.round(y + Math.sin(ang) * dist);
+
+              if (lx < 18 + labelW / 2 || lx > 622 - labelW / 2 || ly < 18 + labelH / 2 || ly > 482 - labelH / 2) {
+                continue;
+              }
+
+              let score = Math.cos(ang - baseAngle) * outWeight + Math.cos(ang - centAngle) * centWeight - Math.abs(dist - preferredDist) * 2.5;
+
+              let minOtherDotD = Infinity;
+              for (let j = 0; j < n; j++) {
+                if (j === i) continue;
+                const d = Math.hypot(lx - rawPts[j][0], ly - rawPts[j][1]);
+                if (d < minOtherDotD) minOtherDotD = d;
+              }
+              const ownMargin = minOtherDotD - dist;
+              if (ownMargin < 10) {
+                score -= 500 + (10 - ownMargin) * 60;
+              } else if (ownMargin < 18) {
+                score -= (18 - ownMargin) * 14;
+              } else {
+                score += Math.min(38, ownMargin) * clearanceScale;
+              }
+
+              let minSegD = Infinity;
+              for (let s = 0; s < segs.length; s++) {
+                const a = segs[s][0], b = segs[s][1];
+                const d = distToSegment(lx, ly, a[0], a[1], b[0], b[1]);
+                if (d < minSegD) minSegD = d;
+              }
+              if (minSegD < 13) score -= (13 - minSegD) * 35;
+              else if (minSegD < 18) score -= (18 - minSegD) * 5;
+
+              for (let p = 0; p < placed.length; p++) {
+                const pl = placed[p];
+                const overlapX = (labelW + pl.w) / 2 + 6 - Math.abs(lx - pl.lx);
+                const overlapY = (labelH + pl.h) / 2 + 5 - Math.abs(ly - pl.ly);
+                if (overlapX > 0 && overlapY > 0) {
+                  score -= 800 + overlapX * overlapY * 12;
+                }
+              }
+
+              if (score > bestScore) {
+                bestScore = score;
+                best = { lx, ly, w: labelW, h: labelH };
+              }
+            }
+          }
+
+          placed.push(best || { lx: x, ly: Math.max(24, y - 20), w: labelW, h: labelH });
+        }
+
+        return placed;
+      }
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach((k) => {
+            el.setAttribute(k, String(attrs[k]));
+          });
+        }
+        return el;
+      }
+
+      const dom = {
+        headerLevelInfo: document.getElementById('headerLevelInfo'),
+        screenInstructions: document.getElementById('screen-instructions'),
+        screenPlay: document.getElementById('screen-play'),
+        screenResults: document.getElementById('screen-results'),
+        levelSelect: document.getElementById('levelSelect'),
+        levelDescription: document.getElementById('levelDescription'),
+        btnStartSession: document.getElementById('btnStartSession'),
+        instructionsHistoryWrap: document.getElementById('instructionsHistoryWrap'),
+        instructionsHistoryBody: document.getElementById('instructionsHistoryBody'),
+        hudStats: document.getElementById('hudStats'),
+        btnHint: document.getElementById('btnHint'),
+        btnPause: document.getElementById('btnPause'),
+        statusBanner: document.getElementById('statusBanner'),
+        gameStage: document.getElementById('gameStage'),
+        puzzleTitleLabel: document.getElementById('puzzleTitleLabel'),
+        phaseBadge: document.getElementById('phaseBadge'),
+        dotsSvg: document.getElementById('dotsSvg'),
+        coloringToolbar: document.getElementById('coloringToolbar'),
+        coloringCounter: document.getElementById('coloringCounter'),
+        colorPalette: document.getElementById('colorPalette'),
+        selectedColorLabel: document.getElementById('selectedColorLabel'),
+        btnAutoColor: document.getElementById('btnAutoColor'),
+        btnClearColors: document.getElementById('btnClearColors'),
+        btnFinishColoring: document.getElementById('btnFinishColoring'),
+        pauseOverlay: document.getElementById('pauseOverlay'),
+        btnResume: document.getElementById('btnResume'),
+        btnQuitToInstructions: document.getElementById('btnQuitToInstructions'),
+        resultsPraise: document.getElementById('resultsPraise'),
+        resultsArtworkCaption: document.getElementById('resultsArtworkCaption'),
+        resultsArtworkPreview: document.getElementById('resultsArtworkPreview'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resReaction: document.getElementById('resReaction'),
+        resLevel: document.getElementById('resLevel'),
+        resultsExtra: document.getElementById('resultsExtra'),
+        adaptationBanner: document.getElementById('adaptationBanner'),
+        btnPlayAgain: document.getElementById('btnPlayAgain'),
+        btnBackToInstructions: document.getElementById('btnBackToInstructions'),
+        resultsHistoryBody: document.getElementById('resultsHistoryBody')
+      };
+
+      const sessionHistory = [];
+      let currentAdaptedLevel = 1;
+      let playerController = null;
+
+      function showScreen(el) {
+        [dom.screenInstructions, dom.screenPlay, dom.screenResults].forEach((s) => {
+          s.classList.toggle('active', s === el);
+        });
+        try {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } catch (e) {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      function formatSeconds(ms) {
+        if (!ms || ms <= 0) return '0.0 שנ׳';
+        return (ms / 1000).toFixed(1) + ' שנ׳';
+      }
+
+      function setStatus(text, tone) {
+        dom.statusBanner.className = 'status-banner' + (tone ? ' ' + tone : '');
+        dom.statusBanner.textContent = text;
+      }
+
+      function setHud(chips) {
+        dom.hudStats.innerHTML = chips.map((c) => '<div class="stat-chip">' + c + '</div>').join('');
+      }
+
+      function updateLevelUI() {
+        const lvl = clampLevel(dom.levelSelect.value);
+        const pz = PUZZLES[lvl];
+        dom.levelDescription.textContent = 'רמה ' + lvl + ' — ' + pz.icon + ' ' + pz.title + ' (' + pz.subtitle + ')';
+        dom.headerLevelInfo.textContent = 'רמה נוכחית: ' + lvl;
+      }
+
+      function initShellUI() {
+        dom.levelSelect.innerHTML = '';
+        for (let lvl = 1; lvl <= 10; lvl++) {
+          const pz = PUZZLES[lvl];
+          const opt = document.createElement('option');
+          opt.value = String(lvl);
+          opt.textContent = 'רמה ' + lvl + ' — ' + pz.title + ' (' + pz.dots.length + ' נקודות)';
+          dom.levelSelect.appendChild(opt);
+        }
+        dom.levelSelect.value = String(currentAdaptedLevel);
+        updateLevelUI();
+      }
+
+      function renderHistoryTables() {
+        const rowsHtml = sessionHistory.map((item) =>
+          '<tr><td>' + item.timeLabel + '</td><td>רמה ' + item.level + '</td><td>' + item.accuracy + '%</td><td>' + formatSeconds(item.avgReactionMs) + '</td><td>' + item.score + '</td></tr>'
+        ).join('');
+        dom.resultsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryBody.innerHTML = rowsHtml;
+        dom.instructionsHistoryWrap.style.display = sessionHistory.length > 0 ? 'block' : 'none';
+      }
+
+      function renderColorPalette() {
+        dom.colorPalette.innerHTML = '';
+        PALETTE.forEach((swatch, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'color-swatch' + (swatch.hex === game.selectedColor ? ' selected' : '');
+          btn.style.backgroundColor = swatch.hex;
+          btn.setAttribute('data-color', swatch.hex);
+          btn.setAttribute('data-color-name', swatch.name);
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', swatch.hex === game.selectedColor ? 'true' : 'false');
+          btn.setAttribute('aria-label', 'צבע ' + swatch.name);
+          btn.title = swatch.name;
+          btn.innerHTML = '<span class="color-swatch-check" aria-hidden="true">✓</span>';
+          btn.addEventListener('click', () => {
+            game.selectColor(swatch.hex, swatch.name);
+          });
+          dom.colorPalette.appendChild(btn);
+        });
+      }
+
+      function buildArtworkSnapshot() {
+        const cloneSvg = dom.dotsSvg.cloneNode(true);
+        cloneSvg.removeAttribute('id');
+        cloneSvg.classList.add('is-coloring');
+        const dotsLayer = cloneSvg.querySelector('.dots-layer');
+        if (dotsLayer) dotsLayer.remove();
+        const arrowHint = cloneSvg.querySelector('.start-arrow-hint');
+        if (arrowHint) arrowHint.remove();
+        const previewLine = cloneSvg.querySelector('.drag-preview-line');
+        if (previewLine) previewLine.remove();
+        return cloneSvg;
+      }
+
+      function completeSession(gameInstance) {
+        const result = gameInstance.getResult();
+        const playedLevel = gameInstance.level || currentAdaptedLevel;
+        const nextLevel = Math.max(1, Math.min(10, playedLevel + result.levelDelta));
+        currentAdaptedLevel = nextLevel;
+        dom.levelSelect.value = String(nextLevel);
+        updateLevelUI();
+
+        gameInstance.phase = 'results';
+
+        sessionHistory.unshift({
+          date: new Date().toISOString(),
+          timeLabel: new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }),
+          gameId: GAME_ID,
+          level: playedLevel,
+          accuracy: result.accuracy,
+          avgReactionMs: result.avgReactionMs,
+          score: result.score
+        });
+
+        dom.resScore.textContent = String(result.score);
+        dom.resAccuracy.textContent = result.accuracy + '%';
+        dom.resReaction.textContent = formatSeconds(result.avgReactionMs);
+        dom.resLevel.textContent = String(playedLevel);
+
+        const pz = PUZZLES[playedLevel];
+        dom.resultsArtworkCaption.textContent = pz.icon + ' הציור שלכם: ' + pz.title;
+        dom.resultsArtworkPreview.innerHTML = '';
+        dom.resultsArtworkPreview.appendChild(buildArtworkSnapshot());
+
+        const extraParts = [
+          'ציור שהושלם: ' + pz.title + ' (' + pz.dots.length + ' נקודות)',
+          'אזורים שנצבעו: ' + gameInstance.coloredCount + ' מתוך ' + pz.regions.length
+        ];
+        if (gameInstance.hintsUsed > 0) {
+          extraParts.push('רמזים: ' + gameInstance.hintsUsed);
+        }
+        dom.resultsExtra.textContent = extraParts.join(' • ');
+
+        if (result.accuracy >= 85) {
+          dom.resultsPraise.textContent = 'כל הכבוד! חיברתם את כל הנקודות בריכוז נהדר ויצרתם ציור מקסים.';
+        } else if (result.accuracy >= 60) {
+          dom.resultsPraise.textContent = 'אימון נעים ויצירתי! כל הכבוד על ההתמדה והריכוז.';
+        } else {
+          dom.resultsPraise.textContent = 'יפה מאוד שסיימתם את הציור! המשחק מתאים את הרמה לקצב שנוח לכם.';
+        }
+
+        dom.adaptationBanner.className = 'adaptation-banner';
+        if (result.levelDelta === 1) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '↑ מצוין! הדיוק מעל 80% — הרמה עלתה מרמה ' + playedLevel + ' לרמה ' + nextLevel + ' (' + PUZZLES[nextLevel].title + ').';
+        } else if (result.levelDelta === -1) {
+          dom.adaptationBanner.classList.add('down');
+          dom.adaptationBanner.textContent = '↓ עוברים לרמה ' + nextLevel + ' (מתחת ל-60% דיוק) לתרגול רגוע ונוח יותר.';
+        } else if (playedLevel === 10 && result.accuracy > 80) {
+          dom.adaptationBanner.classList.add('up');
+          dom.adaptationBanner.textContent = '★ הגעתם לרמה הגבוהה ביותר (רמה 10 — הטירה המלכותית) עם דיוק מרשים!';
+        } else {
+          dom.adaptationBanner.textContent = '• נשארים ברמה ' + nextLevel + ' (בין 60% ל-80% דיוק).';
+        }
+
+        dom.btnPlayAgain.textContent = '▶ שחק שוב (רמה ' + nextLevel + ')';
+        if (playerController && sessionHistory[0]) {
+          playerController.onSessionComplete(sessionHistory[0]);
+        }
+        renderHistoryTables();
+        showScreen(dom.screenResults);
+      }
+
+      /* Game State & Controller */
+      const game = {
+        id: GAME_ID,
+        skills: GAME_SKILLS,
+        level: 1,
+        phase: 'instructions', // 'instructions' | 'connecting' | 'coloring' | 'results'
+        puzzle: null,
+        dots: [],
+        nextIndex: 0,
+        errors: 0,
+        hintsUsed: 0,
+        score: 0,
+        coloredCount: 0,
+        selectedColor: PALETTE[0].hex,
+        selectedColorName: PALETTE[0].name,
+        reactionTimes: [],
+        startAt: 0,
+        lastStepAt: 0,
+        isPaused: false,
+        isDragging: false,
+        hintedIndex: -1,
+        wrongIndex: -1,
+        wrongTimer: null,
+        regionColors: {},
+        svgRefs: {
+          linesLayer: null,
+          dotsLayer: null,
+          regionsLayer: null,
+          arrowHint: null,
+          dragPreview: null,
+          dotGroups: [],
+          regionEls: {}
+        },
+
+        init(level) {
+          this.cleanup();
+          this.level = clampLevel(level);
+          const rawPuzzle = PUZZLES[this.level];
+          const labels = computeDotLabels(rawPuzzle.dots, rawPuzzle.closeLoop, !!rawPuzzle.preferOutward);
+
+          this.dots = rawPuzzle.dots.map((pt, idx) => ({
+            index: idx,
+            number: idx + 1,
+            x: pt[0],
+            y: pt[1],
+            lx: labels[idx].lx,
+            ly: labels[idx].ly,
+            connected: false
+          }));
+
+          this.puzzle = {
+            level: rawPuzzle.level,
+            id: rawPuzzle.id,
+            icon: rawPuzzle.icon,
+            title: rawPuzzle.title,
+            subtitle: rawPuzzle.subtitle,
+            dots: this.dots.length,
+            dotsCount: this.dots.length,
+            closeLoop: rawPuzzle.closeLoop,
+            regionCount: rawPuzzle.regions.length
+          };
+
+          this.phase = 'connecting';
+          this.nextIndex = 0;
+          this.errors = 0;
+          this.hintsUsed = 0;
+          this.score = 0;
+          this.coloredCount = 0;
+          this.reactionTimes = [];
+          this.isPaused = false;
+          this.isDragging = false;
+          this.hintedIndex = -1;
+          this.wrongIndex = -1;
+          this.regionColors = {};
+          this.selectedColor = PALETTE[0].hex;
+          this.selectedColorName = PALETTE[0].name;
+
+          dom.puzzleTitleLabel.textContent = rawPuzzle.icon + ' ' + rawPuzzle.title;
+          dom.phaseBadge.textContent = 'שלב 1: חיבור נקודות';
+          dom.phaseBadge.classList.remove('coloring');
+          dom.coloringToolbar.classList.remove('active');
+          dom.btnHint.style.display = '';
+          dom.btnHint.disabled = false;
+          dom.dotsSvg.classList.remove('is-coloring');
+
+          this.buildSvgBoard(rawPuzzle);
+          renderColorPalette();
+          dom.selectedColorLabel.textContent = 'צבע נבחר: ' + this.selectedColorName;
+          this.updateHud();
+        },
+
+        start() {
+          this.startAt = performance.now();
+          this.lastStepAt = this.startAt;
+          setStatus('התחילו מנקודה 1 וחברו אל נקודה 2 (בלחיצה או בגרירה)!', 'info');
+        },
+
+        pause() {
+          this.isPaused = true;
+          this.endDrag();
+        },
+
+        resume() {
+          this.isPaused = false;
+          this.lastStepAt = performance.now();
+        },
+
+        cleanup() {
+          this.isPaused = false;
+          this.endDrag();
+          if (this.wrongTimer) {
+            clearTimeout(this.wrongTimer);
+            this.wrongTimer = null;
+          }
+        },
+
+        buildSvgBoard(rawPuzzle) {
+          const svg = dom.dotsSvg;
+          svg.innerHTML = '';
+          svg.setAttribute('aria-label', 'לוח נקודה לנקודה — ' + rawPuzzle.title);
+
+          // Defs for crisp directional arrow marker
+          const defs = createSvgEl('defs');
+          const marker = createSvgEl('marker', {
+            id: 'startArrowHead',
+            markerWidth: 14,
+            markerHeight: 14,
+            refX: 11,
+            refY: 7,
+            orient: 'auto',
+            markerUnits: 'userSpaceOnUse'
+          });
+          marker.appendChild(createSvgEl('path', { d: 'M 2 2 L 12 7 L 2 12 L 4.5 7 Z', fill: '#1b6b52' }));
+          defs.appendChild(marker);
+          svg.appendChild(defs);
+
+          // 1. Pre-drawn interior guides (visible during connecting phase)
+          const guidesLayer = createSvgEl('g', { class: 'puzzle-guides' });
+          guidesLayer.innerHTML = rawPuzzle.guideSvg;
+          svg.appendChild(guidesLayer);
+
+          // 2. Colorable SVG regions (hidden during connecting, interactive in coloring phase)
+          const regionsLayer = createSvgEl('g', { class: 'coloring-regions', id: 'coloringRegions' });
+          const regionEls = {};
+          rawPuzzle.regions.forEach((reg) => {
+            const attrs = Object.assign({}, reg.attrs, {
+              class: 'color-region',
+              fill: '#ffffff',
+              'data-region-id': reg.id,
+              'data-region-name': reg.name,
+              'data-default-color': reg.defaultColor,
+              'data-colored': 'false',
+              role: 'button',
+              tabindex: '0',
+              'aria-label': 'צביעת ' + reg.name
+            });
+            const el = createSvgEl(reg.tag, attrs);
+            el.addEventListener('click', () => this.colorRegion(reg.id));
+            el.addEventListener('keydown', (evt) => {
+              if (evt.key === 'Enter' || evt.key === ' ') {
+                evt.preventDefault();
+                this.colorRegion(reg.id);
+              }
+            });
+            regionsLayer.appendChild(el);
+            regionEls[reg.id] = el;
+          });
+          svg.appendChild(regionsLayer);
+
+          // 3. Connected dot-to-dot lines layer
+          const linesLayer = createSvgEl('g', { class: 'connected-lines', id: 'connectedLines' });
+          svg.appendChild(linesLayer);
+
+          // 4. Overlay crisp facial & ink details (always above colors!)
+          const overlayLayer = createSvgEl('g', { class: 'puzzle-overlay-art' });
+          overlayLayer.innerHTML = rawPuzzle.overlaySvg;
+          svg.appendChild(overlayLayer);
+
+          if (rawPuzzle.revealOverlaySvg) {
+            const revealLayer = createSvgEl('g', { class: 'puzzle-reveal-only' });
+            revealLayer.innerHTML = rawPuzzle.revealOverlaySvg;
+            svg.appendChild(revealLayer);
+          }
+
+          // 5. Drag preview rubber-band line
+          const dragPreview = createSvgEl('line', {
+            id: 'dragPreviewLine',
+            class: 'drag-preview-line',
+            x1: 0, y1: 0, x2: 0, y2: 0
+          });
+          svg.appendChild(dragPreview);
+
+          // 6. Gentle directional arrow hint from dot 1 to dot 2
+          const arrowHint = createSvgEl('g', {
+            id: 'startArrowHint',
+            class: 'start-arrow-hint',
+            'aria-hidden': 'true'
+          });
+          if (this.dots.length >= 2) {
+            const d1 = this.dots[0];
+            const d2 = this.dots[1];
+            const dx = d2.x - d1.x;
+            const dy = d2.y - d1.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const ux = dx / dist;
+            const uy = dy / dist;
+            const padStart = 14;
+            const padEnd = 12;
+            const ax1 = Math.round(d1.x + ux * padStart);
+            const ay1 = Math.round(d1.y + uy * padStart);
+            const ax2 = Math.round(d2.x - ux * padEnd);
+            const ay2 = Math.round(d2.y - uy * padEnd);
+            arrowHint.appendChild(createSvgEl('path', {
+              d: 'M ' + ax1 + ' ' + ay1 + ' L ' + ax2 + ' ' + ay2,
+              fill: 'none',
+              stroke: '#1b6b52',
+              'stroke-width': '3',
+              'stroke-dasharray': '5 4',
+              'stroke-linecap': 'round',
+              'marker-end': 'url(#startArrowHead)'
+            }));
+          }
+          svg.appendChild(arrowHint);
+
+          // 7. Interactive numbered dots layer
+          const dotsLayer = createSvgEl('g', { class: 'dots-layer', id: 'dotsLayer' });
+          const dotGroups = [];
+          this.dots.forEach((dot) => {
+            const g = createSvgEl('g', {
+              class: 'dot-group' + (dot.index === 0 ? ' is-start' : ''),
+              'data-dot-index': dot.index,
+              'data-dot-number': dot.number,
+              role: 'button',
+              tabindex: '0',
+              'aria-label': 'נקודה ' + dot.number
+            });
+
+            const hit = createSvgEl('circle', {
+              class: 'dot-hit',
+              cx: dot.x,
+              cy: dot.y,
+              r: 24
+            });
+            const halo = createSvgEl('circle', {
+              class: 'dot-halo',
+              cx: dot.x,
+              cy: dot.y,
+              r: 12.5
+            });
+            const core = createSvgEl('circle', {
+              class: 'dot-core',
+              cx: dot.x,
+              cy: dot.y,
+              r: dot.index === 0 ? 7.5 : 6
+            });
+            const label = createSvgEl('text', {
+              class: 'dot-label',
+              x: dot.lx,
+              y: dot.ly,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'central'
+            });
+            label.textContent = String(dot.number);
+
+            g.appendChild(hit);
+            g.appendChild(halo);
+            g.appendChild(core);
+            g.appendChild(label);
+
+            g.addEventListener('click', (evt) => {
+              evt.stopPropagation();
+              this.handleDotAttempt(dot.index);
+            });
+
+            g.addEventListener('pointerdown', (evt) => {
+              if (this.phase !== 'connecting' || this.isPaused) return;
+              // Allow smooth drag-to-connect starting from dot 1 (if not started) or from last connected dot
+              if (dot.index === 0 && this.nextIndex === 0) {
+                this.handleDotAttempt(0);
+                this.startDrag(evt, 0);
+              } else if (this.nextIndex > 0 && dot.index === this.nextIndex - 1) {
+                this.startDrag(evt, dot.index);
+              }
+            });
+
+            g.addEventListener('keydown', (evt) => {
+              if (evt.key === 'Enter' || evt.key === ' ') {
+                evt.preventDefault();
+                this.handleDotAttempt(dot.index);
+              }
+            });
+
+            dotsLayer.appendChild(g);
+            dotGroups.push(g);
+          });
+          svg.appendChild(dotsLayer);
+
+          this.svgRefs = {
+            linesLayer,
+            dotsLayer,
+            regionsLayer,
+            arrowHint,
+            dragPreview,
+            dotGroups,
+            regionEls
+          };
+
+          // Ensure dot 1 is on top z-order initially
+          this.raiseNextDot();
+        },
+
+        raiseNextDot() {
+          if (!this.svgRefs.dotsLayer) return;
+          if (this.nextIndex < this.svgRefs.dotGroups.length) {
+            const targetGroup = this.svgRefs.dotGroups[this.nextIndex];
+            if (targetGroup && targetGroup.parentNode === this.svgRefs.dotsLayer) {
+              this.svgRefs.dotsLayer.appendChild(targetGroup);
+            }
+          }
+        },
+
+        clientToSvg(clientX, clientY) {
+          const svg = dom.dotsSvg;
+          const rect = svg.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+          return {
+            x: ((clientX - rect.left) / rect.width) * 640,
+            y: ((clientY - rect.top) / rect.height) * 500
+          };
+        },
+
+        startDrag(evt, fromIndex) {
+          if (this.phase !== 'connecting' || this.isPaused) return;
+          const anchor = this.dots[fromIndex];
+          if (!anchor || !this.svgRefs.dragPreview) return;
+          this.isDragging = true;
+          this.svgRefs.dragPreview.setAttribute('x1', String(anchor.x));
+          this.svgRefs.dragPreview.setAttribute('y1', String(anchor.y));
+          this.svgRefs.dragPreview.setAttribute('x2', String(anchor.x));
+          this.svgRefs.dragPreview.setAttribute('y2', String(anchor.y));
+          this.svgRefs.dragPreview.classList.add('active');
+          try {
+            if (evt.pointerId != null && dom.dotsSvg.setPointerCapture) {
+              dom.dotsSvg.setPointerCapture(evt.pointerId);
+            }
+          } catch (e) {
+            // Ignore pointer capture errors on synthetic events
+          }
+        },
+
+        onSvgPointerMove(evt) {
+          if (!this.isDragging || this.phase !== 'connecting' || this.isPaused) return;
+          if (this.nextIndex <= 0 || this.nextIndex >= this.dots.length) {
+            this.endDrag();
+            return;
+          }
+          const pt = this.clientToSvg(evt.clientX, evt.clientY);
+          const anchor = this.dots[this.nextIndex - 1];
+          this.svgRefs.dragPreview.setAttribute('x1', String(anchor.x));
+          this.svgRefs.dragPreview.setAttribute('y1', String(anchor.y));
+          this.svgRefs.dragPreview.setAttribute('x2', String(Math.round(pt.x)));
+          this.svgRefs.dragPreview.setAttribute('y2', String(Math.round(pt.y)));
+
+          const target = this.dots[this.nextIndex];
+          if (Math.hypot(pt.x - target.x, pt.y - target.y) <= 28) {
+            this.handleDotAttempt(this.nextIndex);
+            if (this.phase === 'connecting' && this.nextIndex < this.dots.length) {
+              const newAnchor = this.dots[this.nextIndex - 1];
+              this.svgRefs.dragPreview.setAttribute('x1', String(newAnchor.x));
+              this.svgRefs.dragPreview.setAttribute('y1', String(newAnchor.y));
+            } else {
+              this.endDrag();
+            }
+          }
+        },
+
+        endDrag() {
+          this.isDragging = false;
+          if (this.svgRefs.dragPreview) {
+            this.svgRefs.dragPreview.classList.remove('active');
+          }
+        },
+
+        handleDotAttempt(idx) {
+          if (this.phase !== 'connecting' || this.isPaused) return;
+          if (idx < 0 || idx >= this.dots.length) return;
+
+          // Ignore taps on already-connected dots so seniors aren't penalized for double taps
+          if (this.dots[idx].connected) return;
+
+          if (idx === this.nextIndex) {
+            const now = performance.now();
+            this.reactionTimes.push(Math.max(150, Math.round(now - this.lastStepAt)));
+            this.lastStepAt = now;
+
+            this.dots[idx].connected = true;
+            this.score += 15;
+
+            // Clear any hint or wrong indicator
+            if (this.hintedIndex >= 0 && this.svgRefs.dotGroups[this.hintedIndex]) {
+              this.svgRefs.dotGroups[this.hintedIndex].classList.remove('is-hinted');
+              this.hintedIndex = -1;
+            }
+            if (this.wrongIndex >= 0 && this.svgRefs.dotGroups[this.wrongIndex]) {
+              this.svgRefs.dotGroups[this.wrongIndex].classList.remove('is-wrong');
+              this.wrongIndex = -1;
+            }
+
+            const g = this.svgRefs.dotGroups[idx];
+            if (g) {
+              g.classList.remove('is-start');
+              g.classList.add('is-connected');
+            }
+
+            // Draw segment from previous dot to current dot
+            if (idx > 0) {
+              const prev = this.dots[idx - 1];
+              const cur = this.dots[idx];
+              this.svgRefs.linesLayer.appendChild(createSvgEl('line', {
+                class: 'connected-line',
+                'data-segment-from': prev.number,
+                'data-segment-to': cur.number,
+                x1: prev.x,
+                y1: prev.y,
+                x2: cur.x,
+                y2: cur.y
+              }));
+            }
+
+            this.nextIndex += 1;
+
+            // Hide directional arrow once dot 2 is connected
+            if (this.nextIndex >= 2 && this.svgRefs.arrowHint) {
+              this.svgRefs.arrowHint.classList.add('hidden');
+            }
+
+            if (this.nextIndex >= this.dots.length) {
+              // Draw closing segment back to dot 1 if loop puzzle
+              if (this.puzzle.closeLoop && this.dots.length > 2) {
+                const last = this.dots[this.dots.length - 1];
+                const first = this.dots[0];
+                this.svgRefs.linesLayer.appendChild(createSvgEl('line', {
+                  class: 'connected-line',
+                  'data-segment-from': last.number,
+                  'data-segment-to': first.number,
+                  x1: last.x,
+                  y1: last.y,
+                  x2: first.x,
+                  y2: first.y
+                }));
+              }
+              this.enterColoringPhase();
+            } else {
+              this.raiseNextDot();
+              this.updateHud();
+              const nextNum = this.dots[this.nextIndex].number;
+              setStatus('מצוין! המשיכו אל נקודה ' + nextNum + '.', 'ok');
+            }
+          } else {
+            this.errors += 1;
+            if (this.wrongIndex >= 0 && this.svgRefs.dotGroups[this.wrongIndex]) {
+              this.svgRefs.dotGroups[this.wrongIndex].classList.remove('is-wrong');
+            }
+            this.wrongIndex = idx;
+            const wrongG = this.svgRefs.dotGroups[idx];
+            if (wrongG) wrongG.classList.add('is-wrong');
+            if (this.wrongTimer) clearTimeout(this.wrongTimer);
+            this.wrongTimer = setTimeout(() => {
+              if (wrongG) wrongG.classList.remove('is-wrong');
+              if (this.wrongIndex === idx) this.wrongIndex = -1;
+            }, 900);
+
+            const expectedNum = this.dots[this.nextIndex].number;
+            this.updateHud();
+            setStatus('כמעט! מחברים לפי הסדר — הנקודה הבאה היא ' + expectedNum + '.', 'warn');
+          }
+        },
+
+        showHint() {
+          if (this.phase !== 'connecting' || this.isPaused || this.nextIndex >= this.dots.length) return;
+          this.hintsUsed += 1;
+          if (this.hintedIndex >= 0 && this.svgRefs.dotGroups[this.hintedIndex]) {
+            this.svgRefs.dotGroups[this.hintedIndex].classList.remove('is-hinted');
+          }
+          this.hintedIndex = this.nextIndex;
+          const targetG = this.svgRefs.dotGroups[this.nextIndex];
+          if (targetG) {
+            targetG.classList.add('is-hinted');
+            this.raiseNextDot();
+          }
+          const nextNum = this.dots[this.nextIndex].number;
+          setStatus('💡 רמז: נקודה ' + nextNum + ' מהבהבת כעת בצהוב-זהב על הלוח.', 'info');
+          this.updateHud();
+        },
+
+        enterColoringPhase() {
+          this.endDrag();
+          this.phase = 'coloring';
+          dom.dotsSvg.classList.add('is-coloring');
+          dom.phaseBadge.textContent = 'שלב 2: צביעה חופשית';
+          dom.phaseBadge.classList.add('coloring');
+          dom.coloringToolbar.classList.add('active');
+          dom.btnHint.style.display = 'none';
+          this.updateColoringCounter();
+          this.updateHud();
+          setStatus('🎉 איזה יופי! חשפתם את ' + this.puzzle.title + '! עכשיו אפשר לצבוע את הציור או לסיים ולראות תוצאות.', 'ok');
+        },
+
+        selectColor(hex, name) {
+          this.selectedColor = hex;
+          this.selectedColorName = name;
+          dom.selectedColorLabel.textContent = 'צבע נבחר: ' + name;
+          dom.colorPalette.querySelectorAll('.color-swatch').forEach((btn) => {
+            const active = btn.getAttribute('data-color') === hex;
+            btn.classList.toggle('selected', active);
+            btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+        },
+
+        colorRegion(regionId) {
+          if (this.phase !== 'coloring' || this.isPaused) return;
+          const el = this.svgRefs.regionEls[regionId];
+          if (!el) return;
+          const wasColored = el.getAttribute('data-colored') === 'true';
+          el.setAttribute('fill', this.selectedColor);
+          el.setAttribute('data-colored', 'true');
+          this.regionColors[regionId] = this.selectedColor;
+          if (!wasColored) {
+            this.coloredCount += 1;
+            this.score += 5;
+          }
+          const rName = el.getAttribute('data-region-name') || 'האזור';
+          this.updateColoringCounter();
+          this.updateHud();
+          setStatus('🎨 צבעתם את ' + rName + ' בצבע ' + this.selectedColorName + '!', 'ok');
+        },
+
+        autoColor() {
+          if (this.phase !== 'coloring' || this.isPaused) return;
+          const rawPuzzle = PUZZLES[this.level];
+          let newlyColored = 0;
+          rawPuzzle.regions.forEach((reg) => {
+            const el = this.svgRefs.regionEls[reg.id];
+            if (!el) return;
+            if (el.getAttribute('data-colored') !== 'true') {
+              newlyColored += 1;
+            }
+            el.setAttribute('fill', reg.defaultColor);
+            el.setAttribute('data-colored', 'true');
+            this.regionColors[reg.id] = reg.defaultColor;
+          });
+          this.coloredCount = rawPuzzle.regions.length;
+          if (newlyColored > 0) {
+            this.score += Math.min(25, newlyColored * 5);
+          }
+          this.updateColoringCounter();
+          this.updateHud();
+          setStatus('✨ הציור נצבע אוטומטית בצבעים חמימים! עדיין אפשר לשנות כל אזור שתרצו.', 'ok');
+        },
+
+        clearColors() {
+          if (this.phase !== 'coloring' || this.isPaused) return;
+          const rawPuzzle = PUZZLES[this.level];
+          rawPuzzle.regions.forEach((reg) => {
+            const el = this.svgRefs.regionEls[reg.id];
+            if (!el) return;
+            el.setAttribute('fill', '#ffffff');
+            el.setAttribute('data-colored', 'false');
+          });
+          this.regionColors = {};
+          this.coloredCount = 0;
+          this.updateColoringCounter();
+          this.updateHud();
+          setStatus('🧹 הצבעים נוקו — אפשר לצבוע מחדש כאוות נפשכם.', 'info');
+        },
+
+        updateColoringCounter() {
+          const total = this.puzzle ? this.puzzle.regionCount : 0;
+          dom.coloringCounter.textContent = 'נצבעו: ' + this.coloredCount + ' / ' + total + ' אזורים';
+        },
+
+        updateHud() {
+          if (this.phase === 'coloring') {
+            setHud([
+              'רמה: ' + this.level,
+              'ציור: ' + this.puzzle.title,
+              'שלב: צביעה',
+              'נצבעו: ' + this.coloredCount + ' / ' + this.puzzle.regionCount
+            ]);
+          } else {
+            const nextLabel = this.nextIndex < this.dots.length ? String(this.dots[this.nextIndex].number) : 'סיום';
+            setHud([
+              'רמה: ' + this.level,
+              'נקודה הבאה: ' + nextLabel,
+              'התקדמות: ' + this.nextIndex + ' / ' + this.dots.length,
+              'שגיאות: ' + this.errors
+            ]);
+          }
+        },
+
+        finishSession() {
+          if (this.phase !== 'coloring' && this.phase !== 'connecting') return;
+          this.cleanup();
+          completeSession(this);
+        },
+
+        getResult() {
+          const connected = Math.max(0, this.nextIndex);
+          const totalAttempts = Math.max(1, connected + this.errors);
+          const accuracy = Math.round((connected / totalAttempts) * 100);
+          const avgReactionMs = this.reactionTimes.length > 0
+            ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
+            : 0;
+          const colorBonus = Math.min(40, this.coloredCount * 5);
+          const computedScore = Math.max(0, connected * 15 - this.errors * 5 + colorBonus);
+          this.score = computedScore;
+          return {
+            accuracy,
+            avgReactionMs,
+            score: computedScore,
+            levelDelta: computeLevelDelta(accuracy, this.level)
+          };
+        }
+      };
+
+      /* Wire Events */
+      dom.dotsSvg.addEventListener('pointermove', (evt) => game.onSvgPointerMove(evt));
+      dom.dotsSvg.addEventListener('pointerup', () => game.endDrag());
+      dom.dotsSvg.addEventListener('pointercancel', () => game.endDrag());
+      dom.dotsSvg.addEventListener('pointerleave', () => game.endDrag());
+
+      dom.levelSelect.addEventListener('change', updateLevelUI);
+
+      dom.btnStartSession.addEventListener('click', () => {
+        const lvl = clampLevel(dom.levelSelect.value);
+        currentAdaptedLevel = lvl;
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(lvl);
+        game.start();
+      });
+
+      dom.btnHint.addEventListener('click', () => game.showHint());
+      dom.btnAutoColor.addEventListener('click', () => game.autoColor());
+      dom.btnClearColors.addEventListener('click', () => game.clearColors());
+      dom.btnFinishColoring.addEventListener('click', () => game.finishSession());
+
+      dom.btnPause.addEventListener('click', () => {
+        game.pause();
+        dom.pauseOverlay.classList.add('active');
+        dom.btnResume.focus();
+      });
+
+      dom.btnResume.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        game.resume();
+      });
+
+      dom.btnQuitToInstructions.addEventListener('click', () => {
+        game.cleanup();
+        game.phase = 'instructions';
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenInstructions);
+      });
+
+      dom.btnPlayAgain.addEventListener('click', () => {
+        dom.pauseOverlay.classList.remove('active');
+        showScreen(dom.screenPlay);
+        game.init(currentAdaptedLevel);
+        game.start();
+      });
+
+      dom.btnBackToInstructions.addEventListener('click', () => {
+        game.phase = 'instructions';
+        showScreen(dom.screenInstructions);
+      });
+
+      window.ActiveThinkingGame = game;
+      window.ActiveThinkingHistory = sessionHistory;
+      initShellUI();
+      playerController = window.ActiveThinkingPlayers
+        ? window.ActiveThinkingPlayers.initGamePage({
+            gameId: game.id,
+            history: sessionHistory,
+            renderHistoryTables
+          })
+        : null;
+    })();
+  </script>
+</body>
+</html>
