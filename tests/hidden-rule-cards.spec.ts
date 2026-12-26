@@ -228,7 +228,7 @@ test.describe('Hidden Rule Cards (הכלל הנסתר) — games/hidden-rule-car
     const card = page.locator('.game-card', { hasText: 'הכלל הנסתר' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('#55');
-    await expect(card.locator('.new-tag')).toContainText('חדש');
+    await expect(card.locator('.new-tag')).toHaveCount(0);
 
     await card.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/hidden-rule-cards\.html$/);

@@ -320,7 +320,7 @@ test.describe('Rummikub — games/rummikub.html', () => {
     const card = page.locator('.game-card', { hasText: 'רמיקוב' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('#58');
-    await expect(card.locator('.new-tag')).toContainText('חדש');
+    await expect(card.locator('.new-tag')).toHaveCount(0);
 
     await card.locator('a.play-link').click();
     await expect(page).toHaveURL(/games\/rummikub\.html$/);

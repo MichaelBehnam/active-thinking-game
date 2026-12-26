@@ -35,10 +35,15 @@ test.describe('Catalog new games filter', () => {
       await expect(card.locator('.new-tag')).toContainText('חדש');
     }
 
-    // Searching for a new game keeps it visible
-    await page.locator('#searchInput').fill('רמיקוב');
+    // Searching for an active new game keeps it visible
+    await page.locator('#searchInput').fill('נקודה לנקודה');
     await expect(cards).toHaveCount(1);
-    await expect(cards.first()).toContainText('רמיקוב');
+    await expect(cards.first()).toContainText('נקודה לנקודה');
+
+    // Searching for graduated games no longer marked as new shows empty state under "new" filter
+    await page.locator('#searchInput').fill('רמיקוב');
+    await expect(cards).toHaveCount(0);
+    await expect(page.locator('#emptyState')).toHaveClass(/active/);
 
     // Searching for an older game under the "new" filter shows empty state
     await page.locator('#searchInput').fill('שחמט');
